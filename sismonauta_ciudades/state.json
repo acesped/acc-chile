@@ -776,7 +776,8 @@
           "id": "305263296226466_1169855172256380"
         },
         "facebook_feed": {
-          "status": "uncertain"
+          "status": "published",
+          "id": "305263296226466_1169855275589703"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261128_0000343.jpg"
