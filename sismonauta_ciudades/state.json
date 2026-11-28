@@ -768,7 +768,8 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "uncertain"
+          "status": "published",
+          "id": "18391959343236803"
         },
         "facebook": {
           "status": "pending"
