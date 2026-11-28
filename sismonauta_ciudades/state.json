@@ -728,11 +728,11 @@
         "facebook": {
           "status": "pending"
         },
-        "instagram": {
-          "status": "pending"
-        },
         "facebook_feed": {
           "status": "pending"
+        },
+        "instagram": {
+          "status": "uncertain"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261128_0000255.jpg"
