@@ -2041,6 +2041,16 @@
       "angle": "aprendizaje",
       "time": "2026-11-26T09:05:11.147780+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-bc7dbe609238",
+      "topic": "fallas:grietas:explicacion",
+      "topic_key": "grietas",
+      "title": "La ciencia detrás de las grietas del terreno",
+      "style": "microdocumental",
+      "angle": "explicacion",
+      "time": "2026-11-28T19:01:44.251401+00:00",
+      "status": "publicado"
     }
   ]
 }
