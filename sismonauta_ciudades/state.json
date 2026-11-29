@@ -813,7 +813,8 @@
           "status": "pending"
         },
         "instagram": {
-          "status": "uncertain"
+          "status": "published",
+          "id": "18135720157702766"
         },
         "facebook_feed": {
           "status": "pending"
