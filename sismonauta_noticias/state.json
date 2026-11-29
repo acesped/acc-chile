@@ -5204,8 +5204,10 @@
           "status": "pending"
         },
         "instagram": {
+          "id": "17923689615531771",
+          "published_at": "2026-11-29T11:04:03.807439+00:00",
           "started_at": "2026-11-29T11:03:46.054154+00:00",
-          "status": "uncertain"
+          "status": "published"
         }
       }
     },
