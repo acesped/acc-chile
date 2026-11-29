@@ -2051,6 +2051,16 @@
       "angle": "explicacion",
       "time": "2026-11-28T19:01:44.251401+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-7e161f357210",
+      "topic": "riesgo:prediccion:fundamentos",
+      "topic_key": "prediccion",
+      "title": "¿Qué principios científicos ayudan a explicar las predicciones sísmicas?",
+      "style": "pregunta_respuesta",
+      "angle": "fundamentos",
+      "time": "2026-11-29T03:01:13.261002+00:00",
+      "status": "publicado"
     }
   ]
 }
