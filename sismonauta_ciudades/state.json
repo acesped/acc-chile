@@ -788,13 +788,13 @@
       "time": "2026-11-29T04:08:59.870000+00:00",
       "source": "EMSC-CSEM",
       "targets": {
-        "facebook_feed": {
-          "status": "pending"
-        },
         "instagram": {
-          "status": "pending"
+          "status": "uncertain"
         },
         "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
           "status": "pending"
         }
       },
