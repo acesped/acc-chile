@@ -2431,6 +2431,44 @@
         }
       }
     },
+    "776d30a02510f1723ce2": {
+      "article": {
+        "category": "climatologia",
+        "date": "2026-11-28T04:03:17+00:00",
+        "description": "The world’s largest sea turtle may be adapting to climate change by establishing new nesting grounds along Ecuador’s cooler coastline, where researchers have recorded unprecedented nesting activity and promising hatching rates. The discovery offers a rare glimmer of hope for a critically endangered population that has declined by more than 90% since the 1980s.",
+        "editorial_mode": "documented_brief",
+        "explanation": "Las playas de arena de Ecuador están emergiendo como un refugio prometedor para la tortuga marina más grande del mundo, una especie en peligro crítico que enfrenta un futuro incierto. Los investigadores documentaron un número sin precedentes de nidos de tortuga laúd del Pacífico oriental en varias playas ecuatorianas durante la temporada de anidación 2025-2026. Estos sitios se encuentran a más de 1,000 millas de los terrenos de anidación tradicionales de las tortugas en México y Costa Rica. Según un destacado ecotoxicológico marino de la Universidad Simon Fraser, el cambio en la actividad de anidación sugiere que las tortugas laúd pueden estar respondiendo al aumento de las temperaturas oceánicas al buscar ambientes costeros con condiciones más frescas. \"Históricamente, observar hembras de tortuga laúd del Pacífico oriental en las playas de Ecuador era un evento raro o inusual, pero nuestros hallazgos sugieren que están adaptando su ciclo reproductivo para prosperar y sobrevivir en la costa ecuatoriana\", dice Juan José Alava, profesor adjunto en la Escuela de Gestión de Recursos y Medio Ambiente y autor principal del estudio.",
+        "id": "776d30a02510f1723ce2",
+        "image_headline": "Enfrentando la extinción, la tortuga marina más grande del mundo está haciendo un movimiento sorprendente.",
+        "lang": "en",
+        "original_title": "Facing extinction, the world’s largest sea turtle is making a surprising move",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/11/261127203623.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "Enfrentando la extinción, la tortuga marina más grande del mundo está haciendo un movimiento sorprendente.",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261127203623.htm"
+      },
+      "caption": "🌎 SISMONAUTA | CLIMATOLOGÍA\n\nEnfrentando la extinción, la tortuga marina más grande del mundo está haciendo un movimiento sorprendente.\n\nLas playas de arena de Ecuador están emergiendo como un refugio prometedor para la tortuga marina más grande del mundo, una especie en peligro crítico que enfrenta un futuro incierto. Los investigadores documentaron un número sin precedentes de nidos de tortuga laúd del Pacífico oriental en varias playas ecuatorianas durante la temporada de anidación 2025-2026. Estos sitios se encuentran a más de 1,000 millas de los terrenos de anidación tradicionales de las tortugas en México y Costa Rica. Según un destacado ecotoxicológico marino de la Universidad Simon Fraser, el cambio en la actividad de anidación sugiere que las tortugas laúd pueden estar respondiendo al aumento de las temperaturas oceánicas al buscar ambientes costeros con condiciones más frescas. \"Históricamente, observar hembras de tortuga laúd del Pacífico oriental en las playas de Ecuador era un evento raro o inusual, pero nuestros hallazgos sugieren que están adaptando su ciclo reproductivo para prosperar y sobrevivir en la costa ecuatoriana\", dice Juan José Alava, profesor adjunto en la Escuela de Gestión de Recursos y Medio Ambiente y autor principal del estudio.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Climatologia #Clima #CambioClimatico #Glaciares",
+      "image": {
+        "generated": false,
+        "license": "CC0",
+        "query": "glacier landscape",
+        "sha256": "22d0bc0892c2bbb81c1363342352a64cfd4f166a739dd618e0f32f8bb2b28510",
+        "source": "https://commons.wikimedia.org/wiki/File:Glacier_National_Park_-_HCP_-_October_23,_2022_-_003.jpg",
+        "title": "File:Glacier National Park - HCP - October 23, 2022 - 003.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Glacier_National_Park_-_HCP_-_October_23%2C_2022_-_003.jpg/1920px-Glacier_National_Park_-_HCP_-_October_23%2C_2022_-_003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/776d30a02510f1723ce2.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "7a2eab2214b16c996c66": {
       "article": {
         "category": "oceanos",
