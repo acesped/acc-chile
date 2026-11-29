@@ -5171,6 +5171,43 @@
         }
       }
     },
+    "ef7befc67e34fd816066": {
+      "article": {
+        "category": "desastres",
+        "date": "2026-11-27T18:40:08+00:00",
+        "description": "Parks, woodlands, rivers and other natural spaces can improve physical and mental health, encourage exercise and help cities cope with extreme heat and flooding—but simply creating more green spaces does not guarantee that everyone will benefit equally.",
+        "editorial_mode": "verified_summary",
+        "explanation": "Los parques, bosques, ríos y otros espacios naturales pueden mejorar la salud física y mental, fomentar el ejercicio y ayudar a las ciudades a enfrentar el calor extremo y las inundaciones, pero el simple hecho de crear más áreas verdes no garantiza que todos se beneficien por igual.",
+        "id": "ef7befc67e34fd816066",
+        "image_headline": "Investigadores hacen un llamado a entender mejor quiénes se benefician de las nuevas áreas verdes.",
+        "lang": "en",
+        "original_title": "Researchers call for a better understanding of who benefits from new green space",
+        "search_category": "direct",
+        "source": "Phys.org Medio Ambiente",
+        "source_body": "",
+        "title": "Investigadores hacen un llamado a entender mejor quiénes se benefician de las nuevas áreas verdes.",
+        "url": "https://phys.org/news/2026-11-benefits-green-space.html"
+      },
+      "caption": "🌎 SISMONAUTA | RIESGOS NATURALES\n\nInvestigadores hacen un llamado a entender mejor quiénes se benefician de las nuevas áreas verdes.\n\nLos parques, bosques, ríos y otros espacios naturales pueden mejorar la salud física y mental, fomentar el ejercicio y ayudar a las ciudades a enfrentar el calor extremo y las inundaciones, pero el simple hecho de crear más áreas verdes no garantiza que todos se beneficien por igual.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #DesastresNaturales #Prevencion #RiesgosNaturales",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "landslide mountain",
+        "sha256": "053f8cd61b5d5ebe8d76c9bcb96cf5e4780708931a0070cf2fd3aafdcc3ce93a",
+        "source": "https://commons.wikimedia.org/wiki/File:Stereo_Pair,_Lake_Palanskoye_Landslide,_Kamchatka_Peninsula,_Russia_Corrected.png",
+        "title": "File:Stereo Pair, Lake Palanskoye Landslide, Kamchatka Peninsula, Russia Corrected.png",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Stereo_Pair%2C_Lake_Palanskoye_Landslide%2C_Kamchatka_Peninsula%2C_Russia_Corrected.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/ef7befc67e34fd816066.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "f0fd77a0fac0b4d58d08": {
       "article": {
         "category": "sismos",
