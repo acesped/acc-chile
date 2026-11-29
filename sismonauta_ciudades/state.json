@@ -781,6 +781,24 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261128_0000343.jpg"
+    },
+    "emsc_20261129_0000051": {
+      "magnitude": 4.2,
+      "place": "SANTA MONICA BAY, CALIFORNIA",
+      "time": "2026-11-29T04:08:59.870000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261129_0000051.jpg"
     }
   }
 }
