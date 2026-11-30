@@ -46,6 +46,7 @@ jobs:
       APPROVED_COMMENT_IDS: ${{ inputs.approved_comment_ids || '' }}
       MAX_RUNTIME_SECONDS: '300'
       GRAPH_BATCH_SIZE: '50'
+      META_COOLDOWN_SECONDS: '900'
       MAX_COMMENT_REPLIES: '0'
       MAX_AI_REPLIES_PER_RUN: '0'
     steps:
@@ -68,7 +69,7 @@ jobs:
           test -f comentarios_sismonauta.py
           echo "Commit: $(git rev-parse HEAD)"
           sha256sum comentarios_sismonauta.py
-          grep -F 'BUILD="6.4"' comentarios_sismonauta.py
+          grep -F 'BUILD="6.5"' comentarios_sismonauta.py
           python comentarios_sismonauta.py "${args[@]}"
       - name: Guardar auditoría
         if: always()
