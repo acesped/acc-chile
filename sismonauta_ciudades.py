@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA | Sismos cerca de 15 ciudades, EMSC-CSEM.
+"""SISMONAUTA | Sismos cerca de 16 ciudades, EMSC-CSEM.
 
 Consulta retrospectiva ampliada (300 min por defecto), magnitud 4.0 <= M < 7.0,
-radio 100 km. Registro por evento/destino para evitar reenvíos.
-Publica: Instagram, Facebook Foto y Facebook Feed con foto adjunta.
+radio 250 km. Registro por evento/destino para evitar reenvíos.
+Publica una vez en Instagram y una vez en Facebook Feed con foto adjunta.
 
 Instalar: pip install requests pillow
 Opcional para respaldo de mapas: pip install matplotlib cartopy
@@ -31,7 +31,8 @@ OUT=Path('output_ciudades'); STATE_PATH='sismonauta_ciudades/state.json'; IMAGE_
 GRAPH_VERSION=os.getenv('META_GRAPH_VERSION','v25.0')
 IG_BASE=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
 FB_BASE='https://graph.facebook.com'
-PLATFORMS=('instagram','facebook','facebook_feed')
+PLATFORMS=('instagram','facebook_feed')
+BUILD='5.3-antiduplicados'
 HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'Sismonauta-EMSC/5.2','Accept':'application/json'})
 CITIES=[
  ('Santiago','Chile','🇨🇱',-33.4489,-70.6693,'America/Santiago'),
@@ -241,7 +242,7 @@ def make_caption(event):
     return caption[:2200]
 
 class Github:
-    """Contents API con reintentos; el estado siempre se fusiona con la versión remota."""
+    """Contents API; estado protegido mediante SHA de la lectura original."""
     def __init__(self):
         self.repo=os.environ['GITHUB_REPOSITORY']; self.branch=os.getenv('GITHUB_REF_NAME','main'); self.base='https://api.github.com/repos/'+self.repo
         self.session=requests.Session(); self.session.headers.update({'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
@@ -262,8 +263,12 @@ class Github:
                 time.sleep(min(14,2**attempt))
         raise RuntimeError('GitHub: lectura no disponible')
     def read(self,path):
-        raw,_=self._read_raw(path)
-        return json.loads(raw.decode('utf-8')) if raw else None
+        raw,sha=self._read_raw(path)
+        if path==STATE_PATH: self.state_sha=sha
+        if raw is None: return None
+        data=json.loads(raw.decode('utf-8'))
+        if path==STATE_PATH: validate_state(data)
+        return data
     def _put(self,path,raw,expected_sha):
         payload={'message':'SISMONAUTA EMSC: '+path,'branch':self.branch,'content':base64.b64encode(raw).decode('ascii')}
         if expected_sha: payload['sha']=expected_sha
@@ -284,26 +289,21 @@ class Github:
             if attempt<5: time.sleep(min(16,2+attempt*2)); continue
         raise RuntimeError('GitHub: no fue posible guardar '+path+'; comprobar concurrencia')
     def write_json(self,path,data):
-        if path!=STATE_PATH:
-            return self.write_bytes(path,json.dumps(data,ensure_ascii=False,indent=2,default=str).encode('utf-8'))
-        # Proteger estados de otras ejecuciones; nunca degradar published/uncertain.
-        for attempt in range(7):
-            old_raw,sha=self._read_raw(path)
-            remote=json.loads(old_raw.decode('utf-8')) if old_raw else new_state()
-            merged=merge_state(remote,data)
-            raw=json.dumps(merged,ensure_ascii=False,indent=2,default=str).encode('utf-8')
-            if old_raw==raw:
-                data.clear(); data.update(merged); return
-            try: r=self._put(path,raw,sha)
-            except requests.RequestException: r=None
-            if r is not None and r.ok:
-                data.clear(); data.update(merged); return
-            check,_=self._read_raw(path)
-            if check==raw:
-                data.clear(); data.update(merged); return
-            if r is not None and r.status_code not in (409,422,429,500,502,503,504): r.raise_for_status()
-            if attempt<6: time.sleep(min(16,2+attempt*2))
-        raise RuntimeError('GitHub: conflicto persistente de historial; evitar publicaciones duplicadas')
+        raw=json.dumps(data,ensure_ascii=False,indent=2,default=str).encode('utf-8')
+        if path!=STATE_PATH: return self.write_bytes(path,raw)
+        validate_state(data)
+        if not hasattr(self,'state_sha'): raise RuntimeError('Estado no leído antes de escribir')
+        expected=self.state_sha
+        previous,sha=self._read_raw(path)
+        if sha!=expected: raise RuntimeError('Historial concurrente: detener y releer en siguiente ejecución')
+        if previous==raw: return
+        try: r=self._put(path,raw,expected)
+        except requests.RequestException: r=None
+        if r is not None and not r.ok and r.status_code not in (409,422,429,500,502,503,504): r.raise_for_status()
+        current,new_sha=self._read_raw(path)
+        if current!=raw or not new_sha:
+            raise RuntimeError('No se confirmó reserva/escritura de historial; no publicar')
+        self.state_sha=new_sha
     def public_url(self,path):
         return 'https://raw.githubusercontent.com/'+self.repo+'/'+urllib.parse.quote(self.branch,safe='')+'/'+urllib.parse.quote(path,safe='/')
 
@@ -348,12 +348,6 @@ def publish_instagram(user_id,token,image_url,caption):
     else: raise RuntimeError('Instagram no terminó de procesar la imagen')
     published=graph('POST',f'{user_id}/media_publish',token,{'creation_id':cid}); identifier=published.get('id')
     if not identifier: raise RuntimeError('Instagram no confirmó el post')
-    return str(identifier)
-
-def publish_facebook(page_id,token,image_url,caption):
-    result=graph('POST',f'{page_id}/photos',token,{'url':image_url,'caption':caption,'published':'true'},FB_BASE)
-    identifier=result.get('post_id') or result.get('id')
-    if not identifier: raise RuntimeError('Facebook no confirmó la foto')
     return str(identifier)
 
 def facebook_feed_caption(caption):
@@ -407,34 +401,35 @@ def wait_public_image(url):
 
 def new_state(): return {'events':{}}
 
+def validate_state(state):
+    if not isinstance(state,dict) or not isinstance(state.get('events'),dict):
+        raise RuntimeError('Historial inválido; no publicar')
+    for entry in state['events'].values():
+        if not isinstance(entry,dict) or not isinstance(entry.get('targets'),dict):
+            raise RuntimeError('Entrada de historial inválida; no publicar')
+        for target in entry['targets'].values():
+            if not isinstance(target,dict) or target.get('status') not in ('pending','uncertain','published'):
+                raise RuntimeError('Estado de destino desconocido; no publicar')
+
+def facebook_status(entry):
+    targets=entry.get('targets') or {}
+    rows=[targets.get('facebook_feed') or {},targets.get('facebook') or {}]
+    for status in ('published','uncertain','pending'):
+        for row in rows:
+            if row.get('status')==status: return dict(row)
+    return {'status':'pending'}
+
 def ensure_entry(state,event):
     entry=state['events'].setdefault(event['id'],{'magnitude':event['mag'],'place':event['place'],'time':iso(event['time']),'source':'EMSC-CSEM','targets':{}})
-    for platform in PLATFORMS: entry.setdefault('targets',{}).setdefault(platform,{'status':'pending'})
+    targets=entry['targets']; targets.setdefault('instagram',{'status':'pending'})
+    targets['facebook_feed']=facebook_status(entry)
     return entry
 
 def is_finished(entry):
-    return all((entry.get('targets') or {}).get(p,{}).get('status')=='published' for p in PLATFORMS)
+    return (entry.get('targets') or {}).get('instagram',{}).get('status')=='published' and facebook_status(entry).get('status')=='published'
 
 def has_uncertain(entry):
-    return any((entry.get('targets') or {}).get(p,{}).get('status')=='uncertain' for p in PLATFORMS)
-
-def merge_state(remote,local):
-    """Fusiona estados sin rebajar confirmed ni uncertain por una copia antigua."""
-    merged={'events':dict(remote.get('events') or {})}
-    order={'pending':0,'uncertain':1,'published':2}
-    for event_id,entry in (local.get('events') or {}).items():
-        if not isinstance(entry,dict): continue
-        prior=merged['events'].get(event_id) or {}
-        result={**prior,**entry}
-        old_targets=prior.get('targets') or {}; new_targets=entry.get('targets') or {}
-        result['targets']={}
-        for target in set(old_targets)|set(new_targets):
-            old=old_targets.get(target) or {}; new=new_targets.get(target) or {}
-            old_status=old.get('status','pending'); new_status=new.get('status','pending')
-            if order.get(old_status,1)>order.get(new_status,1): result['targets'][target]=dict(old)
-            else: result['targets'][target]={**old,**new}
-        merged['events'][event_id]=result
-    return merged
+    return (entry.get('targets') or {}).get('instagram',{}).get('status')=='uncertain' or facebook_status(entry).get('status')=='uncertain'
 
 def process_event(event,github,state,publish,credentials=None):
     event_id=event['id']; entry=ensure_entry(state,event)
@@ -470,18 +465,18 @@ def process_event(event,github,state,publish,credentials=None):
             log('VALIDACIÓN FALLIDA:',platform,short_error(exc))
             continue
         # Guardar estado ANTES del envío. Si falla la escritura, NO llamar a Meta.
-        target['status']='uncertain'; target.pop('error',None)
+        target['status']='uncertain'; target['attempt_id']=__import__('uuid').uuid4().hex; target['attempted_at']=iso(now_utc()); target.pop('error',None)
         github.write_json(STATE_PATH,state)
+        attempt_id=target['attempt_id']
         target=ensure_entry(state,event)['targets'][platform]
-        if target.get('status')=='published':
-            log('OMITIDO POR OTRA EJECUCIÓN:',platform)
-            continue
+        if target.get('status')!='uncertain' or target.get('attempt_id')!=attempt_id:
+            raise RuntimeError('Reserva no pertenece a esta ejecución; no publicar')
         try:
             if platform=='instagram': identifier=publish_instagram(*cached[family],image_url,caption)
-            elif platform=='facebook': identifier=publish_facebook(*cached[family],image_url,caption)
-            else: identifier=publish_facebook_feed(*cached[family],image_url,caption)
+            elif platform=='facebook_feed': identifier=publish_facebook_feed(*cached[family],image_url,caption)
+            else: raise RuntimeError('Destino no autorizado')
             target=ensure_entry(state,event)['targets'][platform]
-            target['status']='published'; target['id']=str(identifier)
+            target['status']='published'; target['id']=str(identifier); target['published_at']=iso(now_utc())
             github.write_json(STATE_PATH,state)
             log('PUBLICADO:',event_id,platform,identifier)
         except Exception as exc:
@@ -489,7 +484,7 @@ def process_event(event,github,state,publish,credentials=None):
             target=ensure_entry(state,event)['targets'][platform]
             target['error']=short_error(exc)
             try: github.write_json(STATE_PATH,state)
-            except Exception as state_exc: log('ERROR GUARDANDO HISTORIAL:',short_error(state_exc))
+            except Exception as state_exc: raise RuntimeError('Error guardando historial: '+short_error(state_exc)) from state_exc
             log('ERROR META:',platform,short_error(exc))
     return 'published' if is_finished(ensure_entry(state,event)) else 'partial_or_uncertain'
 
@@ -502,14 +497,14 @@ def test_recovery():
     assert is_recent_event(e,datetime(2026,10,30,13,4,tzinfo=UTC))
     assert not is_recent_event(e,datetime(2026,10,30,13,15,tzinfo=UTC))
     assert is_finished({'targets':{p:{'status':'published'} for p in PLATFORMS}})
-    assert not is_finished({'targets':{'instagram':{'status':'published'},'facebook':{'status':'published'}}})
+    assert is_finished({'targets':{'instagram':{'status':'published'},'facebook':{'status':'published'}}})
+    assert facebook_status({'targets':{'facebook':{'status':'uncertain'},'facebook_feed':{'status':'pending'}}})['status']=='uncertain'
     assert has_uncertain({'targets':{'instagram':{'status':'uncertain'}}})
-    assert merge_state({'events':{'a':{'targets':{'instagram':{'status':'published','id':'1'}}}}},{'events':{'a':{'targets':{'instagram':{'status':'pending'},'facebook_feed':{'status':'pending'}}}}})['events']['a']['targets']['instagram']['status']=='published'
     assert facebook_feed_caption('texto').startswith('📍 SISMONAUTA | SISMOS DETECTADOS')
-    log('PRUEBAS APROBADAS: ciudades, distancias, oportunidad, historial de tres destinos y protección de estados')
+    log('PRUEBAS APROBADAS: ciudades, distancias, oportunidad, historial de dos destinos y protección de estados')
 
 def test_publication():
-    """Prueba local del flujo de tres destinos, sin red ni credenciales reales."""
+    """Prueba local del flujo de dos destinos, sin red ni credenciales reales."""
     from unittest.mock import patch
     class FakeGithub:
         def __init__(self): self.saved=[]
@@ -523,31 +518,30 @@ def test_publication():
          patch(__name__+'.validate_instagram',return_value=('ig','ig-token')), \
          patch(__name__+'.validate_facebook',return_value=('page','fb-token')), \
          patch(__name__+'.publish_instagram',return_value='101') as ig, \
-         patch(__name__+'.publish_facebook',return_value='102') as photo, \
          patch(__name__+'.publish_facebook_feed',return_value='100_103') as feed:
         gh=FakeGithub(); state=new_state()
         result=process_event(event,gh,state,True)
         assert result=='published' and is_finished(state['events'][event['id']])
-        assert ig.call_count==photo.call_count==feed.call_count==1
+        assert ig.call_count==feed.call_count==1
         before=len(gh.saved)
         assert process_event(event,gh,state,True)=='already_published'
         assert len(gh.saved)==before
-    # Si falla el feed, Instagram y la foto pública siguen confirmados.
+    # Si falla el feed, Instagram sigue confirmado.
     with patch(__name__+'.make_image',side_effect=lambda e,p:(p.parent.mkdir(parents=True,exist_ok=True),p.write_bytes(b'jpg'))), \
          patch(__name__+'.wait_public_image'), \
          patch(__name__+'.validate_instagram',return_value=('ig','ig-token')), \
          patch(__name__+'.validate_facebook',return_value=('page','fb-token')), \
          patch(__name__+'.publish_instagram',return_value='101'), \
-         patch(__name__+'.publish_facebook',return_value='102'), \
          patch(__name__+'.publish_facebook_feed',side_effect=RuntimeError('Falló la verificación')):
         state=new_state(); gh=FakeGithub()
         result=process_event(event,gh,state,True)
         statuses=state['events'][event['id']]['targets']
         assert result=='partial_or_uncertain'
         assert statuses['instagram']['status']=='published'
-        assert statuses['facebook']['status']=='published'
         assert statuses['facebook_feed']['status']=='uncertain'
-    log('PRUEBA DE PUBLICACIÓN SIMULADA APROBADA: tres destinos, sin duplicados y fallo aislado de Facebook Feed')
+        assert process_event(event,gh,state,True)=='partial_or_uncertain'
+        assert statuses['instagram']['status']=='published'
+    log('PRUEBA DE PUBLICACIÓN SIMULADA APROBADA: dos destinos, sin duplicados y fallo aislado de Facebook Feed')
 
 def main():
     parser=argparse.ArgumentParser(description='SISMONAUTA EMSC - consulta retrospectiva con recuperación')
@@ -563,7 +557,11 @@ def main():
     receipt={'status':'starting','source':'EMSC-CSEM','checked_at':iso(now_utc()),'publish_requested':args.publish,'lookback_hours':0,'lookback_minutes':LOOKBACK_MINUTES,'recovery_minutes':EMSC_RECOVERY_MINUTES,'radius_km':RADIUS_KM,'min_magnitude':MIN_MAG,'max_magnitude_exclusive':MAX_MAG,'events':[]}
     try:
         log('='*52,'\nSISMONAUTA - EMSC-CSEM\nCIUDADES:',len(CITIES),'\nCICLO: 10 MINUTOS\nRECUPERACIÓN:',EMSC_RECOVERY_MINUTES,'MINUTOS\nRADIO:',RADIUS_KM,'KM\nMAGNITUDES: M4.0 A M6.9\nPUBLICAR:',args.publish,'\n'+'='*52)
-        github=Github() if args.publish else None; state=(github.read(STATE_PATH) if github else None) or new_state(); state.setdefault('events',{})
+        github=Github() if args.publish else None
+        existing=github.read(STATE_PATH) if github else None
+        state=new_state() if existing is None else existing
+        validate_state(state)
+        log('BUILD:',BUILD,'| DESTINOS:',PLATFORMS)
         events=fetch_events(); pending=[e for e in events if not is_finished(state['events'].get(e['id'],{}))]
         log('EVENTOS COINCIDENTES:',len(events),'EVENTOS PENDIENTES:',len(pending))
         if not pending:
@@ -572,7 +570,7 @@ def main():
         for event in pending:
             log('PROCESANDO:',event['id'],f"M{event['mag']:.1f}",event['city'][0])
             try: result=process_event(event,github,state,args.publish)
-            except Exception as exc: result='partial_or_uncertain'; log('ERROR DE EVENTO:',event['id'],short_error(exc))
+            except Exception as exc: raise RuntimeError('Evento '+event['id']+': '+short_error(exc)) from exc
             entry=ensure_entry(state,event); statuses.append(result)
             receipt['events'].append({'id':event['id'],'magnitude':event['mag'],'city':event['city'][0],'country':event['city'][1],'distance_km':round(event['distance_km'],1),'status':result,'targets':entry['targets']}); save_json(receipt_path,receipt)
         if all(v=='preview_only' for v in statuses): receipt['status']='preview_only'
