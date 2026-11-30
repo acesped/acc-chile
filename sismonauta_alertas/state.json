@@ -34,7 +34,9 @@
           "published_at": "2026-11-30T03:21:03.962210+00:00"
         },
         "facebook": {
-          "status": "uncertain"
+          "status": "published",
+          "id": "305263296226466_1171108385464392",
+          "published_at": "2026-11-30T03:21:12.939861+00:00"
         },
         "facebook_feed": {
           "status": "pending"
