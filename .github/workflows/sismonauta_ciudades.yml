@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publicar en Instagram y Facebook (foto y feed)'
+        description: 'Publicar en Instagram y Facebook Feed con imagen'
         required: true
         type: boolean
         default: true
@@ -97,7 +97,7 @@ jobs:
           python -m py_compile sismonauta_ciudades.py
           python sismonauta_ciudades.py --help
           python sismonauta_ciudades.py --test
-          echo 'Script, filtros, historial y tres destinos validados localmente'
+          echo 'Script, filtros, historial y dos destinos validados localmente'
 
       - name: Determinar modo de publicacion
         id: modo
@@ -125,9 +125,9 @@ jobs:
           esac
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           echo "SISMONAUTA EMSC | evento=$EVENT_NAME | publicar=$PUBLISH"
-          echo '15 ciudades; magnitud M4.0 a M6.9; radio 100 km'
+          echo '85 ciudades; magnitud M4.0 a M6.9; radio 250 km'
           echo 'Ciclo nominal: 10 min; recuperacion retrospectiva: 300 min'
-          echo 'Destinos: instagram, facebook (foto), facebook_feed (post con foto)'
+          echo 'Destinos: instagram, facebook_feed (post con foto)'
 
       - name: Verificar credenciales necesarias
         if: ${{ steps.modo.outputs.publish == 'true' }}
@@ -228,7 +228,7 @@ jobs:
                   if not event_id or event.get('status') not in ('published', 'already_published'):
                       raise SystemExit('::error::Evento sin confirmacion: ' + event_id)
                   targets = event.get('targets') or {}
-                  for platform in ('instagram', 'facebook', 'facebook_feed'):
+                  for platform in ('instagram', 'facebook_feed'):
                       target = targets.get(platform) or {}
                       if target.get('status') != 'published' or not str(target.get('id') or '').strip():
                           raise SystemExit('::error::Falta confirmacion de ' + platform + ' en ' + event_id)
@@ -255,8 +255,8 @@ jobs:
             echo '- Activacion externa: cada 5 minutos mediante cron-job.org'
             echo '- Ciclo nominal: 10 minutos'
             echo "- Recuperacion retrospectiva: ${EMSC_RECOVERY_MINUTES} minutos"
-            echo '- Magnitud: M4.0 a M6.9; radio 100 km; 15 ciudades'
-            echo '- Destinos: Instagram, Facebook foto y Facebook Feed con imagen'
+            echo '- Magnitud: M4.0 a M6.9; radio 250 km; 85 ciudades'
+            echo '- Destinos: Instagram y Facebook Feed con imagen'
             echo "- Publicacion solicitada: ${PUBLISH:-sin determinar}"
             echo "- Codigo de Python: ${SCRIPT_EXIT:-no ejecutado}"
             echo "- Fecha UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
@@ -276,7 +276,7 @@ jobs:
                   print('**Eventos procesados:**',len(events))
                   for event in events:
                       print('-',event.get('id'), '| M', event.get('magnitude'), '|',event.get('city'), '|',event.get('status'))
-                      for platform in ('instagram','facebook','facebook_feed'):
+                      for platform in ('instagram','facebook_feed'):
                           print('  -',platform+':',(event.get('targets') or {}).get(platform,{}).get('status','sin estado'))
               except (OSError, ValueError) as exc:
                   print('**Recibo ilegible:**',type(exc).__name__)
@@ -303,7 +303,7 @@ jobs:
           print('Estado:', data.get('status'), '| Ventana:', data.get('lookback_minutes'), 'min')
           for event in data.get('events') or []:
               print('Evento:',event.get('id'),'| Estado:',event.get('status'))
-              for platform in ('instagram','facebook','facebook_feed'):
+              for platform in ('instagram','facebook_feed'):
                   target=(event.get('targets') or {}).get(platform) or {}
                   print(platform,'|',target.get('status','sin estado'),'| ID:',target.get('id',''))
           PYDIAG
