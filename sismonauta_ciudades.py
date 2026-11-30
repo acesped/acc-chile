@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA | Sismos cerca de 16 ciudades, EMSC-CSEM.
+"""SISMONAUTA | Sismos cerca de 84 ciudades (20 países latinoamericanos y Los Ángeles), EMSC-CSEM.
 
 Consulta retrospectiva ampliada (300 min por defecto), magnitud 4.0 <= M < 7.0,
 radio 250 km. Registro por evento/destino para evitar reenvíos.
@@ -32,25 +32,114 @@ GRAPH_VERSION=os.getenv('META_GRAPH_VERSION','v25.0')
 IG_BASE=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
 FB_BASE='https://graph.facebook.com'
 PLATFORMS=('instagram','facebook_feed')
-BUILD='5.3-antiduplicados'
-HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'Sismonauta-EMSC/5.2','Accept':'application/json'})
+BUILD='5.4-latinoamerica-antiduplicados'
+HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'Sismonauta-EMSC/5.4','Accept':'application/json'})
 CITIES=[
- ('Santiago','Chile','🇨🇱',-33.4489,-70.6693,'America/Santiago'),
- ('Ancud','Chile','🇨🇱',-41.8675,-73.8277,'America/Santiago'),
- ('Coquimbo','Chile','🇨🇱',-29.9533,-71.3395,'America/Santiago'),
- ('Concepción','Chile','🇨🇱',-36.8201,-73.0444,'America/Santiago'),
- ('Iquique','Chile','🇨🇱',-20.2307,-70.1357,'America/Santiago'),
- ('Lima','Perú','🇵🇪',-12.0464,-77.0428,'America/Lima'),
- ('Arequipa','Perú','🇵🇪',-16.4090,-71.5375,'America/Lima'),
- ('Ciudad de México','México','🇲🇽',19.4326,-99.1332,'America/Mexico_City'),
- ('Guadalajara','México','🇲🇽',20.6597,-103.3496,'America/Mexico_City'),
- ('Cali','Colombia','🇨🇴',3.4516,-76.5320,'America/Bogota'),
- ('Bogotá','Colombia','🇨🇴',4.7110,-74.0721,'America/Bogota'),
- ('Caracas','Venezuela','🇻🇪',10.4806,-66.9036,'America/Caracas'),
- ('Maracaibo','Venezuela','🇻🇪',10.6427,-71.6125,'America/Caracas'),
- ('Quito','Ecuador','🇪🇨',-0.1807,-78.4678,'America/Guayaquil'),
- ('La Habana','Cuba','🇨🇺',23.1136,-82.3666,'America/Havana'),
- ('Los Ángeles','Estados Unidos','🇺🇸',34.0522,-118.2437,'America/Los_Angeles'),
+    # Argentina
+    ('Buenos Aires', 'Argentina', '🇦🇷', -34.6037, -58.3816, 'America/Argentina/Buenos_Aires'),
+    ('Córdoba', 'Argentina', '🇦🇷', -31.4201, -64.1888, 'America/Argentina/Cordoba'),
+    ('Rosario', 'Argentina', '🇦🇷', -32.9442, -60.6505, 'America/Argentina/Cordoba'),
+    ('Mendoza', 'Argentina', '🇦🇷', -32.8895, -68.8458, 'America/Argentina/Mendoza'),
+    # Bolivia
+    ('Santa Cruz de la Sierra', 'Bolivia', '🇧🇴', -17.7833, -63.1821, 'America/La_Paz'),
+    ('La Paz', 'Bolivia', '🇧🇴', -16.4897, -68.1193, 'America/La_Paz'),
+    ('El Alto', 'Bolivia', '🇧🇴', -16.5, -68.2, 'America/La_Paz'),
+    ('Cochabamba', 'Bolivia', '🇧🇴', -17.3895, -66.1568, 'America/La_Paz'),
+    # Brasil
+    ('São Paulo', 'Brasil', '🇧🇷', -23.5505, -46.6333, 'America/Sao_Paulo'),
+    ('Río de Janeiro', 'Brasil', '🇧🇷', -22.9068, -43.1729, 'America/Sao_Paulo'),
+    ('Brasilia', 'Brasil', '🇧🇷', -15.7939, -47.8828, 'America/Sao_Paulo'),
+    ('Salvador', 'Brasil', '🇧🇷', -12.9777, -38.5016, 'America/Bahia'),
+    # Chile
+    ('Santiago', 'Chile', '🇨🇱', -33.4489, -70.6693, 'America/Santiago'),
+    ('Ancud', 'Chile', '🇨🇱', -41.8675, -73.8277, 'America/Santiago'),
+    ('Coquimbo', 'Chile', '🇨🇱', -29.9533, -71.3395, 'America/Santiago'),
+    ('Concepción', 'Chile', '🇨🇱', -36.8201, -73.0444, 'America/Santiago'),
+    ('Iquique', 'Chile', '🇨🇱', -20.2307, -70.1357, 'America/Santiago'),
+    ('Valparaíso', 'Chile', '🇨🇱', -33.0472, -71.6127, 'America/Santiago'),
+    ('Antofagasta', 'Chile', '🇨🇱', -23.6509, -70.3975, 'America/Santiago'),
+    # Colombia
+    ('Cali', 'Colombia', '🇨🇴', 3.4516, -76.532, 'America/Bogota'),
+    ('Bogotá', 'Colombia', '🇨🇴', 4.711, -74.0721, 'America/Bogota'),
+    ('Medellín', 'Colombia', '🇨🇴', 6.2442, -75.5812, 'America/Bogota'),
+    ('Barranquilla', 'Colombia', '🇨🇴', 10.9685, -74.7813, 'America/Bogota'),
+    # Costa Rica
+    ('San José', 'Costa Rica', '🇨🇷', 9.9281, -84.0907, 'America/Costa_Rica'),
+    ('Alajuela', 'Costa Rica', '🇨🇷', 10.0162, -84.2116, 'America/Costa_Rica'),
+    ('Cartago', 'Costa Rica', '🇨🇷', 9.8644, -83.9194, 'America/Costa_Rica'),
+    ('Heredia', 'Costa Rica', '🇨🇷', 9.9985, -84.1165, 'America/Costa_Rica'),
+    # Cuba
+    ('La Habana', 'Cuba', '🇨🇺', 23.1136, -82.3666, 'America/Havana'),
+    ('Santiago de Cuba', 'Cuba', '🇨🇺', 20.0247, -75.8219, 'America/Havana'),
+    ('Camagüey', 'Cuba', '🇨🇺', 21.3926, -77.9053, 'America/Havana'),
+    ('Holguín', 'Cuba', '🇨🇺', 20.8872, -76.2631, 'America/Havana'),
+    # Ecuador
+    ('Quito', 'Ecuador', '🇪🇨', -0.1807, -78.4678, 'America/Guayaquil'),
+    ('Guayaquil', 'Ecuador', '🇪🇨', -2.1709, -79.9224, 'America/Guayaquil'),
+    ('Cuenca', 'Ecuador', '🇪🇨', -2.9001, -79.0059, 'America/Guayaquil'),
+    ('Santo Domingo', 'Ecuador', '🇪🇨', -0.2531, -79.1754, 'America/Guayaquil'),
+    # El Salvador
+    ('San Salvador', 'El Salvador', '🇸🇻', 13.6929, -89.2182, 'America/El_Salvador'),
+    ('Santa Ana', 'El Salvador', '🇸🇻', 13.9942, -89.5597, 'America/El_Salvador'),
+    ('San Miguel', 'El Salvador', '🇸🇻', 13.4833, -88.1833, 'America/El_Salvador'),
+    ('Soyapango', 'El Salvador', '🇸🇻', 13.734, -89.1519, 'America/El_Salvador'),
+    # Guatemala
+    ('Ciudad de Guatemala', 'Guatemala', '🇬🇹', 14.6349, -90.5069, 'America/Guatemala'),
+    ('Mixco', 'Guatemala', '🇬🇹', 14.6333, -90.6064, 'America/Guatemala'),
+    ('Villa Nueva', 'Guatemala', '🇬🇹', 14.5251, -90.587, 'America/Guatemala'),
+    ('Quetzaltenango', 'Guatemala', '🇬🇹', 14.8347, -91.518, 'America/Guatemala'),
+    # Haití
+    ('Puerto Príncipe', 'Haití', '🇭🇹', 18.5944, -72.3074, 'America/Port-au-Prince'),
+    ('Cabo Haitiano', 'Haití', '🇭🇹', 19.7594, -72.1982, 'America/Port-au-Prince'),
+    ('Gonaïves', 'Haití', '🇭🇹', 19.451, -72.6883, 'America/Port-au-Prince'),
+    ('Les Cayes', 'Haití', '🇭🇹', 18.2, -73.75, 'America/Port-au-Prince'),
+    # Honduras
+    ('Tegucigalpa', 'Honduras', '🇭🇳', 14.0723, -87.1921, 'America/Tegucigalpa'),
+    ('San Pedro Sula', 'Honduras', '🇭🇳', 15.5042, -88.025, 'America/Tegucigalpa'),
+    ('La Ceiba', 'Honduras', '🇭🇳', 15.7835, -86.7918, 'America/Tegucigalpa'),
+    ('Choloma', 'Honduras', '🇭🇳', 15.6136, -87.9511, 'America/Tegucigalpa'),
+    # México
+    ('Ciudad de México', 'México', '🇲🇽', 19.4326, -99.1332, 'America/Mexico_City'),
+    ('Guadalajara', 'México', '🇲🇽', 20.6597, -103.3496, 'America/Mexico_City'),
+    ('Monterrey', 'México', '🇲🇽', 25.6866, -100.3161, 'America/Monterrey'),
+    ('Puebla', 'México', '🇲🇽', 19.0414, -98.2063, 'America/Mexico_City'),
+    # Nicaragua
+    ('Managua', 'Nicaragua', '🇳🇮', 12.114, -86.2362, 'America/Managua'),
+    ('León', 'Nicaragua', '🇳🇮', 12.4344, -86.8777, 'America/Managua'),
+    ('Masaya', 'Nicaragua', '🇳🇮', 11.9744, -86.0942, 'America/Managua'),
+    ('Matagalpa', 'Nicaragua', '🇳🇮', 12.9256, -85.9175, 'America/Managua'),
+    # Panamá
+    ('Ciudad de Panamá', 'Panamá', '🇵🇦', 8.9824, -79.5199, 'America/Panama'),
+    ('San Miguelito', 'Panamá', '🇵🇦', 9.05, -79.5, 'America/Panama'),
+    ('Colón', 'Panamá', '🇵🇦', 9.3592, -79.9014, 'America/Panama'),
+    ('David', 'Panamá', '🇵🇦', 8.4273, -82.4309, 'America/Panama'),
+    # Paraguay
+    ('Asunción', 'Paraguay', '🇵🇾', -25.2637, -57.5759, 'America/Asuncion'),
+    ('Ciudad del Este', 'Paraguay', '🇵🇾', -25.5097, -54.6111, 'America/Asuncion'),
+    ('San Lorenzo', 'Paraguay', '🇵🇾', -25.3397, -57.5088, 'America/Asuncion'),
+    ('Luque', 'Paraguay', '🇵🇾', -25.2671, -57.491, 'America/Asuncion'),
+    # Perú
+    ('Lima', 'Perú', '🇵🇪', -12.0464, -77.0428, 'America/Lima'),
+    ('Arequipa', 'Perú', '🇵🇪', -16.409, -71.5375, 'America/Lima'),
+    ('Trujillo', 'Perú', '🇵🇪', -8.1116, -79.0288, 'America/Lima'),
+    ('Chiclayo', 'Perú', '🇵🇪', -6.7714, -79.8409, 'America/Lima'),
+    # República Dominicana
+    ('Santo Domingo', 'República Dominicana', '🇩🇴', 18.4861, -69.9312, 'America/Santo_Domingo'),
+    ('Santiago de los Caballeros', 'República Dominicana', '🇩🇴', 19.4517, -70.697, 'America/Santo_Domingo'),
+    ('La Romana', 'República Dominicana', '🇩🇴', 18.4273, -68.9728, 'America/Santo_Domingo'),
+    ('San Pedro de Macorís', 'República Dominicana', '🇩🇴', 18.4539, -69.3086, 'America/Santo_Domingo'),
+    # Uruguay
+    ('Montevideo', 'Uruguay', '🇺🇾', -34.9011, -56.1645, 'America/Montevideo'),
+    ('Salto', 'Uruguay', '🇺🇾', -31.388, -57.96, 'America/Montevideo'),
+    ('Ciudad de la Costa', 'Uruguay', '🇺🇾', -34.8167, -55.95, 'America/Montevideo'),
+    ('Paysandú', 'Uruguay', '🇺🇾', -32.3214, -58.0756, 'America/Montevideo'),
+    # Venezuela
+    ('Caracas', 'Venezuela', '🇻🇪', 10.4806, -66.9036, 'America/Caracas'),
+    ('Maracaibo', 'Venezuela', '🇻🇪', 10.6427, -71.6125, 'America/Caracas'),
+    ('Valencia', 'Venezuela', '🇻🇪', 10.162, -68.0077, 'America/Caracas'),
+    ('Barquisimeto', 'Venezuela', '🇻🇪', 10.0678, -69.3467, 'America/Caracas'),
+    # Estados Unidos
+    ('Los Ángeles', 'Estados Unidos', '🇺🇸', 34.0522, -118.2437, 'America/Los_Angeles'),
 ]
 
 def log(*values): print(*values,flush=True)
@@ -489,7 +578,19 @@ def process_event(event,github,state,publish,credentials=None):
     return 'published' if is_finished(ensure_entry(state,event)) else 'partial_or_uncertain'
 
 def test_recovery():
-    assert len(CITIES)==16 and EMSC_RECOVERY_MINUTES>=10
+    from collections import Counter
+    counts=Counter(c[1] for c in CITIES)
+    assert len(CITIES)==84 and EMSC_RECOVERY_MINUTES>=10
+    assert len(counts)==21 and counts['Chile']==7 and counts['Estados Unidos']==1
+    assert all(n==4 for country,n in counts.items() if country not in ('Chile','Estados Unidos'))
+    assert len({(c[0],c[1]) for c in CITIES})==len(CITIES)
+    for city in CITIES:
+        assert -90<=city[3]<=90 and -180<=city[4]<=180
+        ZoneInfo(city[5])
+        distance, nearest=nearest_cities(city[3],city[4])[0]
+        assert distance<0.001 and nearest==city
+    assert not matching_cities(0,-140)
+    assert RADIUS_KM==250.0
     iquique=next(c for c in CITIES if c[0]=='Iquique')
     d=haversine(-20.1237,-69.9368,iquique[3],iquique[4])
     assert d<100,(d,iquique)
