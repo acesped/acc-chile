@@ -6,7 +6,9 @@
       "time": "2026-11-30T03:07:45+00:00",
       "targets": {
         "instagram": {
-          "status": "uncertain"
+          "status": "published",
+          "id": "18006088481798960",
+          "published_at": "2026-11-30T03:16:00.620667+00:00"
         },
         "facebook": {
           "status": "pending"
