@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SISMONAUTA 6.3 — Python 3.11+, requests. --test / --publish / preview."""
+"""SISMONAUTA 6.4 — Python 3.11+, requests. --test / --publish / preview."""
 import argparse, base64, json, os, re, sys, time, unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +18,7 @@ RECENT_POST_SECONDS=24*60*60
 BATCH_SIZE=max(1,min(50,int(os.getenv("GRAPH_BATCH_SIZE","50"))))
 PRIORITY_SECONDS=60
 ZERO_RECHECK_SECONDS=6*3600
-BUILD="6.3"
+BUILD="6.4"
 INVENTORY_REFRESH=int(os.getenv("INVENTORY_REFRESH_SECONDS","3600"))
 
 def comment_priority(c, reference):
@@ -29,7 +29,7 @@ SESSION=requests.Session()
 DEADLINE=float('inf')
 TRANSIENT={408,429,500,502,503,504}
 FIELDS=('id,message,from{id,name},created_time,parent{id},comment_count,can_comment','id,message,from{id},created_time,comment_count','id,message,from{id},created_time','id,message,created_time')
-POST_FIELDS=('id,message,created_time,from{id},object_id,attachments{target{id}}','id,message,created_time,from{id}','id,message,created_time','id')
+POST_FIELDS=('id,message,created_time,from{id},object_id,attachments{target{id},subattachments{target{id}}}', 'id,message,created_time,from{id},object_id,attachments{target{id}}','id,message,created_time,object_id','id,message,created_time,attachments{target{id}}','id,message,created_time,from{id}','id,message,created_time','id')
 
 def log(*x): print(*x,flush=True)
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -245,7 +245,15 @@ class Engine:
         if edge=='feed' and author(p) and author(p)!=self.page: return []
         pid=str(p.get('id') or '')
         if not pid: return []
-        ids=[pid,p.get('object_id')]+[(a.get('target') or {}).get('id') for a in (p.get('attachments') or {}).get('data',[]) if isinstance(a,dict)]
+        ids=[pid,p.get('object_id')]
+        def targets(attachments):
+            for a in (attachments or {}).get('data',[]):
+                if isinstance(a,dict):
+                    ids.append((a.get('target') or {}).get('id'))
+                    targets(a.get('subattachments'))
+        targets(p.get('attachments'))
+        # Direct media IDs and their page-qualified form can expose different edges.
+        ids=list(dict.fromkeys(str(x) for x in ids if x))
         for oid in ids:
             if not oid: continue
             old=self.inv.setdefault(str(oid),{})
@@ -351,16 +359,42 @@ class Engine:
         pid=p['id']; root={}; success=False; top_ids=set(); nested_ids=set(); top_success=False
         # Stream plus top-level covers both flat and nested representations.
         for params in ({'filter':'stream'},{'filter':'toplevel'},{}):
-            if not params and top_success: continue
             try:
                 rows=read(pid+'/comments',self.token,FIELDS,params); success=True
+                log('LECTURA META',pid,params.get('filter','default'),len(rows))
             except StopRun: raise
             except Exception as e: log('LECTURA',pid,params,safe(e)); continue
             if params.get('filter')=='toplevel': top_success=True
             for c in rows:
                 if c.get('id'):
                     cid=str(c['id']); root.setdefault(cid,{}).update(c)
-                    if params.get('filter')=='toplevel': top_ids.add(cid)
+                    if params.get('filter')=='toplevel' or (not params and not (c.get('parent') or {}).get('id')): top_ids.add(cid)
+        if not root:
+            # Independent field expansion and chronological ordering, without assuming zero.
+            try:
+                d=graph(pid,self.token,{'fields':'id,comments.limit(100).summary(true){id,message,created_time,from{id},parent{id},can_comment,comment_count}'})
+                edge=d.get('comments') or {}; rows=edge.get('data') or []
+                log('LECTURA META EXPANSIÓN',pid,len(rows),'total=',(edge.get('summary') or {}).get('total_count'))
+                for c in rows:
+                    if c.get('id'): root.setdefault(str(c['id']),{}).update(c)
+                if (edge.get('paging') or {}).get('next'):
+                    for c in read(pid+'/comments',self.token,FIELDS,{'order':'reverse_chronological'}):
+                        if c.get('id'): root.setdefault(str(c['id']),{}).update(c)
+                    # Expansion pagination itself is not verified by a different ordering.
+                    if (edge.get('summary') or {}).get('total_count',0)>len(root):
+                        self.stats['gaps']+=1
+                if (edge.get('summary') or {}).get('total_count',0)>len(root):
+                    log('BRECHA EXPANSIÓN',pid); self.stats['gaps']+=1
+            except StopRun: raise
+            except Exception as e: log('EXPANSIÓN NO DISPONIBLE',pid,safe(e))
+            if not root:
+                try:
+                    rows=read(pid+'/comments',self.token,FIELDS,{'order':'reverse_chronological'})
+                    log('LECTURA META CRONOLÓGICA',pid,len(rows))
+                    for c in rows:
+                        if c.get('id'): root.setdefault(str(c['id']),{}).update(c)
+                except StopRun: raise
+                except Exception as e: log('LECTURA CRONOLÓGICA NO DISPONIBLE',pid,safe(e))
         if not success:
             rows=read(pid+'/comments',self.token,FIELDS)
             for c in rows:
@@ -392,6 +426,7 @@ class Engine:
             elif total is not None: log('TOTAL META CONCILIADO',pid,total,expected)
         except StopRun: raise
         except Exception as e: log('TOTAL NO DISPONIBLE',pid,safe(e))
+        if not root: log('CERO VISIBLE PARA TOKEN',pid,'no certifica ausencia en interfaz Facebook')
         return not failed
     def run(self):
         ids=self.recent(); done=set()
@@ -469,6 +504,13 @@ def selftest():
     assert e.stats['preview']==7
     e.reply({'id':'fresh_recent_post','created_time':'2026-11-25T09:59:45Z','from':{'id':'u'},'message':'👏'},{'id':'new','created_time':'2026-11-25T09:00:00Z'},[])
     assert e.stats['preview']==8
+    e.stats.update(comments_read=0,published=0,gaps=0,errors=0)
+    c={'id':'default_only','created_time':'2026-11-25T09:59:45Z','from':{'id':'u'}}
+    with patch(__name__+'.read',side_effect=[[],[],[c],[]]) as rd, patch(__name__+'.graph',return_value={'summary':{'total_count':1}}), patch.object(e,'reply') as rp:
+        assert e.post({'id':'new','created_time':'2026-11-25T09:00:00Z'})
+        assert rp.call_count==1 and rp.call_args.args[0]['id']=='default_only'
+    with patch(__name__+'.read',side_effect=[[],[],[],[]]), patch(__name__+'.graph',side_effect=[{'comments':{'data':[c],'summary':{'total_count':1}}},{'summary':{'total_count':1}}]), patch.object(e,'reply') as rp:
+        assert e.post({'id':'new','created_time':'2026-11-25T09:00:00Z'}) and rp.call_count==1
     log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación')
 
 def main():
