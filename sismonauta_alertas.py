@@ -6,8 +6,8 @@ Monitoreo mundial de terremotos M >= 7.0.
 Fuentes: USGS y boletines oficiales NOAA/PTWC/NTWC.
 
 Imagen: 1080 x 1350; banner ÚLTIMO MINUTO, mapa y magnitud/región.
-Publicaciones independientes: Instagram foto, Facebook foto y Facebook feed
-con fotografía adjunta. Persistencia: GitHub Contents API, sin git push.
+Una publicación por evento en Instagram y una en Facebook Feed
+con fotografía adjunta. Protección contra duplicados y concurrencia. Persistencia: GitHub Contents API, sin git push.
 
 Dependencias: pip install requests Pillow matplotlib cartopy
 Uso: python sismonauta_alertas.py [--publish] [--out output_alertas]
@@ -26,6 +26,7 @@ import re
 import sys
 import time
 import urllib.parse
+import uuid
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -50,7 +51,8 @@ HTTP = requests.Session()
 HTTP.headers.update({'User-Agent': 'Sismonauta-Alertas/1.0', 'Accept': '*/*'})
 LOOKBACK_HOURS = 24
 MAX_EVENTS = 10
-PLATFORMS = ('instagram', 'facebook', 'facebook_feed')
+PLATFORMS = ('instagram', 'facebook_feed')
+BUILD = '2.0-antiduplicados'
 RETRY_STATUSES = (429, 500, 502, 503, 504)
 
 
@@ -162,7 +164,7 @@ def fetch_earthquakes(hours=LOOKBACK_HOURS):
             continue
         place = properties.get('place') or ''
         events.append({
-            'id': str(event_id), 'mag': float(magnitude), 'place': place,
+            'id': str(event_id), 'aliases': sorted(event_ids({'id': event_id, 'aliases': properties.get('ids', '')})), 'mag': float(magnitude), 'place': place,
             'region': region_name(place), 'latitude': float(coordinates[1]),
             'longitude': float(coordinates[0]), 'depth': float(coordinates[2]),
             'time': datetime.fromtimestamp(milliseconds / 1000, UTC),
@@ -506,10 +508,55 @@ class Github:
         return base64.b64decode(data['content']), data.get('sha')
 
     def read(self, path):
-        raw, _ = self._read_raw_sha(path)
+        raw, sha = self._read_raw_sha(path)
+        if path == STATE_PATH:
+            self.state_sha = sha
         return json.loads(raw.decode('utf-8')) if raw is not None else None
 
+    def write_state_cas(self, content):
+        # Nunca adoptar un SHA nuevo para un estado calculado sobre un SHA antiguo.
+        if not hasattr(self, 'state_sha'):
+            raise RuntimeError('Leer el historial antes de modificarlo')
+        expected = self.state_sha
+        endpoint = self.endpoint(STATE_PATH)
+        for attempt in range(5):
+            current, sha = self._read_raw_sha(STATE_PATH)
+            if sha != expected:
+                raise RuntimeError('Conflicto de historial: ejecución obsoleta; no se enviará otra publicación')
+            if current == content:
+                return {'status': 'unchanged'}
+            payload = {'message': 'SISMONAUTA: estado de alertas', 'branch': self.branch,
+                       'content': base64.b64encode(content).decode('ascii')}
+            if expected is not None:
+                payload['sha'] = expected
+            try:
+                response = self.session.put(endpoint, json=payload, timeout=60)
+            except requests.RequestException:
+                response = None
+            if response is not None and response.ok:
+                new_sha = (response.json().get('content') or {}).get('sha')
+                if not new_sha:
+                    raw, new_sha = self._read_raw_sha(STATE_PATH)
+                    if raw != content or not new_sha:
+                        raise RuntimeError('No se pudo confirmar escritura de historial')
+                self.state_sha = new_sha
+                return {'status': 'saved'}
+            raw, new_sha = self._read_raw_sha(STATE_PATH)
+            if raw == content and new_sha is not None:
+                # Si otro proceso escribió exactamente el mismo intento, no podemos
+                # atribuirnos su reserva: las reservas tienen un UUID único.
+                self.state_sha = new_sha
+                return {'status': 'verified'}
+            if new_sha != expected:
+                raise RuntimeError('Conflicto de historial concurrente; publicación suspendida')
+            if response is not None and response.status_code not in RETRY_STATUSES:
+                response.raise_for_status()
+            time.sleep(2 + attempt)
+        raise RuntimeError('No se confirmó el guardado del historial; publicación suspendida')
+
     def write_bytes(self, path, content):
+        if path == STATE_PATH:
+            return self.write_state_cas(content)
         endpoint = self.endpoint(path)
         target_hash = hashlib.sha256(content).hexdigest()
         for attempt in range(6):
@@ -632,17 +679,14 @@ def publish_instagram(user_id, token, url, caption):
     return str(result['id'])
 
 
-def publish_facebook(page_id, token, url, caption):
-    result = graph('POST', f'{page_id}/photos', token,
-                   {'url': url, 'caption': caption, 'published': 'true'}, FB_BASE)
-    identifier = result.get('post_id') or result.get('id')
-    if not identifier:
-        raise RuntimeError('Facebook no confirmó publicación fotográfica')
-    return str(identifier)
+class PublicationUncertain(RuntimeError):
+    def __init__(self, message, post_id):
+        super().__init__(message)
+        self.post_id = post_id
 
 
 def publish_facebook_feed(page_id, token, url, caption):
-    """Post público con foto adjunta, sin reemplazar /photos público.
+    """Único post público de Facebook, con una foto previamente no publicada.
 
     Foto unpublished -> ID -> feed attached_media[0]. Si el post se crea pero
     no es verificable, se considera incierto y no se reintenta automáticamente.
@@ -679,7 +723,7 @@ def publish_facebook_feed(page_id, token, url, caption):
         if detail.get('is_published') is False or not image_present(attachments):
             raise RuntimeError('El post fue creado, pero la imagen no pudo confirmarse en sus adjuntos')
     except Exception as exc:
-        raise RuntimeError('Facebook feed: post posiblemente creado, verificación pendiente: ' + short_error(exc))
+        raise PublicationUncertain('Facebook feed: post creado, verificación pendiente: ' + short_error(exc), post_id)
     return post_id
 
 
@@ -687,20 +731,63 @@ def new_state():
     return {'events': {}}
 
 
+def event_ids(event):
+    aliases = event.get('aliases') or []
+    if isinstance(aliases, str):
+        aliases = aliases.split(',')
+    return {str(x).strip().lower() for x in [event.get('id'), *aliases] if x and str(x).strip()}
+
+
+def strongest_status(rows):
+    # Un estado desconocido se conserva como incierto, nunca como pendiente.
+    rows = [r for r in rows if isinstance(r, dict) and r]
+    for status in ('published', 'uncertain'):
+        for row in rows:
+            if row.get('status') == status:
+                return dict(row)
+    for row in rows:
+        if row.get('status') != 'pending':
+            return dict(row, status='uncertain')
+    return dict(rows[0]) if rows else {'status': 'pending'}
+
+
+def facebook_status(entry):
+    targets = entry.get('targets') or {}
+    return strongest_status([targets.get('facebook_feed'), targets.get('facebook')])
+
+
 def event_is_finished(entry):
     targets = entry.get('targets') or {}
-    return all(targets.get(platform, {}).get('status') == 'published' for platform in PLATFORMS)
+    return (targets.get('instagram', {}).get('status') == 'published'
+            and facebook_status(entry).get('status') == 'published')
 
 
 def ensure_entry(state, event):
-    entry = state['events'].setdefault(event['id'], {
+    events = state['events']
+    aliases = event_ids(event)
+    matches = set()
+    # Cierre transitivo: conserva IDs históricos y sus alias aunque USGS cambie el principal.
+    while True:
+        before = len(matches)
+        for key, row in events.items():
+            if key in matches or not (aliases & event_ids({'id': key, 'aliases': row.get('aliases', [])})):
+                continue
+            matches.add(key)
+            aliases.update(event_ids({'id': key, 'aliases': row.get('aliases', [])}))
+        if len(matches) == before:
+            break
+    entry = events.setdefault(event['id'], {
         'magnitude': event['mag'], 'place': event['place'], 'time': iso(event['time']),
         'targets': {},
     })
+    rows = [entry] + [events[k] for k in sorted(matches) if k != event['id']]
     targets = entry.setdefault('targets', {})
-    # Migración: entradas antiguas sin facebook_feed se consideran pendientes allí.
-    for platform in PLATFORMS:
-        targets.setdefault(platform, {'status': 'pending'})
+    targets['instagram'] = strongest_status([(r.get('targets') or {}).get('instagram') for r in rows])
+    targets['facebook_feed'] = strongest_status([facebook_status(r) for r in rows])
+    entry['aliases'] = sorted(aliases)
+    # Conservar entradas históricas y recibos originales para auditoría.
+    if matches - {event['id']}:
+        log('ALIAS USGS:', event['id'], sorted(matches))
     return entry
 
 
@@ -781,24 +868,30 @@ def process_event(event, github, state, publish, credentials=None):
 
         # Marcar incierto solamente cuando vamos a llamar a Meta.
         target['status'] = 'uncertain'
+        target['attempt_id'] = uuid.uuid4().hex
+        target['attempted_at'] = iso(now_utc())
         target.pop('error', None)
         github.write_json(STATE_PATH, state)
         try:
             if platform == 'instagram':
                 identifier = publish_instagram(*platform_credentials, image_url, caption)
-            elif platform == 'facebook':
-                identifier = publish_facebook(*platform_credentials, image_url, caption)
-            else:
+            elif platform == 'facebook_feed':
                 identifier = publish_facebook_feed(*platform_credentials, image_url, caption)
-            target['status'] = 'published'
-            target['id'] = str(identifier)
-            target['published_at'] = iso(now_utc())
-            github.write_json(STATE_PATH, state)
-            log('PUBLICADO', platform, identifier)
+            else:
+                raise RuntimeError('Destino no autorizado: ' + platform)
         except Exception as exc:
             target['error'] = short_error(exc)
+            if isinstance(exc, PublicationUncertain):
+                target['id'] = exc.post_id
             github.write_json(STATE_PATH, state)
             log('ERROR', platform, short_error(exc))
+            continue
+        target['status'] = 'published'
+        target['id'] = str(identifier)
+        target['published_at'] = iso(now_utc())
+        log('META CONFIRMÓ', platform, identifier)
+        github.write_json(STATE_PATH, state)
+        log('PUBLICADO', platform, identifier)
     return 'published' if event_is_finished(entry) else 'partial_or_uncertain'
 
 
@@ -815,10 +908,15 @@ def run_tests():
     assert set(entry['targets']) == set(PLATFORMS)
     assert not event_is_finished(entry)
     entry['targets']['instagram']['status'] = 'published'
-    entry['targets']['facebook']['status'] = 'published'
-    assert pending_destinations(entry) == ['facebook_feed']
-    entry['targets']['facebook_feed']['status'] = 'published'
+    entry['targets']['facebook'] = {'status': 'published'}
     assert event_is_finished(entry)
+    entry = ensure_entry(state, example)
+    assert pending_destinations(entry) == []
+    alias = dict(example, id='other-id', aliases=['us-test'])
+    assert event_is_finished(ensure_entry(state, alias))
+    uncertain = new_state()
+    uncertain['events']['us-test'] = {'targets': {'facebook': {'status': 'uncertain'}}}
+    assert pending_destinations(ensure_entry(uncertain, example)) == ['instagram']
     sent = []
     def graph_mock(method, path, token, parameters=None, base=None):
         sent.append((method, path, dict(parameters or {})))
@@ -859,14 +957,25 @@ def main():
     try:
         github = Github() if args.publish else None
         existing_state = github.read(STATE_PATH) if github else None
-        state = existing_state or new_state()
-        state.setdefault('events', {})
+        state = existing_state if existing_state is not None else new_state()
+        if not isinstance(state, dict) or not isinstance(state.get('events'), dict):
+            raise RuntimeError('Historial inválido; no se publicará')
+        log(APP, BUILD, '| destinos:', ', '.join(PLATFORMS))
         events = fetch_earthquakes(hours=args.lookback_hours)
         if args.publish and existing_state is None:
             threshold = now_utc() - timedelta(minutes=90)
             events = [event for event in events if event['time'] >= threshold]
-        events = sorted(events, key=lambda item: item['time'])[:MAX_EVENTS]
-        pending = [event for event in events if not event_is_finished(state['events'].get(event['id'], {}))]
+        events = sorted(events, key=lambda item: item['time'])
+        pending = []
+        for event in events:
+            if args.publish:
+                entry = ensure_entry(state, event)
+                if event_is_finished(entry):
+                    continue
+            pending.append(event)
+        if args.publish:
+            github.write_json(STATE_PATH, state)
+        pending = pending[:MAX_EVENTS]
         log('USGS M7+:', len(events), '| Pendientes:', len(pending))
         if not pending:
             receipt['status'] = 'no_new_event'
