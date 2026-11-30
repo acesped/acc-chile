@@ -2071,6 +2071,16 @@
       "angle": "detalles",
       "time": "2026-11-30T03:01:47.650673+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-fdd80064cdd3",
+      "topic": "tsunamis:inundacion:observacion",
+      "topic_key": "inundacion",
+      "title": "¿Qué observan los científicos al estudiar la inundación por tsunami?",
+      "style": "microdocumental",
+      "angle": "observacion",
+      "time": "2026-11-30T19:01:25.156741+00:00",
+      "status": "publicado"
     }
   ]
 }
