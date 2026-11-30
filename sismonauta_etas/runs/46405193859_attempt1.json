@@ -17,10 +17,15 @@
       "id": "1816814909532050"
     },
     "youtube_short": {
-      "status": "uncertain",
+      "status": "published",
       "requested_privacy": "public",
       "file": "/home/runner/work/acc-chile/acc-chile/output_etas/sismonauta_etas_reel_9x16.mp4",
-      "title": "Actualización Riesgo Sísmico Chile 30/11/2026"
+      "title": "Actualización Riesgo Sísmico Chile 30/11/2026",
+      "id": "6Eg2JthGg50",
+      "url": "https://www.youtube.com/watch?v=6Eg2JthGg50",
+      "uploaded_at": "2026-11-30T11:03:36.838453+00:00",
+      "actual_privacy": "public",
+      "processing_status": "processing"
     },
     "youtube_video": {
       "status": "pending"
