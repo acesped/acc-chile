@@ -2300,6 +2300,43 @@
         }
       }
     },
+    "6d1758c5504ca4b5938b": {
+      "article": {
+        "category": "desastres",
+        "date": "2026-11-30T10:20:01+00:00",
+        "description": "Several cities in Peru and Ecuador faced major flooding on Friday after downpours in the region linked to the exceptionally strong El Niño climate phenomenon.",
+        "editorial_mode": "verified_summary",
+        "explanation": "Varias ciudades de Perú y Ecuador enfrentaron graves inundaciones el viernes tras intensas lluvias en la región vinculadas al fenómeno climático de El Niño excepcionalmente fuerte.",
+        "id": "6d1758c5504ca4b5938b",
+        "image_headline": "Diluvios vinculados a El Niño inundan ciudades en Perú y Ecuador.",
+        "lang": "en",
+        "original_title": "El Niño–linked deluges flood cities in Peru, Ecuador",
+        "search_category": "direct",
+        "source": "Phys.org Medio Ambiente",
+        "source_body": "",
+        "title": "Diluvios vinculados a El Niño inundan ciudades en Perú y Ecuador.",
+        "url": "https://phys.org/news/2026-11-el-niolinked-deluges-cities-peru.html"
+      },
+      "caption": "🌎 SISMONAUTA | RIESGOS NATURALES\n\nDiluvios vinculados a El Niño inundan ciudades en Perú y Ecuador.\n\nVarias ciudades de Perú y Ecuador enfrentaron graves inundaciones el viernes tras intensas lluvias en la región vinculadas al fenómeno climático de El Niño excepcionalmente fuerte.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #DesastresNaturales #Prevencion #RiesgosNaturales",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "landslide mountain",
+        "sha256": "50d2894d09b21a2191840ec8f54cf0d2a80cae0968af3ff786ff3dd54e2d02a7",
+        "source": "https://commons.wikimedia.org/wiki/File:Landslide,_Neelum_River,_Pakistan,_Image_of_the_Day_DVIDS738422.jpg",
+        "title": "File:Landslide, Neelum River, Pakistan, Image of the Day DVIDS738422.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Landslide%2C_Neelum_River%2C_Pakistan%2C_Image_of_the_Day_DVIDS738422.jpg/1920px-Landslide%2C_Neelum_River%2C_Pakistan%2C_Image_of_the_Day_DVIDS738422.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/6d1758c5504ca4b5938b.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "6e494b32de360fdf8364": {
       "article": {
         "category": "oceanos",
