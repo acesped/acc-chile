@@ -3545,8 +3545,9 @@
       "topic": "tsunamis:inundacion:observacion",
       "topic_key": "inundacion",
       "title": "¿Qué observan los científicos al estudiar la inundación por tsunami?",
-      "reel": "enviando",
-      "updated_at": "2026-11-30T19:01:28.281151+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-11-30T19:02:07.455789+00:00",
+      "reel_id": "17967453747203205"
     }
   },
   "youtube_upload_retry_after": "2026-11-27T03:03:06.795596+00:00"
