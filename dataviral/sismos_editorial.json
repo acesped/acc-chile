@@ -2061,6 +2061,16 @@
       "angle": "fundamentos",
       "time": "2026-11-29T03:01:13.261002+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-dbb3408abe9c",
+      "topic": "ondas:ondas_p:detalles",
+      "topic_key": "ondas_p",
+      "title": "¿Qué detalle suele pasar inadvertido sobre las ondas P?",
+      "style": "mito_realidad",
+      "angle": "detalles",
+      "time": "2026-11-30T03:01:47.650673+00:00",
+      "status": "publicado"
     }
   ]
 }
