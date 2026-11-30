@@ -3512,6 +3512,13 @@
       "updated_at": "2026-11-29T19:02:37.574196+00:00",
       "reel_id": "18135026362682020",
       "story": "enviando"
+    },
+    "sismos-dbb3408abe9c": {
+      "topic": "ondas:ondas_p:detalles",
+      "topic_key": "ondas_p",
+      "title": "¿Qué detalle suele pasar inadvertido sobre las ondas P?",
+      "reel": "enviando",
+      "updated_at": "2026-11-30T03:01:51.080408+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-11-27T03:03:06.795596+00:00"
