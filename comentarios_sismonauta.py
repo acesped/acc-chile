@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SISMONAUTA 6.4 — Python 3.11+, requests. --test / --publish / preview."""
+"""SISMONAUTA 6.5 — Python 3.11+, requests. --test / --publish / preview."""
 import argparse, base64, json, os, re, sys, time, unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +18,7 @@ RECENT_POST_SECONDS=24*60*60
 BATCH_SIZE=max(1,min(50,int(os.getenv("GRAPH_BATCH_SIZE","50"))))
 PRIORITY_SECONDS=60
 ZERO_RECHECK_SECONDS=6*3600
-BUILD="6.4"
+BUILD="6.5"
 INVENTORY_REFRESH=int(os.getenv("INVENTORY_REFRESH_SECONDS","3600"))
 
 def comment_priority(c, reference):
@@ -52,6 +52,16 @@ def safe(e):
     return re.sub(r'(?i)(access_token=)[^&\s]+',r'\1***',s)[:500]
 class StopRun(Exception): pass
 class ReadError(RuntimeError): pass
+class RatePause(StopRun):
+    def __init__(self, seconds=900, explicit=False):
+        self.seconds=seconds; self.explicit=explicit
+        super().__init__(f'Meta limita solicitudes; pausa de {seconds}s')
+RATE_CODES={4,17,32,613,80004,80006}
+def rate_check(r,d):
+    err=d.get('error') or {} if isinstance(d,dict) else {}
+    if r.status_code==429 or err.get('code') in RATE_CODES:
+        h=r.headers.get('Retry-After','')
+        raise RatePause(max(60,int(h) if h.isdigit() else int(os.getenv('META_COOLDOWN_SECONDS','900'))), explicit=err.get('code') in RATE_CODES)
 class MetaError(Exception):
     def __init__(self,r,d):
         e=d.get('error') or {}; self.code=e.get('code'); self.http=r.status_code
@@ -71,6 +81,7 @@ def graph(path,token,params=None,write=False):
             try: d=r.json()
             except ValueError: d={}
             if not isinstance(d,dict): d={}
+            rate_check(r,d)
             if not r.ok or r.is_redirect or not d or d.get('error'): raise MetaError(r,d)
             return d
         except (requests.RequestException,MetaError) as e:
@@ -101,10 +112,12 @@ def batch_counts(ids,token):
         batch=[{'method':'GET','relative_url':quote(pid,safe='')+'/comments?filter=stream&summary=true&limit=1&fields=id'} for pid in group]
         try:
             r=SESSION.post(BASE+'/',headers={'Authorization':'Bearer '+token},data={'batch':json.dumps(batch)},timeout=(8,25),allow_redirects=False)
-            r.raise_for_status(); results=r.json()
+            results=r.json(); rate_check(r,results); r.raise_for_status()
             if not isinstance(results,list) or len(results)!=len(group): raise ReadError('Batch incompleto')
             for pid,item in zip(group,results):
                 try:
+                    body=json.loads(item.get('body') or '{}')
+                    if item.get('code')==429 or (body.get('error') or {}).get('code') in RATE_CODES: raise RatePause(int(os.getenv('META_COOLDOWN_SECONDS','900')))
                     if item.get('code')!=200: continue
                     n=json.loads(item['body']).get('summary',{}).get('total_count')
                     if n is not None: yield pid,int(n)
@@ -236,8 +249,7 @@ class Engine:
         reader=self.gh or (Github() if os.getenv('GH_TOKEN') and os.getenv('GITHUB_REPOSITORY') else None)
         self.s,self.sha=reader.load() if reader else ({'comments':{}},None)
         if self.s.get('page_id') and str(self.s['page_id'])!=self.page: raise RuntimeError('Historial de otra página')
-        if str(graph('me',self.token,{'fields':'id,name'}).get('id'))!=self.page: raise RuntimeError('Token de otra página')
-        log('PÁGINA VERIFICADA', self.page, '| PUBLICACIÓN REAL:', args.publish); self.s['page_id']=self.page; self.h=self.s['comments']; self.inv=self.s.setdefault('inventory',{}); self.scan=self.s.setdefault('scan',{}); self.known={str(v['reply_id']) for v in self.h.values() if isinstance(v,dict) and v.get('reply_id')}; self.seen=set()
+        self.h=self.s['comments']; self.inv=self.s.setdefault('inventory',{}); self.scan=self.s.setdefault('scan',{}); self.known={str(v['reply_id']) for v in self.h.values() if isinstance(v,dict) and v.get('reply_id')}; self.seen=set()
         self.stats=dict(outside_window=0,missing_post_date=0,eligible_posts=0,comments_read=0,published=0,preview=0,already_replied=0,own=0,previous=0,unknown_author=0,blocked=0,uncertain=0,errors=0,posts=0,ai_calls=0,gaps=0,duplicates=0,unique_comments=0,recent_posts=0,anonymous_eligible=0,missing_comment_date=0,outside_comment_window=0); self.rows=[]
     def save(self):
         if self.gh: self.sha=self.gh.save(self.s,self.sha)
@@ -349,6 +361,8 @@ class Engine:
         try:
             r=graph(f'{cid}/comments',self.token,{'message':reply},write=True); rid=str(r.get('id') or '')
             if not rid: raise RuntimeError('POST sin ID')
+        except RatePause as exc:
+            self.h[cid].update(status='rejected' if exc.explicit else 'uncertain',error=safe(exc),updated_at=now()); self.save(); row['status']=self.h[cid]['status']; raise
         except StopRun:
             self.h[cid]['status']='rejected'; self.save(); raise
         except Exception as e:
@@ -356,9 +370,10 @@ class Engine:
             status='rejected' if definitive else 'uncertain'; self.h[cid].update(status=status,error=safe(e),updated_at=now()); self.save(); row.update(status=status,error=safe(e)); self.stats['errors']+=1; log('POST',status,cid,safe(e)); return
         self.h[cid].update(status='published',reply_id=rid,updated_at=now()); self.known.add(rid); self.save(); self.stats['published']+=1; row.update(status='published',reply_id=rid); log('RESPUESTA PUBLICADA',cid,rid)
     def post(self,p):
-        pid=p['id']; root={}; success=False; top_ids=set(); nested_ids=set(); top_success=False
+        pid=p['id']; root={}; success=False; top_ids=set(); nested_ids=set(); top_success=False; expansion_ok=False; chronological_ok=False
         # Stream plus top-level covers both flat and nested representations.
         for params in ({'filter':'stream'},{'filter':'toplevel'},{}):
+            if not params and root and top_success: break
             try:
                 rows=read(pid+'/comments',self.token,FIELDS,params); success=True
                 log('LECTURA META',pid,params.get('filter','default'),len(rows))
@@ -369,11 +384,11 @@ class Engine:
                 if c.get('id'):
                     cid=str(c['id']); root.setdefault(cid,{}).update(c)
                     if params.get('filter')=='toplevel' or (not params and not (c.get('parent') or {}).get('id')): top_ids.add(cid)
-        if not root:
+        if not root and (not success or not top_success or getattr(self,'totals',{}).get(pid)!=0 or time.time()-getattr(self,'s',{}).get('zero_verified_v65',{}).get(pid,0)>=1800):
             # Independent field expansion and chronological ordering, without assuming zero.
             try:
                 d=graph(pid,self.token,{'fields':'id,comments.limit(100).summary(true){id,message,created_time,from{id},parent{id},can_comment,comment_count}'})
-                edge=d.get('comments') or {}; rows=edge.get('data') or []
+                edge=d.get('comments') or {}; rows=edge.get('data') or []; expansion_ok=isinstance(edge.get('data'),list)
                 log('LECTURA META EXPANSIÓN',pid,len(rows),'total=',(edge.get('summary') or {}).get('total_count'))
                 for c in rows:
                     if c.get('id'): root.setdefault(str(c['id']),{}).update(c)
@@ -390,7 +405,7 @@ class Engine:
             if not root:
                 try:
                     rows=read(pid+'/comments',self.token,FIELDS,{'order':'reverse_chronological'})
-                    log('LECTURA META CRONOLÓGICA',pid,len(rows))
+                    chronological_ok=True; log('LECTURA META CRONOLÓGICA',pid,len(rows))
                     for c in rows:
                         if c.get('id'): root.setdefault(str(c['id']),{}).update(c)
                 except StopRun: raise
@@ -420,19 +435,41 @@ class Engine:
             nested_ids.update(str(x['id']) for x in children if x.get('id'))
             queue.extend(children); queue.sort(key=lambda c: comment_priority(c,self.window_end)); self.reply(c,p,children,top_level=cid in top_ids and cid not in nested_ids)
         try:
-            d=graph(pid+'/comments',self.token,{'filter':'stream','summary':'true','limit':1,'fields':'id'}); total=(d.get('summary') or {}).get('total_count')
-            expected=len(visited)+self.stats['published']-published_before
+            total=getattr(self,'totals',{}).get(pid)
+            if total is None:
+                d=graph(pid+'/comments',self.token,{'filter':'stream','summary':'true','limit':1,'fields':'id'}); total=(d.get('summary') or {}).get('total_count')
+            expected=len(visited)+ (self.stats['published']-published_before if pid not in getattr(self,'totals',{}) else 0)
             if total is not None and int(total)>expected: self.stats['gaps']+=1; log('BRECHA META',pid,total,expected)
             elif total is not None: log('TOTAL META CONCILIADO',pid,total,expected)
         except StopRun: raise
         except Exception as e: log('TOTAL NO DISPONIBLE',pid,safe(e))
-        if not root: log('CERO VISIBLE PARA TOKEN',pid,'no certifica ausencia en interfaz Facebook')
+        if not root:
+            log('CERO VISIBLE PARA TOKEN',pid,'no certifica ausencia en interfaz Facebook')
+            if success and top_success and expansion_ok and chronological_ok and getattr(self,'totals',{}).get(pid)==0 and hasattr(self,'s'):
+                self.s.setdefault('zero_verified_v65',{})[pid]=time.time()
         return not failed
     def run(self):
+        ids=[]; done=set()
+        self.stats.update(scan_completed=0,scan_remaining=0)
+        try:
+            until=float(self.s.get('meta_cooldown_until',0))
+            if until>time.time():
+                self.stats['rate_cooldown']=1
+                raise StopRun('Pausa Meta vigente hasta '+datetime.fromtimestamp(until,timezone.utc).isoformat())
+            if str(graph('me',self.token,{'fields':'id,name'}).get('id'))!=self.page: raise RuntimeError('Token de otra página')
+            self.s['page_id']=self.page
+            log('PÁGINA VERIFICADA',self.page,'| PUBLICACIÓN REAL:',self.args.publish)
+            self.run_scan()
+        except RatePause as exc:
+            self.s['meta_cooldown_until']=time.time()+exc.seconds
+            self.stats['rate_cooldown']=1
+            self.save()
+            raise
+    def run_scan(self):
         ids=self.recent(); done=set()
         self.stats.update(batch_counts_ok=0,batch_zero=0,batch_unknown=0,deep_scans=0,scan_completed=0,scan_remaining=len(ids))
         try:
-            totals=dict(batch_counts(ids,self.token))
+            totals=dict(batch_counts(ids,self.token)); self.totals=totals
             self.stats['batch_counts_ok']=len(totals)
             self.stats['batch_unknown']=len(ids)-len(totals)
             # Positive and unknown first. Zero is only a priority hint: recent
@@ -511,6 +548,24 @@ def selftest():
         assert rp.call_count==1 and rp.call_args.args[0]['id']=='default_only'
     with patch(__name__+'.read',side_effect=[[],[],[],[]]), patch(__name__+'.graph',side_effect=[{'comments':{'data':[c],'summary':{'total_count':1}}},{'summary':{'total_count':1}}]), patch.object(e,'reply') as rp:
         assert e.post({'id':'new','created_time':'2026-11-25T09:00:00Z'}) and rp.call_count==1
+    with patch(__name__+'.SESSION.get') as req:
+        req.return_value.status_code=403; req.return_value.headers={}; req.return_value.json.return_value={'error':{'code':4}}
+        try: graph('p','t')
+        except RatePause: pass
+        else: raise AssertionError('Rate limit no detenido')
+        assert req.call_count==1
+    e.s={'meta_cooldown_until':time.time()+900}; e.stats={}; e.gh=None
+    with patch(__name__+'.graph') as req:
+        try: e.run()
+        except StopRun: pass
+        else: raise AssertionError('Pausa persistente ignorada')
+        assert req.call_count==0 and e.stats['rate_cooldown']==1
+    with patch(__name__+'.SESSION.post') as req:
+        req.return_value.status_code=200; req.return_value.headers={}; req.return_value.json.return_value=[{'code':403,'body':json.dumps({'error':{'code':4}})}]
+        try: list(batch_counts(['p'],'t'))
+        except RatePause: pass
+        else: raise AssertionError('Rate limit batch no detenido')
+        assert req.call_count==1
     log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación')
 
 def main():
@@ -527,6 +582,7 @@ def main():
         out=Path(args.out); out.mkdir(parents=True,exist_ok=True); report=dict(at=now(),status=status,stats=e.stats if e else {},results=e.rows if e else []); tmp=out/'resumen.json.tmp'; tmp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8'); tmp.replace(out/'resumen.json'); log('AUDITORÍA',json.dumps(report['stats'],ensure_ascii=False))
     if e and args.publish and not e.stats['published']:
         log('SIN RESPUESTAS NUEVAS EN OBJETOS CONSULTADOS; cobertura:',e.stats.get('scan_completed',0),'/',e.stats.get('eligible_posts',0))
+    if e and e.stats.get('rate_cooldown'): return 0
     if status=='checkpoint': log('COBERTURA PARCIAL: se conserva progreso; no equivale a inventario completo')
     if e and any(e.stats[k] for k in ('errors','unknown_author','blocked','uncertain','gaps','missing_comment_date','missing_post_date','scan_remaining')): return 2
     return 0
