@@ -3517,8 +3517,9 @@
       "topic": "ondas:ondas_p:detalles",
       "topic_key": "ondas_p",
       "title": "¿Qué detalle suele pasar inadvertido sobre las ondas P?",
-      "reel": "enviando",
-      "updated_at": "2026-11-30T03:01:51.080408+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-11-30T03:02:30.640024+00:00",
+      "reel_id": "18058549226590716"
     }
   },
   "youtube_upload_retry_after": "2026-11-27T03:03:06.795596+00:00"
