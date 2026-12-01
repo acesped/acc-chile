@@ -3334,8 +3334,10 @@
           "status": "pending"
         },
         "instagram": {
+          "id": "18030959318948740",
+          "published_at": "2026-12-01T11:03:31.365076+00:00",
           "started_at": "2026-12-01T11:03:12.153217+00:00",
-          "status": "uncertain"
+          "status": "published"
         }
       }
     },
