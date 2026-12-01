@@ -3301,6 +3301,43 @@
         }
       }
     },
+    "97c29111ccd9906db5ca": {
+      "article": {
+        "category": "climatologia",
+        "date": "2026-11-30T19:40:06+00:00",
+        "description": "Measurements in Kilpisjärvi and Pallas in northern Finland show that methane exchange in particular varies considerably over the summer. As ecosystems change, their impact on the climate may also change in ways that are not yet fully understood.",
+        "editorial_mode": "documented_brief",
+        "explanation": "Las mediciones en Kilpisjärvi y Pallas, en el norte de Finlandia, muestran que el intercambio de metano en particular varía considerablemente durante el verano. A medida que los ecosistemas cambian, su impacto en el clima también podría cambiar de maneras que aún no se comprenden del todo.",
+        "id": "97c29111ccd9906db5ca",
+        "image_headline": "Los humedales del norte liberan metano pero absorben un gas de efecto invernadero aún más potente, el óxido nitroso.",
+        "lang": "en",
+        "original_title": "Northern wetlands release methane but absorb an even more powerful greenhouse gas, nitrous oxide",
+        "search_category": "direct",
+        "source": "Phys.org Medio Ambiente",
+        "source_body": "",
+        "title": "Los humedales del norte liberan metano pero absorben un gas de efecto invernadero aún más potente, el óxido nitroso.",
+        "url": "https://phys.org/news/2026-11-northern-wetlands-methane-absorb-powerful.html"
+      },
+      "caption": "🌎 SISMONAUTA | CLIMATOLOGÍA\n\nLos humedales del norte liberan metano pero absorben un gas de efecto invernadero aún más potente, el óxido nitroso.\n\nLas mediciones en Kilpisjärvi y Pallas, en el norte de Finlandia, muestran que el intercambio de metano en particular varía considerablemente durante el verano. A medida que los ecosistemas cambian, su impacto en el clima también podría cambiar de maneras que aún no se comprenden del todo.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Climatologia #Clima #CambioClimatico #Glaciares",
+      "image": {
+        "generated": false,
+        "license": "CC0",
+        "query": "glacier landscape",
+        "sha256": "f107d3f34f1a82ce990983378c052a009a0082fdd67d41ac2a597bcb530103ad",
+        "source": "https://commons.wikimedia.org/wiki/File:Glacier_National_Park_-_HCP_-_October_23,_2022_-_004.jpg",
+        "title": "File:Glacier National Park - HCP - October 23, 2022 - 004.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Glacier_National_Park_-_HCP_-_October_23%2C_2022_-_004.jpg/1920px-Glacier_National_Park_-_HCP_-_October_23%2C_2022_-_004.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/97c29111ccd9906db5ca.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "9835fc1977e740564921": {
       "article": {
         "category": "meteorologia",
