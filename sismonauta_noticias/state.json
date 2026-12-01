@@ -1865,6 +1865,44 @@
         }
       }
     },
+    "50771c3637f84eaa9aa8": {
+      "article": {
+        "category": "espacio",
+        "date": "2026-11-30T16:16:57+00:00",
+        "description": "A brilliant galaxy with a distinct galactic bar called NGC 4394 takes center stage in this NASA/ESA Hubble Space Telescope image released Nov. 24, 2026. With its graceful spiral arms and central bar of stars, NGC 4394 closely resembles what astronomers think our home galaxy, the Milky Way, would look like if we were able […]",
+        "editorial_mode": "documented_brief",
+        "explanation": "Una brillante galaxia con una distintiva barra galáctica llamada NGC 4394 ocupa el centro de esta imagen del Telescopio Espacial Hubble de NASA/ESA publicada en noviembre. Con sus elegantes brazos espirales y una barra central de estrellas, NGC 4394 se asemeja mucho a lo que los astrónomos piensan que se vería nuestra galaxia hogar, la Vía Láctea, si pudiéramos observarla desde un punto de vista similar de frente.",
+        "id": "50771c3637f84eaa9aa8",
+        "image_headline": "Hubble estudia una galaxia similar a la Vía Láctea.",
+        "lang": "en",
+        "original_title": "Hubble Studies Galaxy Similar to Milky Way",
+        "resolved_source_url": "https://www.nasa.gov/image-article/hubble-studies-galaxy-similar-to-milky-way/",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "ESA/Hubble & NASA, E. Peng, D. Thilker and the MAUVE-HST Team A brilliant galaxy with a distinct galactic bar called NGC 4394 takes center stage in this NASA/ESA Hubble Space Telescope image released Nov. 24, 2026. With its graceful spiral arms and central bar of stars, NGC 4394 closely resembles what astronomers think our home galaxy, the Milky Way, would look like if we were able to view it from a similar face-on vantage point. Read more about what we can learn from this galaxy. Image credit: ESA/Hubble & NASA, E. Peng, D. Thilker and the MAUVE-HST Team",
+        "title": "Hubble estudia una galaxia similar a la Vía Láctea.",
+        "url": "https://www.nasa.gov/image-article/hubble-studies-galaxy-similar-to-milky-way/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIA ESPACIAL\n\nHubble estudia una galaxia similar a la Vía Láctea.\n\nUna brillante galaxia con una distintiva barra galáctica llamada NGC 4394 ocupa el centro de esta imagen del Telescopio Espacial Hubble de NASA/ESA publicada en noviembre. Con sus elegantes brazos espirales y una barra central de estrellas, NGC 4394 se asemeja mucho a lo que los astrónomos piensan que se vería nuestra galaxia hogar, la Vía Láctea, si pudiéramos observarla desde un punto de vista similar de frente.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Espacio #Astronomia #NASA #ExploracionEspacial",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "NASA Earth from space",
+        "sha256": "f224d38d539cb3dd0655780f69e86c59410e4b09a31f35bcaa8f09e6a12060e7",
+        "source": "https://commons.wikimedia.org/wiki/File:41C-06-199_-_STS-41C_-_Earth_observations_taken_from_the_space_shuttle_Challenger_-_DPLA_-_1062ac16cd57bdd0c260ba22c1c5c875.jpg",
+        "title": "File:41C-06-199 - STS-41C - Earth observations taken from the space shuttle Challenger - DPLA - 1062ac16cd57bdd0c260ba22c1c5c875.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/41C-06-199_-_STS-41C_-_Earth_observations_taken_from_the_space_shuttle_Challenger_-_DPLA_-_1062ac16cd57bdd0c260ba22c1c5c875.jpg/1920px-41C-06-199_-_STS-41C_-_Earth_observations_taken_from_the_space_shuttle_Challenger_-_DPLA_-_1062ac16cd57bdd0c260ba22c1c5c875.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/50771c3637f84eaa9aa8.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "52ff4885cbc566c79bdd": {
       "article": {
         "category": "volcanes",
