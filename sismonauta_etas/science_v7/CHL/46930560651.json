@@ -1,0 +1,1049 @@
+{
+  "country": "Chile",
+  "iso": "CHL",
+  "cutoff_utc": "2026-12-02 17:01:00+00:00",
+  "cutoff_local": "02/12/2026 14:01 -03",
+  "start_catalog": "2018-01-01",
+  "events_catalog": 7996,
+  "mc": 4.3,
+  "b": 1.4076852345908037,
+  "magnitude_target": 4.3,
+  "etas_parameters": {
+    "mu": 1.2783851803741115,
+    "K": 0.0017427314567983754,
+    "alpha": 2.8255948587417907,
+    "c": 0.03181242864385515,
+    "p": 1.1384067640060138
+  },
+  "spatial_parameters": {
+    "sigma": 1.0,
+    "scale_km": 15.0,
+    "gamma": 0.0,
+    "window_days": 365,
+    "score": -7.181573923098409,
+    "events_scored": 100
+  },
+  "spatial_candidate_scores": [
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.188177745187914,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.185396541249947,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.181573923098409,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.207642609540892,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.2056149553870945,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.202769365102541,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.223897961989014,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.222326294855667,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.220285583365973,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.254487970187866,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.253525980254169,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.2526838748262215,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.267979693749275,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.267261807170931,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.266514088925442,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.366118220057704,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.360997081532307,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.354835321797638,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.395518237509183,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.392068158946154,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.388831605599749,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.418984981835348,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.4163117790172475,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.417910742660768,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.463031541335003,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.462099877230937,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.46627999964707,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.481860525669573,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.481620816712762,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.485473859237048,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.609792482006785,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.605014639689523,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.590325384764729,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.643317568590162,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.640412424311826,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.630617604121494,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.667242678956471,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.665269907948541,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.665268391258184,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.710939535858473,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.710776673868075,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.715887977876085,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.729268470467709,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.729791299398851,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.734867594049397,
+      "events_scored": 100
+    }
+  ],
+  "grid_degrees": 0.2,
+  "grid_cells": 14904,
+  "active_cells": 8530,
+  "snapshots": 25,
+  "final": {
+    "time_utc": "2026-12-02 17:01:00+00:00",
+    "prob_lat": -24.111829999999514,
+    "prob_lon": -66.9443953111653,
+    "prob_val": 1.2403610595882515,
+    "prob_city": "San Lorenzo (AR)",
+    "prob_dist": 163.04517694929146,
+    "delta_points": [],
+    "mag": 4.3,
+    "delta_val": 0.0,
+    "max_change_pp": 0.0011861725243960102,
+    "baseline_change_at_max_pp": -0.0021223982290607263
+  },
+  "hourly_maxima": [
+    {
+      "time_utc": "2026-12-01 17:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2424834578173123,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0,
+      "baseline_change_at_max_pp": 0.0
+    },
+    {
+      "time_utc": "2026-12-01 18:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2423757811072305,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.007302329085429916,
+      "baseline_change_at_max_pp": -0.00010767671008195256
+    },
+    {
+      "time_utc": "2026-12-01 19:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2422701596142594,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.006397150091362689,
+      "baseline_change_at_max_pp": -0.00021329820305299868
+    },
+    {
+      "time_utc": "2026-12-01 20:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2421665292186712,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.005658879455027778,
+      "baseline_change_at_max_pp": -0.0003169285986410683
+    },
+    {
+      "time_utc": "2026-12-01 21:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2420648287295246,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.005047309797706753,
+      "baseline_change_at_max_pp": -0.00041862908778771135
+    },
+    {
+      "time_utc": "2026-12-01 22:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2419649996538027,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0045339759645249625,
+      "baseline_change_at_max_pp": -0.000518458163509608
+    },
+    {
+      "time_utc": "2026-12-01 23:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2418669860051605,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0040981904335803555,
+      "baseline_change_at_max_pp": -0.0006164718121518323
+    },
+    {
+      "time_utc": "2026-12-02 00:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241770734140397,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.00372457779851316,
+      "baseline_change_at_max_pp": -0.0007127236769153764
+    },
+    {
+      "time_utc": "2026-12-02 01:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241676192616306,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.003401487535992795,
+      "baseline_change_at_max_pp": -0.0008072652010063588
+    },
+    {
+      "time_utc": "2026-12-02 02:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241583312062149,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.003119941303006803,
+      "baseline_change_at_max_pp": -0.000900145755163527
+    },
+    {
+      "time_utc": "2026-12-02 03:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2414920450645388,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0028729164218499817,
+      "baseline_change_at_max_pp": -0.0009914127527734656
+    },
+    {
+      "time_utc": "2026-12-02 04:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2414023460624954,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0026548469611473776,
+      "baseline_change_at_max_pp": -0.0010811117548168575
+    },
+    {
+      "time_utc": "2026-12-02 05:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241314171251035,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.002461269259122637,
+      "baseline_change_at_max_pp": -0.0011692865662773014
+    },
+    {
+      "time_utc": "2026-12-02 06:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241227478492077,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.002288565504050301,
+      "baseline_change_at_max_pp": -0.0012559793252354956
+    },
+    {
+      "time_utc": "2026-12-02 07:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.241142227231725,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.002133775230763954,
+      "baseline_change_at_max_pp": -0.0013412305855874454
+    },
+    {
+      "time_utc": "2026-12-02 08:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.24105837842319,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.001994454712871477,
+      "baseline_change_at_max_pp": -0.0014250793941223902
+    },
+    {
+      "time_utc": "2026-12-02 09:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2409758944547378,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0018685706871928234,
+      "baseline_change_at_max_pp": -0.0015075633625745433
+    },
+    {
+      "time_utc": "2026-12-02 10:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2408947390821774,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.001754419055268689,
+      "baseline_change_at_max_pp": -0.0015887187351348864
+    },
+    {
+      "time_utc": "2026-12-02 11:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2408148773654706,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0016505620033581327,
+      "baseline_change_at_max_pp": -0.0016685804518417821
+    },
+    {
+      "time_utc": "2026-12-02 12:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2407362756091005,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.001555778873877766,
+      "baseline_change_at_max_pp": -0.0017471822082119198
+    },
+    {
+      "time_utc": "2026-12-02 13:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2406588937030814,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0014690275968930796,
+      "baseline_change_at_max_pp": -0.0018245641142309449
+    },
+    {
+      "time_utc": "2026-12-02 14:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2405827154822255,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.001389412994330045,
+      "baseline_change_at_max_pp": -0.0019007423350867955
+    },
+    {
+      "time_utc": "2026-12-02 15:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2405077030562452,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.001316163822467388,
+      "baseline_change_at_max_pp": -0.0019757547610670806
+    },
+    {
+      "time_utc": "2026-12-02 16:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2404338271766646,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0012486110554867699,
+      "baseline_change_at_max_pp": -0.0020496306406476636
+    },
+    {
+      "time_utc": "2026-12-02 17:01:00+00:00",
+      "prob_lat": -24.111829999999514,
+      "prob_lon": -66.9443953111653,
+      "prob_val": 1.2403610595882515,
+      "prob_city": "San Lorenzo (AR)",
+      "prob_dist": 163.04517694929146,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0011861725243960102,
+      "baseline_change_at_max_pp": -0.0021223982290607263
+    }
+  ],
+  "diagnostics": {
+    "distinct_max_coordinates": 1,
+    "max_displacement_km": 0.0,
+    "max_field_change_pp": 0.07112838816822165,
+    "max_value_change_pp": -0.0021223982290607957,
+    "triggers": 489,
+    "hourly": [
+      {
+        "time_utc": "2026-12-01 17:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03965893917429254,
+        "changed_cells_pct": 0.0,
+        "max_change_pp": 0.0,
+        "max_value_pct": 1.2424834578173123,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 18:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03904963151816647,
+        "changed_cells_pct": 82.52051582649472,
+        "max_change_pp": 0.007302329085429916,
+        "max_value_pct": 1.2423757811072305,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 19:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03849293270312454,
+        "changed_cells_pct": 81.59437280187574,
+        "max_change_pp": 0.006397150091362689,
+        "max_value_pct": 1.2422701596142594,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 20:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03798077206747316,
+        "changed_cells_pct": 80.70339976553342,
+        "max_change_pp": 0.005658879455027778,
+        "max_value_pct": 1.2421665292186712,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 21:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.037506818545957936,
+        "changed_cells_pct": 79.7538100820633,
+        "max_change_pp": 0.005047309797706753,
+        "max_value_pct": 1.2420648287295246,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 22:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.037066007193179325,
+        "changed_cells_pct": 78.94490035169989,
+        "max_change_pp": 0.0045339759645249625,
+        "max_value_pct": 1.2419649996538027,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-01 23:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03665421844035029,
+        "changed_cells_pct": 78.10082063305978,
+        "max_change_pp": 0.0040981904335803555,
+        "max_value_pct": 1.2418669860051605,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 00:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03626805404847171,
+        "changed_cells_pct": 77.40914419695193,
+        "max_change_pp": 0.00372457779851316,
+        "max_value_pct": 1.241770734140397,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 01:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03590467646036676,
+        "changed_cells_pct": 76.8464243845252,
+        "max_change_pp": 0.003401487535992795,
+        "max_value_pct": 1.241676192616306,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 02:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03556169098634269,
+        "changed_cells_pct": 76.30715123094959,
+        "max_change_pp": 0.003119941303006803,
+        "max_value_pct": 1.241583312062149,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 03:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03523705769161048,
+        "changed_cells_pct": 75.80304806565064,
+        "max_change_pp": 0.0028729164218499817,
+        "max_value_pct": 1.2414920450645388,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 04:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.034929024353392076,
+        "changed_cells_pct": 75.45134818288393,
+        "max_change_pp": 0.0026548469611473776,
+        "max_value_pct": 1.2414023460624954,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 05:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03463607466700227,
+        "changed_cells_pct": 75.07620164126611,
+        "max_change_pp": 0.002461269259122637,
+        "max_value_pct": 1.241314171251035,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 06:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03435688768645448,
+        "changed_cells_pct": 74.73622508792496,
+        "max_change_pp": 0.002288565504050301,
+        "max_value_pct": 1.241227478492077,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 07:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.0340903056746462,
+        "changed_cells_pct": 74.44314185228606,
+        "max_change_pp": 0.002133775230763954,
+        "max_value_pct": 1.241142227231725,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 08:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03383530833911565,
+        "changed_cells_pct": 74.17350527549824,
+        "max_change_pp": 0.001994454712871477,
+        "max_value_pct": 1.24105837842319,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 09:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.033590991979494146,
+        "changed_cells_pct": 73.86869871043376,
+        "max_change_pp": 0.0018685706871928234,
+        "max_value_pct": 1.2409758944547378,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 10:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.033356552457438654,
+        "changed_cells_pct": 73.65767878077374,
+        "max_change_pp": 0.001754419055268689,
+        "max_value_pct": 1.2408947390821774,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 11:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03313127117334085,
+        "changed_cells_pct": 73.37631887456038,
+        "max_change_pp": 0.0016505620033581327,
+        "max_value_pct": 1.2408148773654706,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 12:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.032914503431350356,
+        "changed_cells_pct": 73.20046893317702,
+        "max_change_pp": 0.001555778873877766,
+        "max_value_pct": 1.2407362756091005,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 13:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03270356215067174,
+        "changed_cells_pct": 72.91910902696365,
+        "max_change_pp": 0.0014690275968930796,
+        "max_value_pct": 1.2406588937030814,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 14:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03250213623663065,
+        "changed_cells_pct": 72.7432590855803,
+        "max_change_pp": 0.001389412994330045,
+        "max_value_pct": 1.2405827154822255,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 15:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03230764343897143,
+        "changed_cells_pct": 72.45017584994137,
+        "max_change_pp": 0.001316163822467388,
+        "max_value_pct": 1.2405077030562452,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 16:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.03211965156248376,
+        "changed_cells_pct": 72.27432590855804,
+        "max_change_pp": 0.0012486110554867699,
+        "max_value_pct": 1.2404338271766646,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      },
+      {
+        "time_utc": "2026-12-02 17:01:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 1.2783851803741118,
+        "triggered_expected_M_target": 0.031937766597442505,
+        "changed_cells_pct": 72.00468933177022,
+        "max_change_pp": 0.0011861725243960102,
+        "max_value_pct": 1.2403610595882515,
+        "max_lat": -24.111829999999514,
+        "max_lon": -66.9443953111653
+      }
+    ]
+  },
+  "city_source": "GeoNames cities15000",
+  "disclaimer": "Modelo experimental no calibrado prospectivamente. No constituye alerta ni predicción oficial.",
+  "limitations": [
+    "Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente",
+    "No modela cascadas futuras indirectas; transformación Poisson aproximada",
+    "Profundidad conservada en catálogo pero no utilizada en el modelo",
+    "No constituye medición de riesgo ni probabilidad municipal"
+  ]
+}
