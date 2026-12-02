@@ -1,0 +1,23 @@
+{
+  "run_id": "46930560651",
+  "country": "Chile",
+  "iso": "CHL",
+  "selection_origin": "github_rotation",
+  "created_at": "2026-12-02T17:01:39.618285+00:00",
+  "status": "starting",
+  "targets": {
+    "instagram": {
+      "status": "pending"
+    },
+    "facebook": {
+      "status": "pending"
+    },
+    "youtube_short": {
+      "status": "pending"
+    },
+    "youtube_video": {
+      "status": "pending"
+    }
+  },
+  "updated_at": "2026-12-02T17:01:39.618305+00:00"
+}
