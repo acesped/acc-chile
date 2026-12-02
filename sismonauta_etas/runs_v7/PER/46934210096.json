@@ -10,7 +10,8 @@
       "status": "uncertain",
       "started_at": "2026-12-02T17:45:25.911764+00:00",
       "release_id": "466673079",
-      "video_url": "https://github.com/acesped/acc-chile/releases/download/sismonauta-etas-PER-46934210096/sismonauta_etas_reel_9x16.mp4"
+      "video_url": "https://github.com/acesped/acc-chile/releases/download/sismonauta-etas-PER-46934210096/sismonauta_etas_reel_9x16.mp4",
+      "container_id": "18501546472107377"
     },
     "facebook": {
       "status": "pending"
@@ -22,7 +23,7 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:45:30.400862+00:00",
+  "updated_at": "2026-12-02T17:45:32.106978+00:00",
   "duration_seconds": 55.125,
   "scientific_path": "sismonauta_etas/science_v7/PER/46934210096.json",
   "scientific": {
