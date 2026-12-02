@@ -1,0 +1,1056 @@
+{
+  "country": "Perú",
+  "iso": "PER",
+  "cutoff_utc": "2026-12-02 17:43:00+00:00",
+  "cutoff_local": "02/12/2026 12:43 -05",
+  "start_catalog": "2018-01-01",
+  "events_catalog": 3610,
+  "mc": 4.3,
+  "b": 1.1455754917171654,
+  "magnitude_target": 4.3,
+  "etas_parameters": {
+    "mu": 0.6560317376015756,
+    "K": 0.010315540214123451,
+    "alpha": 1.1457392573201812,
+    "c": 0.008154379299550384,
+    "p": 1.1118038127299998
+  },
+  "spatial_parameters": {
+    "sigma": 1.0,
+    "scale_km": 15.0,
+    "gamma": 0.0,
+    "window_days": 90,
+    "score": -7.2941443758413875,
+    "events_scored": 100
+  },
+  "spatial_candidate_scores": [
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.296683632208376,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.2941443758413875,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.294940880929201,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.3499304128158505,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.348468472135562,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.348715756639587,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.478932439483153,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.477363347150614,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.477769359034725,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.622381998542144,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.622150345200876,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.623260429387768,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.646546456255648,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.647073722673316,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.648426772537934,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.380807059436462,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.378156315402006,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.380541039130326,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.438774776469112,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.4379411855337345,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.439853687220937,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.571121496629913,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.570415301225746,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.572080990153175,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.717773657865953,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.71853593708772,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.720643569349523,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.74225955591524,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.743800240124542,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.746264787096552,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.573920520571892,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.566063454211386,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.566114684895874,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -7.632591805595983,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -7.628637799372642,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -7.62873538594719,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.766979724801237,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.764076103666872,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.764107447240817,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -7.917580468635907,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -7.9175536743178085,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -7.918764356889211,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -7.944094131987287,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -7.945293753636215,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -7.947288895217031,
+      "events_scored": 100
+    }
+  ],
+  "grid_degrees": 0.2,
+  "grid_cells": 10530,
+  "active_cells": 10530,
+  "spatial_domain": "full_rectangle_land_ocean",
+  "domain_bounds": [
+    -83.91094255239946,
+    -66.16507971868963,
+    -20.84797535570887,
+    2.4427945011351397
+  ],
+  "snapshots": 25,
+  "final": {
+    "time_utc": "2026-12-02 17:43:00+00:00",
+    "prob_lat": -10.847975355708904,
+    "prob_lon": -75.91094255239935,
+    "prob_val": 0.3719608120725903,
+    "prob_city": "Junín (PE)",
+    "prob_dist": 35.72104089235115,
+    "delta_points": [],
+    "mag": 4.3,
+    "delta_val": 0.0,
+    "max_change_pp": 0.0028017794784687255,
+    "baseline_change_at_max_pp": -0.03660573860193258
+  },
+  "hourly_maxima": [
+    {
+      "time_utc": "2026-12-01 17:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.40856655067452285,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0,
+      "baseline_change_at_max_pp": 0.0
+    },
+    {
+      "time_utc": "2026-12-01 18:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.40689772482082887,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.011171231340262018,
+      "baseline_change_at_max_pp": -0.0016688258536940066
+    },
+    {
+      "time_utc": "2026-12-01 19:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.40524249243253374,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.01024281296867621,
+      "baseline_change_at_max_pp": -0.0033240582419891314
+    },
+    {
+      "time_utc": "2026-12-01 20:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.403600689615869,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.009428908726133401,
+      "baseline_change_at_max_pp": -0.004965861058653896
+    },
+    {
+      "time_utc": "2026-12-01 21:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.4019721148963117,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.008710941502004322,
+      "baseline_change_at_max_pp": -0.006594435778211217
+    },
+    {
+      "time_utc": "2026-12-01 22:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.40035669019817466,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.008073907763337827,
+      "baseline_change_at_max_pp": -0.008209860476348241
+    },
+    {
+      "time_utc": "2026-12-01 23:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3987542191850708,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.00750587187462173,
+      "baseline_change_at_max_pp": -0.009812331489452049
+    },
+    {
+      "time_utc": "2026-12-02 00:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.39716454828764985,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.006996957030094668,
+      "baseline_change_at_max_pp": -0.011402002386873018
+    },
+    {
+      "time_utc": "2026-12-02 01:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.39558752637246125,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.006539053550205136,
+      "baseline_change_at_max_pp": -0.012979024302061607
+    },
+    {
+      "time_utc": "2026-12-02 02:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3940230046897509,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.006125423240181628,
+      "baseline_change_at_max_pp": -0.014543545984771998
+    },
+    {
+      "time_utc": "2026-12-02 03:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3924708368233509,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.005750425668813635,
+      "baseline_change_at_max_pp": -0.01609571385117201
+    },
+    {
+      "time_utc": "2026-12-02 04:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3909308786424601,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.00540930696263861,
+      "baseline_change_at_max_pp": -0.01763567203206277
+    },
+    {
+      "time_utc": "2026-12-02 05:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3894029882550806,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.005098035142497327,
+      "baseline_change_at_max_pp": -0.019163562419442302
+    },
+    {
+      "time_utc": "2026-12-02 06:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3878870259629941,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.00481317051722204,
+      "baseline_change_at_max_pp": -0.02067952471152875
+    },
+    {
+      "time_utc": "2026-12-02 07:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3863828542180767,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.004551762769000123,
+      "baseline_change_at_max_pp": -0.022183696456446172
+    },
+    {
+      "time_utc": "2026-12-02 08:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3848903375798977,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0043112685643131345,
+      "baseline_change_at_max_pp": -0.023676213094625143
+    },
+    {
+      "time_utc": "2026-12-02 09:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3834093426745583,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.004089485095083983,
+      "baseline_change_at_max_pp": -0.025157207999964563
+    },
+    {
+      "time_utc": "2026-12-02 10:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3819397381545427,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0038844960900943568,
+      "baseline_change_at_max_pp": -0.026626812519980197
+    },
+    {
+      "time_utc": "2026-12-02 11:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.38048139465972547,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0036946276666204644,
+      "baseline_change_at_max_pp": -0.028085156014797392
+    },
+    {
+      "time_utc": "2026-12-02 12:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.37903418477931405,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.00351841200525475,
+      "baseline_change_at_max_pp": -0.029532365895208832
+    },
+    {
+      "time_utc": "2026-12-02 13:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.37759798301478253,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.003354557288049462,
+      "baseline_change_at_max_pp": -0.030968567659740362
+    },
+    {
+      "time_utc": "2026-12-02 14:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.37617266574368063,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0032019226842621394,
+      "baseline_change_at_max_pp": -0.032393884930842234
+    },
+    {
+      "time_utc": "2026-12-02 15:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.37475811118436464,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.003059497429183872,
+      "baseline_change_at_max_pp": -0.033808439490158215
+    },
+    {
+      "time_utc": "2026-12-02 16:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.373354199361532,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0029263832414615828,
+      "baseline_change_at_max_pp": -0.03521235131299086
+    },
+    {
+      "time_utc": "2026-12-02 17:43:00+00:00",
+      "prob_lat": -10.847975355708904,
+      "prob_lon": -75.91094255239935,
+      "prob_val": 0.3719608120725903,
+      "prob_city": "Junín (PE)",
+      "prob_dist": 35.72104089235115,
+      "delta_points": [],
+      "mag": 4.3,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0028017794784687255,
+      "baseline_change_at_max_pp": -0.03660573860193258
+    }
+  ],
+  "diagnostics": {
+    "distinct_max_coordinates": 1,
+    "max_displacement_km": 0.0,
+    "max_field_change_pp": 0.13526023859848113,
+    "max_value_change_pp": -0.03660573860193256,
+    "triggers": 63,
+    "hourly": [
+      {
+        "time_utc": "2026-12-01 17:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05885977605387058,
+        "changed_cells_pct": 0.0,
+        "max_change_pp": 0.0,
+        "max_value_pct": 0.40856655067452285,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 18:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05812386975667977,
+        "changed_cells_pct": 98.50902184235517,
+        "max_change_pp": 0.011171231340262018,
+        "max_value_pct": 0.40689772482082887,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 19:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.057436432529387155,
+        "changed_cells_pct": 97.9582146248813,
+        "max_change_pp": 0.01024281296867621,
+        "max_value_pct": 0.40524249243253374,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 20:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.056791660512617144,
+        "changed_cells_pct": 97.45489078822412,
+        "max_change_pp": 0.009428908726133401,
+        "max_value_pct": 0.403600689615869,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 21:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05611582796519937,
+        "changed_cells_pct": 98.21462488129154,
+        "max_change_pp": 0.008710941502004322,
+        "max_value_pct": 0.4019721148963117,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 22:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.0555425813661456,
+        "changed_cells_pct": 96.52421652421653,
+        "max_change_pp": 0.008073907763337827,
+        "max_value_pct": 0.40035669019817466,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-01 23:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05499951993296302,
+        "changed_cells_pct": 96.03988603988604,
+        "max_change_pp": 0.00750587187462173,
+        "max_value_pct": 0.3987542191850708,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 00:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05448363673708113,
+        "changed_cells_pct": 95.65052231718897,
+        "max_change_pp": 0.006996957030094668,
+        "max_value_pct": 0.39716454828764985,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 01:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05399233444838832,
+        "changed_cells_pct": 95.26115859449192,
+        "max_change_pp": 0.006539053550205136,
+        "max_value_pct": 0.39558752637246125,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 02:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.053523356129883355,
+        "changed_cells_pct": 94.86229819563154,
+        "max_change_pp": 0.006125423240181628,
+        "max_value_pct": 0.3940230046897509,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 03:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05307472984753788,
+        "changed_cells_pct": 94.5679012345679,
+        "max_change_pp": 0.005750425668813635,
+        "max_value_pct": 0.3924708368233509,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 04:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.052644723938680506,
+        "changed_cells_pct": 94.2355175688509,
+        "max_change_pp": 0.00540930696263861,
+        "max_value_pct": 0.3909308786424601,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 05:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.052231810589131206,
+        "changed_cells_pct": 93.93162393162393,
+        "max_change_pp": 0.005098035142497327,
+        "max_value_pct": 0.3894029882550806,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 06:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05183463594943206,
+        "changed_cells_pct": 93.62773029439695,
+        "max_change_pp": 0.00481317051722204,
+        "max_value_pct": 0.3878870259629941,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 07:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05145199544298577,
+        "changed_cells_pct": 93.36182336182335,
+        "max_change_pp": 0.004551762769000123,
+        "max_value_pct": 0.3863828542180767,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 08:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05108281323027295,
+        "changed_cells_pct": 93.09591642924975,
+        "max_change_pp": 0.0043112685643131345,
+        "max_value_pct": 0.3848903375798977,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 09:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05072612502531743,
+        "changed_cells_pct": 92.81101614434948,
+        "max_change_pp": 0.004089485095083983,
+        "max_value_pct": 0.3834093426745583,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 10:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05038106363522608,
+        "changed_cells_pct": 92.5735992402659,
+        "max_change_pp": 0.0038844960900943568,
+        "max_value_pct": 0.3819397381545427,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 11:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.05004684672638743,
+        "changed_cells_pct": 92.28869895536562,
+        "max_change_pp": 0.0036946276666204644,
+        "max_value_pct": 0.38048139465972547,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 12:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.049722766422691855,
+        "changed_cells_pct": 92.05128205128204,
+        "max_change_pp": 0.00351841200525475,
+        "max_value_pct": 0.37903418477931405,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 13:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.049408180419864875,
+        "changed_cells_pct": 91.88034188034187,
+        "max_change_pp": 0.003354557288049462,
+        "max_value_pct": 0.37759798301478253,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 14:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.04910250436133199,
+        "changed_cells_pct": 91.66191832858499,
+        "max_change_pp": 0.0032019226842621394,
+        "max_value_pct": 0.37617266574368063,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 15:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.04880520526919933,
+        "changed_cells_pct": 91.47198480531814,
+        "max_change_pp": 0.003059497429183872,
+        "max_value_pct": 0.37475811118436464,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 16:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.04851579586199369,
+        "changed_cells_pct": 91.28205128205128,
+        "max_change_pp": 0.0029263832414615828,
+        "max_value_pct": 0.373354199361532,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      },
+      {
+        "time_utc": "2026-12-02 17:43:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 0,
+        "background_expected_M_target": 0.6560317376015756,
+        "triggered_expected_M_target": 0.04823382962109635,
+        "changed_cells_pct": 91.07312440645774,
+        "max_change_pp": 0.0028017794784687255,
+        "max_value_pct": 0.3719608120725903,
+        "max_lat": -10.847975355708904,
+        "max_lon": -75.91094255239935
+      }
+    ]
+  },
+  "city_source": "GeoNames cities15000",
+  "disclaimer": "Modelo experimental no calibrado prospectivamente. No constituye alerta ni predicción oficial.",
+  "limitations": [
+    "Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente",
+    "No modela cascadas futuras indirectas; transformación Poisson aproximada",
+    "Profundidad conservada en catálogo pero no utilizada en el modelo",
+    "No constituye medición de riesgo ni probabilidad municipal"
+  ]
+}
