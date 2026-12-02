@@ -4,7 +4,7 @@
   "iso": "MEX",
   "selection_origin": "github_rotation",
   "created_at": "2026-12-02T17:11:42.994913+00:00",
-  "status": "generating",
+  "status": "publishing",
   "targets": {
     "instagram": {
       "status": "pending"
@@ -19,5 +19,20 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:11:45.432106+00:00"
+  "updated_at": "2026-12-02T17:14:08.818624+00:00",
+  "duration_seconds": 73.333333,
+  "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
+  "scientific": {
+    "mc": 4.2,
+    "b": 1.1015639059052915,
+    "magnitude_target": 4.2,
+    "snapshots": 25,
+    "distinct_max_coordinates": 1,
+    "max_field_change_pp": 11.810616957793824
+  },
+  "files": [
+    "/home/runner/work/acc-chile/acc-chile/output_etas/MEX/46932160819/ETAS_DOBLE_HEATMAP_CON_LIKE.mp4",
+    "/home/runner/work/acc-chile/acc-chile/output_etas/MEX/46932160819/sismonauta_etas_reel_9x16.mp4",
+    "/home/runner/work/acc-chile/acc-chile/output_etas/MEX/46932160819/sismonauta_etas_youtube_16x9.mp4"
+  ]
 }
