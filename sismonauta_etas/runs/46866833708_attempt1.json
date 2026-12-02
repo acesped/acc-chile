@@ -6,10 +6,11 @@
   "selection_origin": "github_rotation",
   "targets": {
     "instagram": {
-      "status": "uncertain",
+      "status": "published",
       "release_id": "466176718",
       "video_url": "https://github.com/acesped/acc-chile/releases/download/sismonauta-etas-20261202-110232-46866833708/sismonauta_etas_reel_9x16.mp4",
-      "container_id": "18501488254107377"
+      "container_id": "18501488254107377",
+      "id": "18102166220436317"
     },
     "facebook": {
       "status": "pending"
