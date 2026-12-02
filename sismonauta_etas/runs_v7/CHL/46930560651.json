@@ -26,13 +26,15 @@
       "started_at": "2026-12-02T17:05:23.894818+00:00",
       "id": "q_zkrbqv_-s",
       "url": "https://www.youtube.com/watch?v=q_zkrbqv_-s",
-      "requested_privacy": "private"
+      "requested_privacy": "private",
+      "actual_privacy": "private",
+      "processing_status": "processing"
     },
     "youtube_video": {
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:05:27.341438+00:00",
+  "updated_at": "2026-12-02T17:05:28.581942+00:00",
   "duration_seconds": 71.542,
   "scientific_path": "sismonauta_etas/science_v7/CHL/46930560651.json",
   "scientific": {
