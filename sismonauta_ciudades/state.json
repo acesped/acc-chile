@@ -1191,6 +1191,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261202_0000117.jpg"
+    },
+    "emsc_20261202_0000262": {
+      "magnitude": 5.4,
+      "place": "PANAMA-COLOMBIA BORDER REGION",
+      "time": "2026-12-02T17:45:18.490000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261202_0000262.jpg"
     }
   }
 }
