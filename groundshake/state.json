@@ -3595,6 +3595,13 @@
       "youtube_short_id": "0k4ZYkdX-vE",
       "youtube_video": "publicado",
       "youtube_video_id": "9_ialQl-P04"
+    },
+    "sismos-d455f5d3a9ba": {
+      "topic": "fallas:falla_normal:precision",
+      "topic_key": "falla_normal",
+      "title": "¿Cómo hablar con precisión científica de una falla normal?",
+      "reel": "enviando",
+      "updated_at": "2026-12-02T03:22:01.008427+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-11-27T03:03:06.795596+00:00"
