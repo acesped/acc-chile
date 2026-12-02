@@ -26,13 +26,15 @@
       "started_at": "2026-12-02T17:16:12.465594+00:00",
       "id": "FobSchb41Aw",
       "url": "https://www.youtube.com/watch?v=FobSchb41Aw",
-      "requested_privacy": "private"
+      "requested_privacy": "private",
+      "actual_privacy": "private",
+      "processing_status": "processing"
     },
     "youtube_video": {
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:16:15.272156+00:00",
+  "updated_at": "2026-12-02T17:16:16.474185+00:00",
   "duration_seconds": 73.333333,
   "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
   "scientific": {
