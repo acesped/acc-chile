@@ -16,8 +16,10 @@
       "uploaded_at": "2026-12-02T17:16:04.537059+00:00"
     },
     "facebook": {
-      "status": "uncertain",
-      "started_at": "2026-12-02T17:16:06.000935+00:00"
+      "status": "published",
+      "started_at": "2026-12-02T17:16:06.000935+00:00",
+      "id": "1123843317077960",
+      "uploaded_at": "2026-12-02T17:16:11.268679+00:00"
     },
     "youtube_short": {
       "status": "pending"
@@ -26,7 +28,7 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:16:06.000956+00:00",
+  "updated_at": "2026-12-02T17:16:11.268700+00:00",
   "duration_seconds": 73.333333,
   "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
   "scientific": {
