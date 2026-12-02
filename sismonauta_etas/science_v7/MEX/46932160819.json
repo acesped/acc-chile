@@ -1,0 +1,1056 @@
+{
+  "country": "México",
+  "iso": "MEX",
+  "cutoff_utc": "2026-12-02 17:11:00+00:00",
+  "cutoff_local": "02/12/2026 11:11 CST",
+  "start_catalog": "2018-01-01",
+  "events_catalog": 6913,
+  "mc": 4.2,
+  "b": 1.1015639059052915,
+  "magnitude_target": 4.2,
+  "etas_parameters": {
+    "mu": 0.5745462054013458,
+    "K": 0.012405535203701345,
+    "alpha": 2.0530046146400283,
+    "c": 0.016109175541022706,
+    "p": 1.058003287502013
+  },
+  "spatial_parameters": {
+    "sigma": 1.0,
+    "scale_km": 15.0,
+    "gamma": 0.0,
+    "window_days": 90,
+    "score": -5.978861941757576,
+    "events_scored": 100
+  },
+  "spatial_candidate_scores": [
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.03620978810191,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -5.978861941757576,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -5.979337815063607,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.133392128055285,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -6.06898105615182,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -6.068543996634589,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.234964439409913,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.190305696551365,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.197466022809145,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -6.3724488646018855,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -6.380819433442262,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -6.408381566680647,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.419889197850624,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.443408307684822,
+      "events_scored": 100
+    },
+    {
+      "sigma": 1.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.475298208067354,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.119064657187206,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -6.0483067911844515,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -6.043286932936747,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.231064467839004,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -6.150508393190629,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -6.145416465710707,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.354146129793162,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.292852206268058,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.298972880456046,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -6.521646835092777,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -6.513629520357025,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -6.540019309970939,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.582527786809087,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.591354522055618,
+      "events_scored": 100
+    },
+    {
+      "sigma": 2.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.622178464767396,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.253924950629035,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -6.155686020784332,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 15.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -6.134236970693512,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 30,
+      "score": -6.377038473024037,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 90,
+      "score": -6.268965302997511,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.0,
+      "window_days": 365,
+      "score": -6.247676677899107,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.5218206888185675,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.437531685466346,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 25.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.432049075256404,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 30,
+      "score": -6.729672237441301,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 90,
+      "score": -6.6960007698551145,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 40.0,
+      "gamma": 0.35,
+      "window_days": 365,
+      "score": -6.713154963055762,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 30,
+      "score": -6.812126460530226,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 90,
+      "score": -6.795099711371645,
+      "events_scored": 100
+    },
+    {
+      "sigma": 4.0,
+      "scale_km": 60.0,
+      "gamma": 0.25,
+      "window_days": 365,
+      "score": -6.81723131976415,
+      "events_scored": 100
+    }
+  ],
+  "grid_degrees": 0.23362225987311633,
+  "grid_cells": 15200,
+  "active_cells": 15200,
+  "spatial_domain": "full_rectangle_land_ocean",
+  "domain_bounds": [
+    -119.62775999999985,
+    -84.31198238803296,
+    12.038828640190928,
+    35.22082999999992
+  ],
+  "snapshots": 25,
+  "final": {
+    "time_utc": "2026-12-02 17:11:00+00:00",
+    "prob_lat": 16.477651577780122,
+    "prob_lon": -93.69568915408404,
+    "prob_val": 21.297106554795036,
+    "prob_city": "Cintalapa de Figueroa (MX)",
+    "prob_dist": 23.061565374380702,
+    "delta_points": [],
+    "mag": 4.2,
+    "delta_val": 0.0,
+    "max_change_pp": 0.323840491207808,
+    "baseline_change_at_max_pp": -11.810616957793824
+  },
+  "hourly_maxima": [
+    {
+      "time_utc": "2026-12-01 17:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 33.10772351258886,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.0,
+      "baseline_change_at_max_pp": 0.0
+    },
+    {
+      "time_utc": "2026-12-01 18:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 32.36535472963605,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.742368782952807,
+      "baseline_change_at_max_pp": -0.742368782952807
+    },
+    {
+      "time_utc": "2026-12-01 19:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 31.655164746991094,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.7101899826449598,
+      "baseline_change_at_max_pp": -1.4525587655977668
+    },
+    {
+      "time_utc": "2026-12-01 20:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 30.975087859401885,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.6800768875892094,
+      "baseline_change_at_max_pp": -2.132635653186976
+    },
+    {
+      "time_utc": "2026-12-01 21:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 30.323236294278182,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.6518515651237011,
+      "baseline_change_at_max_pp": -2.7844872183106775
+    },
+    {
+      "time_utc": "2026-12-01 22:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 29.697877001905287,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.6253592923728957,
+      "baseline_change_at_max_pp": -3.4098465106835727
+    },
+    {
+      "time_utc": "2026-12-01 23:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 29.097418435221613,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.6004585666836759,
+      "baseline_change_at_max_pp": -4.010305077367249
+    },
+    {
+      "time_utc": "2026-12-02 00:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 28.520395548095156,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.5770228871264549,
+      "baseline_change_at_max_pp": -4.587327964493704
+    },
+    {
+      "time_utc": "2026-12-02 01:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 27.965457279409485,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.554938268685673,
+      "baseline_change_at_max_pp": -5.1422662331793765
+    },
+    {
+      "time_utc": "2026-12-02 02:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 27.43135552000679,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.5341017594026942,
+      "baseline_change_at_max_pp": -5.676367992582071
+    },
+    {
+      "time_utc": "2026-12-02 03:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 26.91693535772945,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.5144201622773403,
+      "baseline_change_at_max_pp": -6.190788154859411
+    },
+    {
+      "time_utc": "2026-12-02 04:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 26.421126428093384,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.4958089296360657,
+      "baseline_change_at_max_pp": -6.686597084495477
+    },
+    {
+      "time_utc": "2026-12-02 05:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 25.942935224691908,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.4781912034014735,
+      "baseline_change_at_max_pp": -7.16478828789695
+    },
+    {
+      "time_utc": "2026-12-02 06:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 25.481438245397282,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.46149697929462885,
+      "baseline_change_at_max_pp": -7.626285267191579
+    },
+    {
+      "time_utc": "2026-12-02 07:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 25.035775868681583,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.44566237671569975,
+      "baseline_change_at_max_pp": -8.07194764390728
+    },
+    {
+      "time_utc": "2026-12-02 08:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 24.60514686961525,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.430628999066332,
+      "baseline_change_at_max_pp": -8.502576642973612
+    },
+    {
+      "time_utc": "2026-12-02 09:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 24.188803497870452,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.41634337174479563,
+      "baseline_change_at_max_pp": -8.918920014718406
+    },
+    {
+      "time_utc": "2026-12-02 10:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 23.786047050801752,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.40275644706870006,
+      "baseline_change_at_max_pp": -9.321676461787106
+    },
+    {
+      "time_utc": "2026-12-02 11:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 23.396223883758413,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.3898231670433405,
+      "baseline_change_at_max_pp": -9.711499628830447
+    },
+    {
+      "time_utc": "2026-12-02 12:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 23.01871167398513,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.37751220977328137,
+      "baseline_change_at_max_pp": -10.089011838603728
+    },
+    {
+      "time_utc": "2026-12-02 13:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 22.652956652268283,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.3657550217168487,
+      "baseline_change_at_max_pp": -10.454766860320577
+    },
+    {
+      "time_utc": "2026-12-02 14:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 22.2984099794156,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.3545466728526847,
+      "baseline_change_at_max_pp": -10.809313533173261
+    },
+    {
+      "time_utc": "2026-12-02 15:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 21.954565466128685,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.34384451328691445,
+      "baseline_change_at_max_pp": -11.153158046460177
+    },
+    {
+      "time_utc": "2026-12-02 16:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 21.620947046002843,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.3336184201258391,
+      "baseline_change_at_max_pp": -11.486776466586015
+    },
+    {
+      "time_utc": "2026-12-02 17:11:00+00:00",
+      "prob_lat": 16.477651577780122,
+      "prob_lon": -93.69568915408404,
+      "prob_val": 21.297106554795036,
+      "prob_city": "Cintalapa de Figueroa (MX)",
+      "prob_dist": 23.061565374380702,
+      "delta_points": [],
+      "mag": 4.2,
+      "delta_val": 0.0,
+      "max_change_pp": 0.323840491207808,
+      "baseline_change_at_max_pp": -11.810616957793824
+    }
+  ],
+  "diagnostics": {
+    "distinct_max_coordinates": 1,
+    "max_displacement_km": 0.0,
+    "max_field_change_pp": 11.810616957793824,
+    "max_value_change_pp": -11.810616957793826,
+    "triggers": 84,
+    "hourly": [
+      {
+        "time_utc": "2026-12-01 17:11:00+00:00",
+        "new_events_1h": 1,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.710149859459338,
+        "changed_cells_pct": 0.0,
+        "max_change_pp": 0.0,
+        "max_value_pct": 33.10772351258886,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 18:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.6658778255086122,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.742368782952807,
+        "max_value_pct": 32.36535472963605,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 19:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.6239486725893548,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.7101899826449598,
+        "max_value_pct": 31.655164746991094,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 20:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.5840710046834567,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.6800768875892094,
+        "max_value_pct": 30.975087859401885,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 21:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.5462896220779074,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.6518515651237011,
+        "max_value_pct": 30.323236294278182,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 22:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 3,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.5103496298955101,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.6253592923728957,
+        "max_value_pct": 29.697877001905287,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-01 23:11:00+00:00",
+        "new_events_1h": 1,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.4761165635538436,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.6004585666836759,
+        "max_value_pct": 29.097418435221613,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 00:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.443468975653802,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.5770228871264549,
+        "max_value_pct": 28.520395548095156,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 01:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.412296873648681,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.554938268685673,
+        "max_value_pct": 27.965457279409485,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 02:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.3825003802510578,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.5341017594026942,
+        "max_value_pct": 27.43135552000679,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 03:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.353988579966731,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.5144201622773403,
+        "max_value_pct": 26.91693535772945,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 04:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.326678521931402,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.4958089296360657,
+        "max_value_pct": 26.421126428093384,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 05:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.3004943546172079,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.4781912034014735,
+        "max_value_pct": 25.942935224691908,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 06:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 4,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.2753665722864498,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.46149697929462885,
+        "max_value_pct": 25.481438245397282,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 07:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.2512313565364275,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.44566237671569975,
+        "max_value_pct": 25.035775868681583,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 08:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.2280299990828907,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.430628999066332,
+        "max_value_pct": 24.60514686961525,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 09:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.2057083942090934,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.41634337174479563,
+        "max_value_pct": 24.188803497870452,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 10:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.1842165911701554,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.40275644706870006,
+        "max_value_pct": 23.786047050801752,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 11:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.163508398372258,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.3898231670433405,
+        "max_value_pct": 23.396223883758413,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 12:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.1431794293079203,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.37751220977328137,
+        "max_value_pct": 23.01871167398513,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 13:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.1239133789526279,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.3657550217168487,
+        "max_value_pct": 22.652956652268283,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 14:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.105311599057529,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.3545466728526847,
+        "max_value_pct": 22.2984099794156,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 15:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.0873397905187057,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.34384451328691445,
+        "max_value_pct": 21.954565466128685,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 16:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 2,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.0699660018631096,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.3336184201258391,
+        "max_value_pct": 21.620947046002843,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      },
+      {
+        "time_utc": "2026-12-02 17:11:00+00:00",
+        "new_events_1h": 0,
+        "new_events_24h": 1,
+        "background_expected_M_target": 0.5745462054013459,
+        "triggered_expected_M_target": 1.0531604298586097,
+        "changed_cells_pct": 100.0,
+        "max_change_pp": 0.323840491207808,
+        "max_value_pct": 21.297106554795036,
+        "max_lat": 16.477651577780122,
+        "max_lon": -93.69568915408404
+      }
+    ]
+  },
+  "city_source": "GeoNames cities15000",
+  "disclaimer": "Modelo experimental no calibrado prospectivamente. No constituye alerta ni predicción oficial.",
+  "limitations": [
+    "Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente",
+    "No modela cascadas futuras indirectas; transformación Poisson aproximada",
+    "Profundidad conservada en catálogo pero no utilizada en el modelo",
+    "No constituye medición de riesgo ni probabilidad municipal"
+  ]
+}
