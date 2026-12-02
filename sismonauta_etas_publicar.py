@@ -367,18 +367,40 @@ def draw_snapshot(region,stamp,index,p,baseline,info,clims,dmax,work,initial_max
     fig.savefig(on,dpi=100); plt.close(fig); return on,off
 
 def narration(country,final,first=None):
-    def number(v,d=6): return f'{v:.{d}f}'.replace('.',',')
-    city=final['prob_city']; dist=final.get('prob_dist'); loc=f'La coordenada se encuentra aproximadamente a {dist:.0f} kilómetros de {city}. ' if dist is not None else 'No se identificó una localidad de referencia. '
-    a=f'Hola. Revisemos el modelo sísmico experimental para {country}. El mapa izquierdo muestra la evolución de las estimaciones durante las últimas veinticuatro horas. Cada evaluación considera las veinticuatro horas siguientes. El valor modelado máximo actual por celda es {number(final["prob_val"])} por ciento. '+loc+f'El umbral corresponde a magnitud {number(final["mag"],1)} o superior. '
-    if first is not None:
-        change=final['prob_val']-first['prob_val']; a+=f'El máximo inicial era {number(first["prob_val"])} por ciento. '
-        if final['prob_lat']==first['prob_lat'] and final['prob_lon']==first['prob_lon']: a+='La coordenada máxima inicial y final coincide. '
-        a+=f'La diferencia entre ambos máximos es {number(change)} puntos porcentuales. '
-    b='En el gráfico de la derecha en tanto, observamos los mayores aumentos respecto al inicio del período. '
-    for i,q in enumerate(final['delta_points'],1): b+=f'Zona {i}, cerca de {q["city"]}, con {number(q["val"])} puntos porcentuales de aumento. '
-    if not final['delta_points']: b+='No se identificaron aumentos positivos. '
-    b+='IMPORTANTE: estos resultados son experimentales y no están calibrados prospectivamente. No constituyen una alerta sísmica ni una predicción oficial.'
-    return a,b,'Dale me gusta y comenta para seguir recibiendo información de Sismonauta.'
+    value = min(100., max(0., float(final['prob_val'])))
+    index = ('100 sobre 100' if value >= 100. else f'{value:.2f}'.replace('.', ',') + ' sobre 100')
+    city = str(final.get('prob_city') or '').strip()
+    dist = final.get('prob_dist')
+    if city and city.casefold() not in ('localidad no identificada', 'una zona sin ciudad identificada'):
+        if dist is not None and math.isfinite(float(dist)) and float(dist) >= 0:
+            location = (f'La coordenada del máximo se ubica aproximadamente '
+                        f'a {float(dist):.0f} kilómetros de {city}. ')
+        else:
+            location = f'La localidad de referencia más cercana identificada es {city}. '
+    else:
+        location = 'No fue posible identificar una localidad cercana a esa coordenada. '
+    areas = final.get('delta_points', [])
+    pieces = []
+    for rank, point in enumerate(areas, 1):
+        city_delta = str(point.get('city') or 'una zona sin localidad identificada')
+        amount = f'{point["val"]:.4f}'.replace('.', ',')
+        pieces.append(f'La zona {rank} está cerca de {city_delta}, '
+                      f'con un incremento de {amount} puntos porcentuales.')
+    delta_text = (' '.join(pieces) if pieces else 'No se detectaron aumentos positivos durante este período.')
+    if pieces and len(areas) < 3:
+        delta_text += ' No se identificaron otras zonas positivas suficientemente separadas.'
+    magnitude = f'{final["mag"]:.1f}'.replace('.', ',')
+    a = (f'Hola, a continuación te invitamos a revisar una actualización del modelo '
+         f'sísmico experimental en {country} para las próximas 24 horas. '
+         'En el mapa de la izquierda, la celda con el valor modelado más alto '
+         'tiene un índice de presentación de ' + index + '. ' + location +
+         f'El umbral evaluado corresponde a sismos de magnitud {magnitude} '
+         'o superior durante las próximas 24 horas.')
+    b = ('En el gráfico de la derecha en tanto, observamos las zonas donde la '
+         'probabilidad modelada aumentó más durante el período. ' + delta_text +
+         '\n\nIMPORTANTE: los resultados de este modelo son experimentales, '
+         'no constituyen una alerta sísmica ni una predicción oficial.')
+    return a,b,'Dale me gusta y comparte para seguir recibiendo esta importante información!'
 
 def voice(text,path):
     try:
@@ -413,7 +435,7 @@ def create_video(region,times,maps,info,out):
             frames.append(draw_snapshot(region,t,i,p,maps[0],m,(vmin,vmax),dmax,work,info[0]['prob_val'])); log('Render',i+1,'/25')
         texts=narration(region.name,info[-1],info[0]); log('NARRACIÓN',*texts); audios=[]; lengths=[]
         for i,text in enumerate(texts):
-            mp=work/f'voice{i}.mp3'; wav=work/f'voice{i}.wav'; voice(text,mp); ffmpeg('-i',mp,'-ar','24000','-ac','1',wav); audios.append(wav); lengths.append(max(25 if i==0 else 1,math.ceil((duration(wav)+.35)*FPS)/FPS))
+            mp=work/f'voice{i}.mp3'; wav=work/f'voice{i}.wav'; voice(text,mp); ffmpeg('-i',mp,'-ar','24000','-ac','1',wav); audios.append(wav); lengths.append(math.ceil((duration(wav)+(.35 if i==2 else .25))*FPS)/FPS)
         seq=work/'seq'; seq.mkdir(); all_paths=[]; n=round(lengths[0]*FPS); q,r=divmod(n,25)
         for i,pair in enumerate(frames):
             for _ in range(q+(i<r)): all_paths.append(pair[(len(all_paths)//(FPS//2))%2])
@@ -558,7 +580,7 @@ def run_country(country,origin,root,run_id,publish):
 
 def tests():
     assert [country_by_name(x)[1] for x in ('Chile','Mexico','Peru','Colombia')]==['CHL','MEX','PER','COL']
-    sample={'prob_val':2.35,'prob_city':'Santiago','prob_dist':18.4,'prob_lat':-33.5,'prob_lon':-70.7,'mag':4.,'delta_points':[{'city':'Valparaíso','val':.0031}]}; a,b,c=narration('Chile',sample,sample); assert '18 kilómetros' in a and 'coincide' in a and 'Valparaíso' in b and 'comenta' in c
+    sample={'prob_val':2.35,'prob_city':'Santiago','prob_dist':18.4,'prob_lat':-33.5,'prob_lon':-70.7,'mag':4.,'delta_points':[{'city':'Valparaíso','val':.0031}]}; a,b,c=narration('Chile',sample,sample); assert '18 kilómetros' in a and '2,35 sobre 100' in a and 'Valparaíso' in b and 'comparte' in c
     th={'K':.01,'alpha':.8,'c':.02,'p':1.2}; assert temporal_mass(np.array([.1]),np.array([4.]),3.,th)[0]>temporal_mass(np.array([1.]),np.array([4.]),3.,th)[0]
     # Validar la rotación local a través de ejecuciones distintas, sin tocar GitHub.
     from unittest.mock import patch
