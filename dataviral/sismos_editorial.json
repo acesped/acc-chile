@@ -2091,6 +2091,16 @@
       "angle": "datos",
       "time": "2026-12-01T19:16:53.630975+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-0b1c5711839e",
+      "topic": "medicion:sismometros:explicacion",
+      "topic_key": "sismometros",
+      "title": "La ciencia detrás de los sismómetros",
+      "style": "mapa_explicado",
+      "angle": "explicacion",
+      "time": "2026-12-02T19:02:17.690848+00:00",
+      "status": "publicado"
     }
   ]
 }
