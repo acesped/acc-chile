@@ -7,7 +7,8 @@
   "status": "publishing",
   "targets": {
     "instagram": {
-      "status": "pending"
+      "status": "uncertain",
+      "started_at": "2026-12-02T17:04:00.489616+00:00"
     },
     "facebook": {
       "status": "pending"
@@ -19,7 +20,7 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:03:59.425711+00:00",
+  "updated_at": "2026-12-02T17:04:00.489634+00:00",
   "duration_seconds": 71.542,
   "scientific_path": "sismonauta_etas/science_v7/CHL/46930560651.json",
   "scientific": {
