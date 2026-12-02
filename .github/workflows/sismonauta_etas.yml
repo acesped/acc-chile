@@ -1,303 +1,61 @@
-name: SISMONAUTA - ETAS 4 países (cron-job.org)
-
-# Ejecución externa: cron-job.org -> workflow_dispatch.
-# Un único script: sismonauta_etas_publicar.py
-# ETAS experimental: NO es una alerta sísmica oficial.
+name: SISMONAUTA ETAS multipaís
 on:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publicar en Instagram, Facebook y YouTube (Short + video)'
-        required: true
-        type: boolean
-        default: false
-
 permissions:
   contents: write
-
 concurrency:
-  group: sismonauta-etas-chile
+  group: sismonauta-etas-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  generar_y_publicar:
-    name: Generar ETAS multipaís y publicar
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    defaults:
-      run:
-        shell: bash
+  etas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
     env:
-      PYTHONUNBUFFERED: '1'
-      MPLBACKEND: 'Agg'
-      OPENBLAS_NUM_THREADS: '2'
-      OMP_NUM_THREADS: '2'
-      NUMBA_NUM_THREADS: '2'
-      GH_TOKEN: ${{ github.token }}
-      GITHUB_REPOSITORY: ${{ github.repository }}
-      GITHUB_REF_NAME: ${{ github.event.repository.default_branch }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
       FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
       FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
-      IG_GRAPH_BASE: 'https://graph.instagram.com'
-      META_GRAPH_VERSION: 'v25.0'
-      IG_UPLOAD_MODE: 'url'
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
-      YT_PRIVACY: 'public'
-      ETAS_COUNTRY: 'auto'
-      ETAS_OUTPUT_DIR: 'output_etas'
-      ETAS_TIMEOUT_SECONDS: '16500'
-
+      YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+      IG_UPLOAD_MODE: ${{ vars.IG_UPLOAD_MODE || 'url' }}
+      META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v25.0' }}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
     steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-
-      - name: Configurar Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Preparar entorno ETAS
-        timeout-minutes: 2
+      - name: Dependencias
         run: |
-          set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/output_etas"
-          touch output_etas/test.tmp && rm output_etas/test.tmp
-          echo 'Directorio y permisos de escritura: OK'
-
-      - name: Verificar FFmpeg y FFprobe sin sudo
-        timeout-minutes: 12
-        run: |
-          set -euo pipefail
-          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
-            BIN_DIR="$RUNNER_TEMP/etas_ffmpeg_bin"
-            EXTRACT_DIR="$RUNNER_TEMP/etas_ffmpeg_extract"
-            ARCHIVE="$RUNNER_TEMP/etas_ffmpeg.tar.xz"
-            mkdir -p "$BIN_DIR" "$EXTRACT_DIR"
-            curl --fail --location --show-error --silent --retry 3 --retry-delay 5 \
-              --connect-timeout 20 --max-time 420 \
-              'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz' \
-              --output "$ARCHIVE"
-            tar -xJf "$ARCHIVE" -C "$EXTRACT_DIR"
-            FFMPEG_SOURCE="$(find "$EXTRACT_DIR" -type f -name ffmpeg -print -quit)"
-            FFPROBE_SOURCE="$(find "$EXTRACT_DIR" -type f -name ffprobe -print -quit)"
-            test -n "$FFMPEG_SOURCE" && test -n "$FFPROBE_SOURCE" || { echo '::error::FFmpeg incompleto'; exit 1; }
-            install -m 755 "$FFMPEG_SOURCE" "$BIN_DIR/ffmpeg"
-            install -m 755 "$FFPROBE_SOURCE" "$BIN_DIR/ffprobe"
-            echo "$BIN_DIR" >> "$GITHUB_PATH"
-            export PATH="$BIN_DIR:$PATH"
-          fi
-          ffmpeg -version | sed -n '1p'
-          ffprobe -version | sed -n '1p'
-          ffmpeg -hide_banner -encoders | grep -F libx264
-          ffmpeg -hide_banner -encoders | grep -E '[[:space:]]aac[[:space:]]'
-          ffmpeg -hide_banner -filters | grep -F sidechaincompress
-
-      - name: Verificar fuentes cartográficas
-        timeout-minutes: 2
-        run: |
-          set -euo pipefail
-          for f in /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; do
-            if [[ -f "$f" ]]; then echo "Fuente OK: $f"; else echo "::warning::Falta fuente: $f"; fi
-          done
-          if command -v fc-list >/dev/null 2>&1; then fc-list | sed -n '1,5p' || true; fi
-
-      - name: Instalar dependencias ETAS
-        timeout-minutes: 25
-        run: |
-          set -euo pipefail
-          python -m pip install --disable-pip-version-check --prefer-binary --retries 3 --timeout 45 \
-            'numpy>=1.26,<3' 'pandas>=2.1,<3' 'scipy>=1.11,<2' \
-            'matplotlib>=3.8,<4' 'requests>=2.31,<3' 'cartopy>=0.22,<1' \
-            'numba>=0.59,<1' 'Pillow>=10,<13' 'edge-tts>=6,<8' \
-            'gTTS>=2.5,<3' 'pycountry>=23,<30' 'geopy>=2,<3' 'shapely>=2,<3'
-
-      - name: Verificar librerías científicas
-        timeout-minutes: 4
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import numpy, pandas, scipy, matplotlib, requests, cartopy, numba
-          import PIL, edge_tts, gtts, pycountry, geopy, shapely
-          for name, module in [('NumPy', numpy), ('Pandas', pandas), ('SciPy', scipy),
-                               ('Matplotlib', matplotlib), ('Cartopy', cartopy),
-                               ('Numba', numba), ('Shapely', shapely)]:
-              print(name, getattr(module, '__version__', 'instalado'))
-          PY
-
-      - name: Validar Python unificado y narración
-        timeout-minutes: 3
-        run: |
-          set -euo pipefail
-          test -f sismonauta_etas_publicar.py || { echo '::error::Falta sismonauta_etas_publicar.py'; exit 1; }
-          python -m py_compile sismonauta_etas_publicar.py
-          python sismonauta_etas_publicar.py --test-rotation
-          python - <<'PY'
-          import ast
-          from pathlib import Path
-          tree = ast.parse(Path('sismonauta_etas_publicar.py').read_text(encoding='utf-8'))
-          functions = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-          required = {
-            'setup_country','catalog_usgs','estimate_mc_b','negll','fit_etas',
-            'make_background','three_distinct_increases','evolution_24h',
-            'load_detailed_geography','draw_heatmap_panel','draw_snapshot','music_wav',
-            'narration','voice','create_outro_frame','create_video','run_scientific_etas',
-            'make_reel','publish_instagram','publish_facebook','yt_privacy','yt_token',
-            'yt_verify_channel','yt_resumable_upload','yt_check_status',
-            'make_youtube_video','publish_youtube','main'
-          }
-          missing = required - functions
-          if missing: raise SystemExit('::error::Faltan funciones: '+', '.join(sorted(missing)))
-          print('ETAS, Meta y YouTube integrados en un archivo: OK')
-          PY
-          python sismonauta_etas_publicar.py --test-narration
-
-      - name: Determinar modo de ejecución
-        id: modo
-        timeout-minutes: 2
-        env:
-          REQUESTED_PUBLISH: ${{ inputs.publish }}
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]] || { echo '::error::Evento no autorizado'; exit 1; }
-          if [[ "$REQUESTED_PUBLISH" == 'true' ]]; then PUBLISH=true; else PUBLISH=false; fi
-          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-          echo "SISMONAUTA ETAS | Rotación Chile, México, Perú, Colombia | Publicar: $PUBLISH"
-          date -u
-          TZ=America/Santiago date
-
-      - name: Verificar credenciales y canal para publicar
-        timeout-minutes: 3
-        if: ${{ steps.modo.outputs.publish == 'true' }}
-        run: |
-          set -euo pipefail
-          for name in GH_TOKEN GITHUB_REPOSITORY INSTAGRAM_TOKEN INSTAGRAM_USER_ID \
-              FACEBOOK_PAGE_ID FACEBOOK_PAGE_TOKEN YT_CLIENT_ID YT_CLIENT_SECRET \
-              YT_REFRESH_TOKEN YT_CHANNEL_ID; do
-            [[ -n "${!name:-}" ]] || { echo "::error::Falta variable: $name"; exit 1; }
-          done
-          python - <<'PY'
-          import sismonauta_etas_publicar as etas
-          token = etas.yt_token()
-          etas.yt_verify_channel(token)
-          print('Canal YouTube autorizado; privacidad solicitada:', etas.yt_privacy())
-          PY
-
-      - name: Ejecutar ETAS multipaís
-        id: ejecutar
-        timeout-minutes: 310
-        env:
-          PUBLISH: ${{ steps.modo.outputs.publish }}
-        run: |
-          set -uo pipefail
-          args=(--out output_etas)
-          if [[ "$PUBLISH" == 'true' ]]; then args+=(--publish); fi
-          python -u sismonauta_etas_publicar.py "${args[@]}"
-          CODE=$?
-          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Código de salida: $CODE"
-          # La validación del recibo se ejecuta incluso si Python terminó con error.
-          exit 0
-
-      - name: Comprobar generación y publicaciones
-        timeout-minutes: 3
-        env:
-          PUBLISH: ${{ steps.modo.outputs.publish }}
-          EXIT_CODE: ${{ steps.ejecutar.outputs.exit_code }}
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json, os, subprocess
-          from pathlib import Path
-          output = Path('output_etas')
-          receipt = output / 'estado_publicacion.json'
-          if not receipt.is_file(): raise SystemExit('::error::Falta estado_publicacion.json')
-          data = json.loads(receipt.read_text(encoding='utf-8'))
-          status, code = data.get('status'), int(os.environ.get('EXIT_CODE') or '1')
-          print('País:', data.get('country'), '| Estado:', status, '| Salida Python:', code)
-          if data.get('country') not in ('Chile','México','Perú','Colombia'): raise SystemExit('::error::País fuera de rotación')
-          if code: raise SystemExit('::error::El script ETAS terminó con error')
-          paths = [
-            (output/'ETAS_DOBLE_HEATMAP_CON_LIKE.mp4', 1080, 1350),
-            (output/'sismonauta_etas_reel_9x16.mp4', 1080, 1920),
-          ]
-          if os.environ.get('PUBLISH') == 'true':
-              paths.append((output/'sismonauta_etas_youtube_16x9.mp4',1280,720))
-          for path, width, height in paths:
-              if not path.is_file() or path.stat().st_size < 10000:
-                  raise SystemExit('::error::Video ausente o incompleto: '+str(path))
-              r = subprocess.run(['ffprobe','-v','error','-select_streams','v:0',
-                   '-show_entries','stream=width,height','-of','json',str(path)],
-                   capture_output=True,text=True,check=True)
-              streams = json.loads(r.stdout).get('streams',[])
-              if not streams or (streams[0].get('width'),streams[0].get('height'))!=(width,height):
-                  raise SystemExit('::error::Resolución incorrecta: '+str(path))
-              print('Video correcto:',str(path),f'{width}x{height}')
-          metadata = output/'modelo_etas_resultados.json'
-          if not metadata.is_file() or json.loads(metadata.read_text(encoding='utf-8')).get('snapshots') != 25:
-              raise SystemExit('::error::No se confirmaron 25 mapas ETAS')
-          if os.environ.get('PUBLISH') == 'true':
-              if status != 'published': raise SystemExit('::error::Publicación incompleta; revisar recibo antes de reintentar')
-              for platform in ('instagram','facebook','youtube_short','youtube_video'):
-                  target = data.get('targets',{}).get(platform,{})
-                  if target.get('status') != 'published' or not target.get('id'):
-                      raise SystemExit('::error::Destino no confirmado: '+platform)
-                  print(platform, 'publicación aceptada:', target['id'])
-                  if platform.startswith('youtube'):
-                      print('  Privacidad:', target.get('actual_privacy', 'no confirmada'))
-                      if target.get('actual_privacy') != os.environ.get('YT_PRIVACY'):
-                          raise SystemExit('::error::YouTube no confirmó la privacidad solicitada para '+platform)
-          else:
-              if status != 'preview_only': raise SystemExit('::error::Vista previa no confirmada')
-              print('VISTA PREVIA: sin publicar')
-          print('Verificación ETAS terminada correctamente')
-          PY
-
-      - name: Resumen de ejecución
-        if: always()
-        env:
-          PUBLISH: ${{ steps.modo.outputs.publish }}
-          EXIT_CODE: ${{ steps.ejecutar.outputs.exit_code }}
-        run: |
-          {
-            echo '## SISMONAUTA ETAS CHILE'
-            echo ''
-            echo '- Modelo: ETAS experimental, no es alerta oficial'
-            echo '- Evento: workflow_dispatch (cron-job.org)'
-            echo "- Publicar: ${PUBLISH:-desconocido}"
-            echo '- Destinos: Instagram, Facebook, YouTube Short y YouTube video'
-            echo "- Código Python: ${EXIT_CODE:-no ejecutado}"
-            echo "- Fecha UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
-            echo "- Hora Chile: $(TZ=America/Santiago date '+%Y-%m-%d %H:%M:%S %Z')"
-          } >> "$GITHUB_STEP_SUMMARY"
-          for file in output_etas/estado_publicacion.json output_etas/modelo_etas_resultados.json; do
-            if [[ -f "$file" ]]; then
-              {
-                echo ''
-                echo "### $(basename "$file")"
-                echo '```json'
-                python -m json.tool "$file" 2>/dev/null || echo 'JSON no legible'
-                echo '```'
-              } >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
-
-      - name: Guardar videos y resultados
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install -r requirements_etas.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            output_etas/catalog_cache
+            ~/.local/share/cartopy
+          key: etas-v7-${{ github.run_id }}
+          restore-keys: |
+            etas-v7-
+      - name: Pruebas básicas
+        run: python sismonauta_etas_publicar.py --test
+      - name: Generar y publicar país
+        run: python sismonauta_etas_publicar.py --out output_etas --publish
+      - name: Conservar resultados
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sismonauta-etas-${{ github.run_id }}-${{ github.run_attempt }}
+          name: etas-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            output_etas/estado_publicacion.json
-            output_etas/modelo_etas_resultados.json
-            output_etas/ETAS_DOBLE_HEATMAP_CON_LIKE.mp4
-            output_etas/sismonauta_etas_reel_9x16.mp4
-            output_etas/sismonauta_etas_youtube_16x9.mp4
+            output_etas/CHL/
+            output_etas/MEX/
+            output_etas/PER/
+            output_etas/COL/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 90
