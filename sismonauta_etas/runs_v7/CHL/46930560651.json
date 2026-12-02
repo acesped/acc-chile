@@ -32,10 +32,11 @@
       "uploaded_at": "2026-12-02T17:05:29.801138+00:00"
     },
     "youtube_video": {
-      "status": "pending"
+      "status": "uncertain",
+      "started_at": "2026-12-02T17:05:31.104853+00:00"
     }
   },
-  "updated_at": "2026-12-02T17:05:29.801157+00:00",
+  "updated_at": "2026-12-02T17:05:31.104872+00:00",
   "duration_seconds": 71.542,
   "scientific_path": "sismonauta_etas/science_v7/CHL/46930560651.json",
   "scientific": {
