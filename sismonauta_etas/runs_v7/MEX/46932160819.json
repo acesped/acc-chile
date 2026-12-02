@@ -36,10 +36,12 @@
       "started_at": "2026-12-02T17:16:18.857173+00:00",
       "id": "pP_1XXpcfKU",
       "url": "https://www.youtube.com/watch?v=pP_1XXpcfKU",
-      "requested_privacy": "private"
+      "requested_privacy": "private",
+      "actual_privacy": "private",
+      "processing_status": "processing"
     }
   },
-  "updated_at": "2026-12-02T17:16:21.670755+00:00",
+  "updated_at": "2026-12-02T17:16:23.028522+00:00",
   "duration_seconds": 73.333333,
   "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
   "scientific": {
