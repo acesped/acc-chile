@@ -22,13 +22,14 @@
       "uploaded_at": "2026-12-02T17:46:07.160074+00:00"
     },
     "youtube_short": {
-      "status": "pending"
+      "status": "uncertain",
+      "started_at": "2026-12-02T17:46:08.370328+00:00"
     },
     "youtube_video": {
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:46:07.160095+00:00",
+  "updated_at": "2026-12-02T17:46:08.370347+00:00",
   "duration_seconds": 55.125,
   "scientific_path": "sismonauta_etas/science_v7/PER/46934210096.json",
   "scientific": {
