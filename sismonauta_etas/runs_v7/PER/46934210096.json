@@ -32,11 +32,14 @@
       "uploaded_at": "2026-12-02T17:46:14.632155+00:00"
     },
     "youtube_video": {
-      "status": "uncertain",
-      "started_at": "2026-12-02T17:46:15.868891+00:00"
+      "status": "published",
+      "started_at": "2026-12-02T17:46:15.868891+00:00",
+      "id": "j20e6PT6JU8",
+      "url": "https://www.youtube.com/watch?v=j20e6PT6JU8",
+      "requested_privacy": "private"
     }
   },
-  "updated_at": "2026-12-02T17:46:15.868913+00:00",
+  "updated_at": "2026-12-02T17:46:18.447954+00:00",
   "duration_seconds": 55.125,
   "scientific_path": "sismonauta_etas/science_v7/PER/46934210096.json",
   "scientific": {
