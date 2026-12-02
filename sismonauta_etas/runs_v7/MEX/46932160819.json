@@ -28,13 +28,14 @@
       "url": "https://www.youtube.com/watch?v=FobSchb41Aw",
       "requested_privacy": "private",
       "actual_privacy": "private",
-      "processing_status": "processing"
+      "processing_status": "processing",
+      "uploaded_at": "2026-12-02T17:16:17.660714+00:00"
     },
     "youtube_video": {
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:16:16.474185+00:00",
+  "updated_at": "2026-12-02T17:16:17.660734+00:00",
   "duration_seconds": 73.333333,
   "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
   "scientific": {
