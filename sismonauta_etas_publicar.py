@@ -1,50 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA ETAS MULTIPAÍS | modelo experimental y publicador unificado.
-
-Uso:
-  python sismonauta_etas_publicar.py --out output_etas
-  python sismonauta_etas_publicar.py --out output_etas --publish
-  python sismonauta_etas_publicar.py --test-narration
-  python sismonauta_etas_publicar.py --test-rotation
-
-Rotación Chile, México, Perú y Colombia; 25 mapas horarios, heatmaps JET,
-tres zonas, narración chilena, música, cierre, Reel, Instagram/Facebook,
-YouTube Short y video horizontal, historial GitHub.
-
-ETAS experimental, no calibrado prospectivamente; NO es alerta sísmica.
+"""SISMONAUTA ETAS multipaís. Aproximación experimental, no alerta ni riesgo.
+Cada ejecución procesa un solo país. --publish usa rotación persistente en GitHub.
+--country permite una ejecución manual sin avanzar el ciclo.
+--run-id (o ETAS_RUN_ID) identifica reintentos de cron externo. No requiere módulos propios.
 """
 from __future__ import annotations
-
-import argparse
-import asyncio
-import base64
-import io
-import json
-import math
-import os
-import random
-import re
-import shutil
-import subprocess
-import sys
-import tempfile
-import time
-import traceback
-import zipfile
+from contextlib import contextmanager
+import uuid
+import argparse, asyncio, base64, hashlib, io, json, math, os, random, re, shutil, subprocess, sys, tempfile, time, traceback, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
-
 import numpy as np
 import pandas as pd
 import requests
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
-from matplotlib.colors import LogNorm
+from matplotlib.colors import LogNorm, PowerNorm
 from matplotlib.ticker import FuncFormatter
 from scipy.optimize import minimize
 from scipy.ndimage import gaussian_filter
@@ -54,1616 +29,582 @@ from PIL import Image, ImageDraw, ImageFont
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 from cartopy.io import shapereader
-from shapely.geometry import Point, box as shp_box
+from shapely.geometry import Point
 from shapely.ops import unary_union
 from shapely.prepared import prep
 import pycountry
 from geopy.geocoders import Nominatim
 
-COUNTRY_NAME = 'Chile'
-COUNTRY_ISO = 'CHL'
-START = '2018-01-01'
-DOWNLOAD_M = 3.
-REQUESTED_M = 4.
-HORIZON_DAYS = 1.
-LOOKBACK_HOURS = 24
-FPS = 24
-FIT_N = 1300
-TRIGGER_DAYS = 365
-TRIGGER_MAX = 2500
-MAX_GRID_CELLS = 15000
-W, H = 1080, 1350
-VOICE_RATE = '+0%'
-ORIGINAL_VIDEO_NAME = 'ETAS_DOBLE_HEATMAP_CON_LIKE.mp4'
-REEL_NAME = 'sismonauta_etas_reel_9x16.mp4'
-GRAPH_VERSION = os.getenv('META_GRAPH_VERSION', 'v25.0')
-IG_BASE = os.getenv('IG_GRAPH_BASE', 'https://graph.instagram.com').rstrip('/')
-FB_BASE = 'https://graph.facebook.com/' + GRAPH_VERSION
-GH_API = 'https://api.github.com'
-HTTP = requests.Session()
-HTTP.headers['User-Agent'] = 'Sismonauta-ETAS-Multicountry/6.1'
-CUTOFF = None
-COUNTRY_GEOM = None
-LAT0 = LAT1 = LON0 = LON1 = GRID = None
-LATS = LONS = XX = YY = None
-CITY = []
-CITY_SOURCE = ''
-CAPITAL_CITY = None
-_DETAIL_CACHE = None
-OUT = Path(os.getenv('ETAS_OUTPUT_DIR', 'output_etas')).resolve()
+COUNTRIES=(('Chile','CHL','America/Santiago'),('México','MEX','America/Mexico_City'),('Perú','PER','America/Lima'),('Colombia','COL','America/Bogota'))
+START='2018-01-01'; DOWNLOAD_M=3.; REQUESTED_M=4.; FPS=24; FIT_N=1300
+W,H=1080,1350; HORIZON=1.; MAX_GRID=15000
+ORIGINAL='ETAS_DOBLE_HEATMAP_CON_LIKE.mp4'; REEL='sismonauta_etas_reel_9x16.mp4'; HORIZONTAL='sismonauta_etas_youtube_16x9.mp4'
+GRAPH=os.getenv('META_GRAPH_VERSION','v25.0'); IG=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')+'/'+GRAPH
+FB='https://graph.facebook.com/'+GRAPH; GH='https://api.github.com'; YT='https://www.googleapis.com/youtube/v3'
+HTTP=requests.Session(); HTTP.headers['User-Agent']='Sismonauta-ETAS/7.1'; TRANSIENT={429,500,502,503,504}
+DISCLAIMER='Modelo experimental no calibrado prospectivamente. No constituye alerta ni predicción oficial.'
 
-COUNTRY_ROTATION = (
-    ('Chile', 'CHL', 'America/Santiago'),
-    ('México', 'MEX', 'America/Mexico_City'),
-    ('Perú', 'PER', 'America/Lima'),
-    ('Colombia', 'COL', 'America/Bogota'),
-)
-COUNTRY_TZ = 'America/Santiago'
-ROTATION_STATE_PATH = 'sismonauta_etas/rotacion_paises.json'
-TRANSIENT_HTTP = frozenset((429, 500, 502, 503, 504))
-
-
-def log(*args):
-    print(*args, flush=True)
-
-
-def utcnow():
-    return datetime.now(timezone.utc).isoformat()
-
-
-def atomic_json(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + '.tmp')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
-    tmp.replace(path)
-
-
+def log(*a): print(*a,flush=True)
+def now(): return datetime.now(timezone.utc).isoformat()
+def atomic(path,data):
+    path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(path.suffix+'.tmp'); tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str),encoding='utf-8'); tmp.replace(path)
 def binary(name):
-    p = shutil.which(name)
-    if not p:
-        raise RuntimeError(f'{name} no disponible en PATH. Revisar workflow.')
+    p=shutil.which(name)
+    if not p: raise RuntimeError(f'Falta {name}')
     return p
-
-
-def ffmpeg(*args):
-    r = subprocess.run([binary('ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y', *map(str, args)],
-                       capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError('FFmpeg: ' + (r.stderr or r.stdout)[-1800:])
-
-
+def ffmpeg(*a):
+    r=subprocess.run([binary('ffmpeg'),'-hide_banner','-loglevel','error','-y',*map(str,a)],capture_output=True,text=True)
+    if r.returncode: raise RuntimeError(r.stderr[-2000:])
 def probe(path):
-    r = subprocess.run([binary('ffprobe'), '-v', 'error', '-show_entries',
-                        'format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate',
-                        '-of', 'json', str(path)], capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError('FFprobe: ' + r.stderr[-900:])
-    data = json.loads(r.stdout)
-    if not any(s.get('codec_type') == 'video' for s in data.get('streams', [])):
-        raise RuntimeError('MP4 sin pista de vídeo')
-    if float(data.get('format', {}).get('duration') or 0) <= 0:
-        raise RuntimeError('MP4 sin duración válida')
-    return data
-
-
-def audio_duration(path):
-    r = subprocess.run([binary('ffprobe'), '-v', 'error', '-show_entries', 'format=duration',
-                        '-of', 'default=noprint_wrappers=1:nokey=1', str(path)],
-                       capture_output=True, text=True)
-    if r.returncode:
-        raise RuntimeError('FFprobe audio: ' + r.stderr[-500:])
-    return float(r.stdout.strip())
-
-
-# --- HTTP: reintentos únicamente de lecturas idempotentes. ---
-def retry_delay(attempt, retry_after=None):
-    if retry_after:
+    r=subprocess.run([binary('ffprobe'),'-v','error','-show_entries','format=duration,size:stream=codec_type,codec_name,width,height','-of','json',str(path)],capture_output=True,text=True,check=True)
+    return json.loads(r.stdout)
+def duration(path): return float(probe(path)['format']['duration'])
+def api(method,url,token=None,**kw):
+    headers=kw.pop('headers',{}).copy(); timeout=kw.pop('timeout',(20,180))
+    if token: headers['Authorization']='Bearer '+token
+    for attempt in range(5 if method=='GET' else 1):
         try:
-            return min(60., max(0., float(retry_after)))
-        except (ValueError, TypeError):
-            pass
-    return min(30., 2. ** (attempt + 1)) + random.uniform(0., .6)
-
-
-def api(method, url, *, token=None, timeout=(20, 180), headers=None, **kwargs):
-    """GET: reintentos limitados. POST/PUT: NO reintentar a ciegas.
-
-    Para escrituras GitHub usamos state_save/claim_country_github, que verifican
-    el estado remoto antes de decidir si se debe repetir la operación.
-    """
-    h = dict(headers or {})
-    if token:
-        h['Authorization'] = 'Bearer ' + token
-    method = method.upper()
-    attempts = 5 if method == 'GET' else 1
-    safe_path = urlparse(url).path
-    for attempt in range(attempts):
-        try:
-            response = HTTP.request(method, url, headers=h, timeout=timeout, **kwargs)
-        except requests.RequestException as exc:
-            log(f'API {method} {safe_path}: {type(exc).__name__}: {str(exc)[:150]}')
-            if attempt + 1 == attempts:
-                raise RuntimeError(f'API {method} {safe_path}: error de conexión') from exc
-            time.sleep(retry_delay(attempt))
-            continue
-        try:
-            body = response.json()
-        except ValueError:
-            body = {}
-        if response.ok:
-            if not isinstance(body, dict):
-                raise RuntimeError(f'API {method} {safe_path}: JSON inesperado')
-            return body
-        err = body.get('error', {}) if isinstance(body, dict) else {}
-        msg = err.get('message') if isinstance(err, dict) else None
-        msg = str(msg or response.reason)
-        log(f'API ERROR {method} {safe_path}: HTTP {response.status_code} | {msg[:200]}')
-        if method == 'GET' and response.status_code in TRANSIENT_HTTP and attempt + 1 < attempts:
-            delay = retry_delay(attempt, response.headers.get('Retry-After'))
-            log(f'Reintentando GET en {delay:.1f} segundos ({attempt + 2}/{attempts})')
-            time.sleep(delay)
-            continue
-        raise RuntimeError(f'API {method} {safe_path}: HTTP {response.status_code}: {msg[:240]}')
-    raise RuntimeError(f'API {method} {safe_path}: reintentos agotados')
-
-
-def github_api(method, suffix, **kwargs):
-    headers = {'Accept': 'application/vnd.github+json',
-               'X-GitHub-Api-Version': '2022-11-28'}
-    headers.update(kwargs.pop('headers', {}))
-    return api(method, GH_API + suffix, token=os.environ['GH_TOKEN'], headers=headers, **kwargs)
-
-
-def state_read(path):
-    """Lectura de Contents API con reintentos, incluyendo errores HTTP 500."""
-    repo = os.environ['GITHUB_REPOSITORY']
-    branch = os.getenv('GITHUB_REF_NAME', 'main')
-    endpoint = f'/repos/{repo}/contents/{quote(path, safe="/")}'
-    # La llamada GET a este endpoint devuelve JSON del archivo, o 404 si no existe.
-    for attempt in range(5):
-        try:
-            result = github_api('GET', endpoint, params={'ref': branch})
-            if result.get('type') != 'file' or 'content' not in result:
-                raise RuntimeError(f'Estado remoto inválido: {path}')
-            encoded = result['content'].replace('\n', '')
-            return json.loads(base64.b64decode(encoded).decode('utf-8')), result['sha']
-        except RuntimeError as exc:
-            if 'HTTP 404' in str(exc):
-                return {}, None
-            # GET ya maneja los transitorios. Evitar retries de errores permanentes.
-            raise
-    raise RuntimeError('Lectura del estado GitHub agotada')
-
-
-def state_save(path, data):
-    """Escritura GitHub segura ante respuestas ambiguas y conflictos de SHA."""
-    repo = os.environ['GITHUB_REPOSITORY']
-    branch = os.getenv('GITHUB_REF_NAME', 'main')
-    endpoint = f'/repos/{repo}/contents/{quote(path, safe="/")}'
-    for attempt in range(8):
-        previous, sha = state_read(path)
-        if previous and previous.get('run_id') not in (None, data.get('run_id')):
-            raise RuntimeError('Colisión del identificador de ejecución')
-        # Si la escritura anterior se realizó pero falló la respuesta, no repetirla.
-        if previous == data:
-            log('Estado remoto ya actualizado:', path)
-            return
-        payload = {'message': 'SISMONAUTA ETAS ' + COUNTRY_NAME + ': actualizar estado individual',
-                   'content': base64.b64encode(json.dumps(data, ensure_ascii=False, indent=2,
-                                                          default=str).encode()).decode(),
-                   'branch': branch}
-        if sha:
-            payload['sha'] = sha
-        try:
-            github_api('PUT', endpoint, json=payload)
-            return
-        except (RuntimeError, requests.RequestException) as exc:
-            log(f'GitHub state_save {path}: intento {attempt + 1}/8: {str(exc)[:200]}')
-            # No dar por fallida una PUT sin comprobar primero el archivo remoto.
-            time.sleep(retry_delay(attempt))
-            try:
-                current, _ = state_read(path)
-                if current == data:
-                    log('GitHub: estado confirmado después de error de respuesta')
-                    return
-            except Exception as check_exc:
-                log('GitHub: no fue posible comprobar escritura:', str(check_exc)[:160])
-                # Ante falta de visibilidad del servidor, evitar un PUT ciego.
-                raise RuntimeError('GitHub: escritura incierta; revisar archivo remoto') from exc
-            if attempt == 7:
-                raise
-    raise RuntimeError('GitHub: no fue posible guardar el estado')
-
-
-def country_by_name(value):
-    key = str(value).strip().lower()
-    for item in COUNTRY_ROTATION:
-        if key in (item[0].lower(), item[1].lower(),
-                   {'México': 'mexico', 'Perú': 'peru'}.get(item[0], '')):
-            return item
-    raise RuntimeError('País no admitido. Usar Chile, México, Perú o Colombia')
-
-
-def claim_country_github(run_id, today):
-    """Reserva país por run_id con control SHA y comprobación tras fallos de PUT.
-
-    IMPORTANTE: configurar `concurrency` en Actions para evitar asignaciones
-    concurrentes sobre rotacion_paises.json.
-    """
-    repo = os.environ['GITHUB_REPOSITORY']
-    branch = os.getenv('GITHUB_REF_NAME', 'main')
-    endpoint = f'/repos/{repo}/contents/{quote(ROTATION_STATE_PATH, safe="/")}'
-    for attempt in range(8):
-        history, sha = state_read(ROTATION_STATE_PATH)
-        assignments = dict(history.get('assignments', {})) if history.get('date') == today else {}
-        if run_id in assignments:
-            return country_by_name(assignments[run_id])
-        if len(assignments) >= len(COUNTRY_ROTATION):
-            raise RuntimeError('Ya se asignaron cuatro países hoy; no se repetirá un quinto país')
-        country = COUNTRY_ROTATION[len(assignments)]
-        assignments[run_id] = country[0]
-        new = {'date': today, 'assignments': assignments, 'updated_at': utcnow()}
-        payload = {'message': 'SISMONAUTA ETAS: reservar país ' + country[0],
-                   'content': base64.b64encode(json.dumps(new, ensure_ascii=False,
-                                                          indent=2).encode()).decode(),
-                   'branch': branch}
-        if sha:
-            payload['sha'] = sha
-        try:
-            github_api('PUT', endpoint, json=payload)
-            return country
-        except (RuntimeError, requests.RequestException) as exc:
-            log(f'GitHub: fallo al reservar país, intento {attempt + 1}/8: {str(exc)[:230]}')
-            time.sleep(retry_delay(attempt))
-            try:
-                current, _ = state_read(ROTATION_STATE_PATH)
-                if current.get('date') == today:
-                    assigned = current.get('assignments', {})
-                    if run_id in assigned:
-                        recovered = country_by_name(assigned[run_id])
-                        log('País reservado confirmado:', recovered[0])
-                        return recovered
-            except Exception as check_exc:
-                # Si no podemos observar el estado, no es seguro escribir de nuevo.
-                raise RuntimeError('Reserva GitHub incierta; verificar estado remoto') from check_exc
-            if attempt == 7:
-                raise
-    raise RuntimeError('No fue posible asignar país en GitHub')
-
-
-def select_country(run_id, requested=''):
-    global COUNTRY_NAME, COUNTRY_ISO, COUNTRY_TZ, CITY, CITY_SOURCE, CAPITAL_CITY, _DETAIL_CACHE
-    override = (requested or os.getenv('ETAS_COUNTRY_OVERRIDE', '')).strip()
-    today = datetime.now(ZoneInfo('America/Santiago')).strftime('%Y-%m-%d')
-    if override and override.lower() != 'auto':
-        country = country_by_name(override)
-        origin = 'override'
-        log('PAÍS FIJADO MANUALMENTE:', country[0])
-    elif os.getenv('GITHUB_REPOSITORY') and os.getenv('GH_TOKEN'):
-        country = claim_country_github(str(run_id), today)
-        origin = 'github_rotation'
-    else:
-        local = OUT / '.rotacion_paises_local.json'
-        data = json.loads(local.read_text(encoding='utf-8')) if local.is_file() else {}
-        assignments = data.get('assignments', {}) if data.get('date') == today else {}
-        if str(run_id) in assignments:
-            country = country_by_name(assignments[str(run_id)])
+            r=HTTP.request(method,url,headers=headers,timeout=timeout,**kw)
+        except requests.RequestException as e:
+            if method!='GET' or attempt==4: raise RuntimeError(f'{method} {urlparse(url).path}: conexión incierta') from e
         else:
-            if len(assignments) >= len(COUNTRY_ROTATION):
-                raise RuntimeError('Ya se asignaron los cuatro países de hoy')
-            country = COUNTRY_ROTATION[len(assignments)]
-            assignments[str(run_id)] = country[0]
-        atomic_json(local, {'date': today, 'assignments': assignments})
-        origin = 'local_rotation'
-    COUNTRY_NAME, COUNTRY_ISO, COUNTRY_TZ = country
-    CITY, CITY_SOURCE, CAPITAL_CITY, _DETAIL_CACHE = [], '', None, None
-    log('ROTACIÓN:', today, 'país:', COUNTRY_NAME, 'ISO:', COUNTRY_ISO, 'origen:', origin)
-    return country, origin
+            if r.ok: return r.json()
+            if method!='GET' or r.status_code not in TRANSIENT or attempt==4:
+                raise RuntimeError(f'{method} {urlparse(url).path}: HTTP {r.status_code} {r.text[:240]}')
+        time.sleep(min(30,2**(attempt+1)))
+def github(method,suffix,**kw):
+    return api(method,GH+suffix,os.environ['GH_TOKEN'],headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},**kw)
+def remote_enabled(): return bool(os.getenv('GH_TOKEN') and os.getenv('GITHUB_REPOSITORY'))
+def endpoint(path): return '/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/'+quote(path,safe='/')
+def state_read(path):
+    try: r=github('GET',endpoint(path),params={'ref':os.getenv('GITHUB_REF_NAME','main')})
+    except RuntimeError as e:
+        if 'HTTP 404' in str(e): return None,None
+        raise
+    return json.loads(base64.b64decode(r['content'])),r['sha']
+def state_put(path,data,sha):
+    payload={'message':'SISMONAUTA ETAS: '+path,'branch':os.getenv('GITHUB_REF_NAME','main'),'content':base64.b64encode(json.dumps(data,ensure_ascii=False,indent=2,default=str).encode()).decode()}
+    if sha: payload['sha']=sha
+    try: github('PUT',endpoint(path),json=payload)
+    except RuntimeError:
+        current,_=state_read(path)
+        if current!=data: raise
 
+def state_save(path,data):
+    old,sha=state_read(path)
+    if old==data: return
+    state_put(path,data,sha)
+def country_by_name(s):
+    import unicodedata
+    def norm(v): return ''.join(c for c in unicodedata.normalize('NFD',v.lower().strip()) if unicodedata.category(c)!='Mn')
+    for c in COUNTRIES:
+        if norm(s) in (norm(c[0]),norm(c[1])): return c
+    raise ValueError('País no admitido: '+s)
+ROTATION_PATH = 'sismonauta_etas/rotation_v7.json'
+LOCK_PATH = 'sismonauta_etas/execution_lock.json'
 
-# --- Geografía y referencias a ciudades. ---
-def setup_country():
-    global COUNTRY_GEOM, LAT0, LAT1, LON0, LON1, GRID, LATS, LONS, XX, YY
-    global CITY, CITY_SOURCE, CAPITAL_CITY
-    country = pycountry.countries.get(alpha_3=COUNTRY_ISO)
-    shp = shapereader.natural_earth(resolution='110m', category='cultural', name='admin_0_countries')
-    reader = shapereader.Reader(shp)
-    geoms = [rec.geometry for rec in reader.records()
-             if COUNTRY_ISO in [rec.attributes.get(k, '')
-                                for k in ('ADM0_A3', 'SOV_A3', 'ISO_A3', 'GU_A3', 'SU_A3')]]
-    reader.close()
-    if not geoms:
-        raise RuntimeError(f'No se encontró {COUNTRY_NAME} en Natural Earth')
-    geom = unary_union(geoms)
-    parts = list(geom.geoms) if hasattr(geom, 'geoms') else [geom]
-    polygons = [g for g in parts if g.geom_type == 'Polygon']
-    if polygons:
-        biggest = max(polygons, key=lambda g: g.area)
-        kept = [g for g in polygons if g.area >= .025 * biggest.area]
-        if len(kept) < len(polygons):
-            log('Aviso: se omiten componentes menores del mapa Natural Earth.')
-        geom = unary_union(kept)
-    x0, y0, x1, y1 = geom.bounds
-    if x1 - x0 > 150:
-        raise RuntimeError('Extensión geográfica incompatible')
-    LAT0, LAT1 = max(-89., y0 - 2.2), min(89., y1 + 2.2)
-    LON0, LON1 = max(-179.9, x0 - 2.2), min(179.9, x1 + 2.2)
-    GRID = round(max(.20, math.sqrt((LAT1 - LAT0) * (LON1 - LON0) / MAX_GRID_CELLS)), 3)
-    LATS = np.arange(LAT0, LAT1 + GRID / 2, GRID)
-    LONS = np.arange(LON0, LON1 + GRID / 2, GRID)
-    XX, YY = np.meshgrid(LONS, LATS)
-    COUNTRY_GEOM = geom
-    log(f'{COUNTRY_NAME}: {XX.size:,} celdas | malla {GRID:.3f}°')
+@contextmanager
+def execution_lock(root, run_id, publish):
+    """Exclusive execution; never steal a remote lock after an ambiguous failure."""
+    if not publish:
+        # Local preview only. OS releases the lock even if the process dies.
+        import fcntl
+        with (root / '.preview.lock').open('a+') as fd:
+            try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError: raise RuntimeError('Otra vista previa está en ejecución')
+            yield
+        return
+    owner = uuid.uuid4().hex
+    old, sha = state_read(LOCK_PATH)
+    if old and old.get('active'):
+        raise RuntimeError('Otra ejecución tiene el bloqueo GitHub: '+str(old.get('run_id'))+
+                           '. Si terminó abruptamente, comprobar que ya no está activa antes de liberar manualmente '+LOCK_PATH)
+    lock = {'active':True, 'owner':owner, 'run_id':run_id, 'acquired_at':now()}
+    state_put(LOCK_PATH, lock, sha)  # CAS: only one concurrent acquisition wins.
     try:
-        response = HTTP.get('https://download.geonames.org/export/dump/cities15000.zip', timeout=(15, 50))
-        response.raise_for_status()
-        with zipfile.ZipFile(io.BytesIO(response.content)) as z:
-            with z.open('cities15000.txt') as f:
-                table = pd.read_csv(f, sep='\t', header=None, usecols=[1, 4, 5, 8],
-                                    names=['name', 'lat', 'lon', 'iso2'], low_memory=False)
-        table = table[table.lat.between(LAT0, LAT1) & table.lon.between(LON0, LON1)]
-        local = table[table.iso2 == country.alpha_2]
-        if len(local):
-            table = local
-        CITY = [(str(r.name), float(r.lat), float(r.lon)) for r in table.itertuples(index=False)]
-        CITY_SOURCE = 'GeoNames cities15000 (CC BY 4.0)'
-        log('Ciudades de referencia:', len(CITY))
+        yield
+    finally:
+        current, sha = state_read(LOCK_PATH)
+        if not current or current.get('owner') != owner or not current.get('active'):
+            raise RuntimeError('Se perdió la propiedad del bloqueo; revisar estado remoto')
+        state_put(LOCK_PATH, {**current, 'active':False, 'released_at':now()}, sha)
+
+
+def select_country(root,run_id,requested,publish=False):
+    """Reserve once per run, before processing; failures do not rewind rotation."""
+    path=ROTATION_PATH; local=root/'.rotation_preview.json'
+    explicit=country_by_name(requested) if requested and requested.lower()!='auto' else None
+    for attempt in range(8):
+        if publish: old,sha=state_read(path)
+        else: old,sha=(json.loads(local.read_text()) if local.exists() else None),None
+        old=old or {}; assignments=dict(old.get('assignments',{}))
+        if run_id in assignments:
+            c=country_by_name(assignments[run_id])
+            if explicit and c!=explicit: raise RuntimeError('El run_id ya está asignado a '+c[0])
+            return c,'rotation_recovered'
+        index=int(old.get('next',0))
+        if not 0<=index<len(COUNTRIES): raise RuntimeError('Índice de rotación inválido; revisar historial')
+        c=explicit or COUNTRIES[index]
+        assignments[run_id]=c[1]
+        data={**old,'next':index if explicit else (index+1)%len(COUNTRIES),
+              'assignments':assignments,'last_country':c[1],'last_run_id':run_id,'updated':now()}
+        if not publish: atomic(local,data); return c,'explicit_preview' if explicit else 'local_rotation'
+        try: state_put(path,data,sha); return c,'explicit' if explicit else 'github_rotation'
+        except RuntimeError as e:
+            if 'HTTP 409' not in str(e) and 'HTTP 422' not in str(e): raise
+            time.sleep(1+attempt)
+    raise RuntimeError('Conflicto de rotación persistente')
+
+class Region:
+    def __init__(self,country):
+        self.name,self.iso,self.tz=country; self.cities=[]; self.capital=None; self.layers={}
+        shp=shapereader.natural_earth('110m','cultural','admin_0_countries'); reader=shapereader.Reader(shp)
+        geoms=[r.geometry for r in reader.records() if self.iso in [r.attributes.get(k) for k in ('ADM0_A3','SOV_A3','ISO_A3','GU_A3','SU_A3')]]; reader.close()
+        if not geoms: raise RuntimeError('Sin geometría '+self.iso)
+        g=unary_union(geoms); parts=list(g.geoms) if hasattr(g,'geoms') else [g]; polys=[p for p in parts if p.geom_type=='Polygon']; largest=max(p.area for p in polys)
+        self.geom=unary_union([p for p in polys if p.area>=.025*largest]); x0,y0,x1,y1=self.geom.bounds
+        self.bounds=(x0-2.5,x1+2.5,y0-2.5,y1+2.5); x0,x1,y0,y1=self.bounds
+        self.step=max(.20,math.sqrt((x1-x0)*(y1-y0)/MAX_GRID)); self.lons=np.arange(x0,x1+self.step/2,self.step); self.lats=np.arange(y0,y1+self.step/2,self.step)
+        self.xx,self.yy=np.meshgrid(self.lons,self.lats); area=prep(self.geom.buffer(2.5)); self.mask=np.array([area.covers(Point(x,y)) for x,y in zip(self.xx.ravel(),self.yy.ravel())]).reshape(self.xx.shape)
+        self.city_source='GeoNames cities15000'; self.load_cities(); log(self.name,'celdas',self.xx.size,'malla',self.step)
+    def load_cities(self):
         try:
-            r = HTTP.get('https://download.geonames.org/export/dump/countryInfo.txt', timeout=(15, 40))
-            r.raise_for_status()
-            rows = [s.split('\t') for s in r.text.splitlines() if s and not s.startswith('#')]
-            matches = [row for row in rows if len(row) > 5 and row[0] == country.alpha_2]
-            if matches:
-                name = matches[0][5].strip()
-                candidates = [c for c in CITY if c[0].casefold() == name.casefold()]
-                if candidates:
-                    CAPITAL_CITY = candidates[0]
-                else:
-                    place = Nominatim(user_agent='sismonauta-etas-capital/5.2', timeout=15).geocode(
-                        name + ', ' + COUNTRY_NAME, exactly_one=True)
-                    if place:
-                        CAPITAL_CITY = (name, float(place.latitude), float(place.longitude))
-                log('Capital:', CAPITAL_CITY or name)
-        except Exception as exc:
-            log('Capital no disponible:', str(exc)[:100])
-    except Exception as exc:
-        CITY = []
-        CITY_SOURCE = 'Nominatim/OpenStreetMap'
-        log('GeoNames no disponible:', str(exc)[:100])
+            r=HTTP.get('https://download.geonames.org/export/dump/cities15000.zip',timeout=(15,90)); r.raise_for_status()
+            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                with z.open('cities15000.txt') as f: df=pd.read_csv(f,sep='\t',header=None,usecols=[1,4,5,8],names=['name','lat','lon','iso2'])
+            # Incluir países vecinos: una referencia no equivale a jurisdicción.
+            x0,x1,y0,y1=self.bounds; df=df[df.lat.between(y0-3,y1+3)&df.lon.between(x0-3,x1+3)]
+            self.cities=list(df.itertuples(index=False,name=None)); cap={'CHL':'Santiago','MEX':'Mexico City','PER':'Lima','COL':'Bogotá'}[self.iso]; iso2=pycountry.countries.get(alpha_3=self.iso).alpha_2
+            self.capital=next((c for c in self.cities if c[0].casefold()==cap.casefold() and c[3]==iso2),None)
+        except Exception as e: log('GeoNames no disponible:',str(e)[:160]); self.city_source='Nominatim/OpenStreetMap'
+    def nearest(self,lat,lon):
+        if self.cities:
+            a=np.array([(c[1],c[2]) for c in self.cities]); ds=haversine(lat,lon,a[:,0],a[:,1]); i=int(ds.argmin()); c=self.cities[i]; return float(ds[i]),f'{c[0]} ({c[3]})'
+        return None,'localidad no identificada'
+    def detail(self):
+        if self.layers: return self.layers
+        for key,res,cat,name in [('coast','10m','physical','coastline'),('border','10m','cultural','admin_0_boundary_lines_land'),('state','50m','cultural','admin_1_states_provinces_lines')]:
+            try:
+                x0,x1,y0,y1=self.bounds; rd=shapereader.Reader(shapereader.natural_earth(res,cat,name),bbox=(x0,y0,x1,y1)); self.layers[key]=list(rd.geometries()); rd.close()
+            except Exception as e: log('Cartografía',key,str(e)[:100]); self.layers[key]=[]
+        return self.layers
 
+def haversine(lat,lon,lat2,lon2):
+    a=np.sin(np.radians(np.asarray(lat2)-lat)/2)**2+np.cos(np.radians(lat))*np.cos(np.radians(lat2))*np.sin(np.radians(np.asarray(lon2)-lon)/2)**2
+    return 12742*np.arcsin(np.sqrt(np.clip(a,0,1)))
 
-def nearest_city(lat, lon):
-    if CITY:
-        clat = np.radians([c[1] for c in CITY])
-        clon = np.radians([c[2] for c in CITY])
-        dy = clat - np.radians(lat)
-        dx = clon - np.radians(lon)
-        a = np.sin(dy / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(clat) * np.sin(dx / 2) ** 2
-        distances = 12742 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
-        index = int(distances.argmin())
-        return float(distances[index]), CITY[index][0]
-    try:
-        geo = Nominatim(user_agent='sismonauta-etas-reverse/5.2', timeout=15)
-        res = geo.reverse((lat, lon), language='es', zoom=10, exactly_one=True)
-        address = res.raw.get('address', {}) if res else {}
-        place = next((address[k] for k in ('city', 'town', 'village', 'municipality', 'county')
-                      if address.get(k)), None)
-        if place:
-            return None, str(place)
-    except Exception:
-        pass
-    return None, 'localidad no identificada'
-
-
-def catalog_usgs():
-    session = requests.Session()
-    session.headers['User-Agent'] = 'Sismonauta-ETAS-Multicountry/6.1'
-    begin = pd.Timestamp(START, tz='UTC')
-    blocks, frames = [], []
-    while begin < CUTOFF:
-        end = min(begin + pd.DateOffset(months=1), CUTOFF)
-        blocks.append((begin, end))
-        begin = end
-    for i, (start, end) in enumerate(blocks, 1):
-        params = {'format': 'csv', 'starttime': start.strftime('%Y-%m-%dT%H:%M:%S'),
-                  'endtime': end.strftime('%Y-%m-%dT%H:%M:%S'),
-                  'minlatitude': LAT0, 'maxlatitude': LAT1,
-                  'minlongitude': LON0, 'maxlongitude': LON1,
-                  'minmagnitude': DOWNLOAD_M, 'orderby': 'time-asc', 'limit': 20000}
+def catalog(region,cutoff,cache):
+    cache.mkdir(parents=True,exist_ok=True); begin=pd.Timestamp(START,tz='UTC'); frames=[]; x0,x1,y0,y1=region.bounds
+    def fetch(a,b):
+        params={'format':'csv','starttime':a.isoformat(),'endtime':b.isoformat(),'minlatitude':y0,'maxlatitude':y1,'minlongitude':x0,'maxlongitude':x1,'minmagnitude':DOWNLOAD_M,'orderby':'time-asc','limit':20000,'eventtype':'earthquake'}
         for attempt in range(4):
             try:
-                r = session.get('https://earthquake.usgs.gov/fdsnws/event/1/query',
-                                params=params, timeout=(15, 75))
-                if r.status_code == 204:
-                    part = pd.DataFrame(columns=['time', 'latitude', 'longitude', 'mag', 'id'])
-                else:
-                    r.raise_for_status()
-                    part = pd.read_csv(io.StringIO(r.text))
-                    if len(part) >= 20000:
-                        raise RuntimeError('Límite USGS alcanzado; dividir intervalo')
-                break
-            except Exception as exc:
-                if attempt == 3:
-                    raise RuntimeError(f'Error USGS {start:%Y-%m}: {exc}') from exc
-                time.sleep(2 * (attempt + 1))
-        frames.append(part)
-        if i % 4 == 0 or i == len(blocks):
-            log(f'USGS: {i}/{len(blocks)} meses')
-    df = pd.concat(frames, ignore_index=True)
-    df['time'] = pd.to_datetime(df['time'], utc=True, errors='coerce')
-    for k in ('latitude', 'longitude', 'mag'):
-        df[k] = pd.to_numeric(df[k], errors='coerce')
-    df = df.dropna(subset=['time', 'latitude', 'longitude', 'mag'])
-    df = df[(df.time < CUTOFF) & df.latitude.between(LAT0, LAT1) &
-            df.longitude.between(LON0, LON1) & (df.mag >= DOWNLOAD_M)]
-    area = prep(COUNTRY_GEOM.buffer(2.5))
-    keep = np.fromiter((area.covers(Point(float(lon), float(lat)))
-                        for lat, lon in zip(df.latitude, df.longitude)), dtype=bool, count=len(df))
-    df = df.loc[keep].drop_duplicates(subset=['id']).sort_values('time').reset_index(drop=True)
-    if len(df) < 200:
-        raise RuntimeError('Menos de 200 eventos USGS válidos')
-    log(f'Eventos sísmicos válidos: {len(df):,}')
-    return df
-
+                r=HTTP.get('https://earthquake.usgs.gov/fdsnws/event/1/query',params=params,timeout=(15,90)); r.raise_for_status()
+                if r.status_code==204: return pd.DataFrame(columns=['time','latitude','longitude','mag','id','depth'])
+                p=pd.read_csv(io.StringIO(r.text))
+                if len(p)>=20000:
+                    if b-a<pd.Timedelta(minutes=2): raise RuntimeError('Límite USGS no divisible')
+                    m=a+(b-a)/2; return pd.concat([fetch(a,m),fetch(m,b)],ignore_index=True)
+                return p
+            except Exception:
+                if attempt==3: raise
+                time.sleep(2**attempt)
+    while begin<cutoff:
+        end=min(begin+pd.DateOffset(months=1),cutoff); file=cache/f'{region.iso}_{begin:%Y-%m}_v7.csv'
+        # Reconsultar los últimos 90 días para incorporar revisiones del catálogo.
+        if end<cutoff-pd.Timedelta(days=90) and file.exists(): p=pd.read_csv(file)
+        else:
+            p=fetch(begin,end)
+            if end<cutoff-pd.Timedelta(days=90):
+                tmp=file.with_suffix('.tmp'); p.to_csv(tmp,index=False); tmp.replace(file)
+        frames.append(p); begin=end
+    df=pd.concat(frames,ignore_index=True); df.time=pd.to_datetime(df.time,utc=True,errors='coerce',format='mixed')
+    for k in ('latitude','longitude','mag','depth'): df[k]=pd.to_numeric(df[k],errors='coerce')
+    df=df.dropna(subset=['time','latitude','longitude','mag','id']); df=df[(df.time<cutoff)&(df.mag>=DOWNLOAD_M)]
+    area=prep(region.geom.buffer(2.5)); keep=[area.covers(Point(x,y)) for x,y in zip(df.longitude,df.latitude)]
+    df=df.loc[keep].drop_duplicates('id').sort_values('time').reset_index(drop=True)
+    if len(df)<200: raise RuntimeError('Catálogo insuficiente')
+    log('Eventos',region.iso,len(df)); return df
 
 def estimate_mc_b(df):
-    mags = df.mag.to_numpy()
-    edges = np.arange(np.floor(mags.min() * 10) / 10, np.ceil(mags.max() * 10) / 10 + .21, .1)
-    hist, _ = np.histogram(mags, bins=edges)
-    mc = round(float(edges[hist.argmax()]), 2)
-    selected = mags[mags >= mc]
-    if len(selected) < 100:
-        raise RuntimeError('Menos de 100 eventos por encima de Mc')
-    denominator = selected.mean() - (mc - .05)
-    if denominator <= 0:
-        raise RuntimeError('No se pudo estimar b')
-    return mc, float(np.log10(np.e) / denominator)
-
+    mags=df.mag.to_numpy(); bins=np.arange(np.floor(mags.min()*10)/10-.05,np.ceil(mags.max()*10)/10+.16,.1); hist,_=np.histogram(mags,bins=bins)
+    mc=round(float(bins[hist.argmax()]+.05),1); sel=mags[mags>=mc]; denom=sel.mean()-(mc-.05)
+    if len(sel)<100 or denom<=0: raise RuntimeError('Mc/b insuficiente')
+    return mc,float(np.log10(np.e)/denom)
 
 @njit
-def negll(theta, t, m, mc, T):
-    mu, K, alpha, c, p = theta
-    if mu <= 0 or K <= 0 or c <= 0 or p <= 1:
-        return 1e90
-    out = mu * T
+def negll(theta,t,m,mc,T):
+    mu,K,alpha,c,p=theta; out=mu*T
     for i in range(len(t)):
-        rate = mu
+        rate=mu
         for j in range(i):
-            dt = t[i] - t[j]
-            if dt > 0:
-                rate += K * np.exp(alpha * (m[j] - mc)) * (dt + c) ** (-p)
-        if rate <= 0 or not np.isfinite(rate):
-            return 1e90
-        out -= np.log(rate)
+            dt=t[i]-t[j]
+            if dt>0: rate+=K*np.exp(alpha*(m[j]-mc))*(dt+c)**(-p)
+        if rate<=0 or not np.isfinite(rate): return 1e90
+        out-=np.log(rate)
     for j in range(len(t)):
-        age = T - t[j]
-        if age > 0:
-            out += K * np.exp(alpha * (m[j] - mc)) * (
-                (age + c) ** (1 - p) - c ** (1 - p)) / (1 - p)
+        age=T-t[j]
+        if age>0: out+=K*np.exp(alpha*(m[j]-mc))*((age+c)**(1-p)-c**(1-p))/(1-p)
     return out if np.isfinite(out) else 1e90
 
+def fit_etas(df,mc,end):
+    sub=df[df.mag>=mc].tail(FIT_N); origin=sub.time.iloc[0]; t=(sub.time-origin).dt.total_seconds().to_numpy()/86400; m=sub.mag.to_numpy(); T=(end-origin).total_seconds()/86400
+    if len(sub)<100: raise RuntimeError('ETAS requiere 100 eventos')
+    bounds=[(1e-6,100),(1e-8,5),(0,3),(.002,2),(1.01,2.8)]; fits=[]
+    for x in ([.2,.01,.8,.02,1.2],[.5,.005,1.,.08,1.3],[1.,.001,.6,.1,1.5]):
+        r=minimize(negll,x,args=(t,m,mc,T),method='L-BFGS-B',bounds=bounds,options={'maxiter':260})
+        if r.success and np.isfinite(r.fun): fits.append(r)
+    if not fits: raise RuntimeError('ETAS no convergió')
+    return dict(zip(('mu','K','alpha','c','p'),map(float,min(fits,key=lambda r:r.fun).x)))
 
-def fit_etas(df, mc):
-    sub = df[df.mag >= mc].tail(FIT_N)
-    if len(sub) < 100:
-        raise RuntimeError('Eventos insuficientes para ETAS')
-    t = (sub.time - sub.time.iloc[0]).dt.total_seconds().to_numpy() / 86400.
-    m = sub.mag.to_numpy()
-    T = max(float(t[-1]), 1e-6)
-    bounds = [(1e-6, 100), (1e-8, 5), (0, 3), (.002, 2), (1.01, 2.8)]
-    attempts = [[.2, .01, .8, .02, 1.2], [.5, .005, 1., .08, 1.3],
-                [1., .001, .6, .1, 1.5]]
-    fits = []
-    for i, x0 in enumerate(attempts, 1):
-        log(f'Ajuste ETAS {i}/3')
-        result = minimize(negll, x0, args=(t, m, mc, T), method='L-BFGS-B',
-                          bounds=bounds, options={'maxiter': 260})
-        if result.success and np.isfinite(result.fun):
-            fits.append(result)
-    if not fits:
-        raise RuntimeError('ETAS no convergió')
-    return dict(zip(('mu', 'K', 'alpha', 'c', 'p'),
-                    map(float, min(fits, key=lambda x: x.fun).x)))
+def background(region,events,sigma):
+    bl=np.r_[region.lats-region.step/2,region.lats[-1]+region.step/2]; bo=np.r_[region.lons-region.step/2,region.lons[-1]+region.step/2]
+    h,_,_=np.histogram2d(events.latitude,events.longitude,bins=[bl,bo]); h=(gaussian_filter(h,sigma)+1e-10)*region.mask
+    return (h/h.sum()).astype(np.float64)
 
+def temporal_mass(age,m,mc,theta,horizon=1.):
+    c,p=theta['c'],theta['p']; return theta['K']*np.exp(np.clip(theta['alpha']*(m-mc),-40,40))*((age+horizon+c)**(1-p)-(age+c)**(1-p))/(1-p)
 
-def make_background(events):
-    bl = np.r_[LATS - GRID / 2, LATS[-1] + GRID / 2]
-    bo = np.r_[LONS - GRID / 2, LONS[-1] + GRID / 2]
-    hist, _, _ = np.histogram2d(events.latitude, events.longitude, bins=[bl, bo])
-    vals = gaussian_filter(hist, 1.7) + 1e-10
-    return (vals / vals.sum()).astype(np.float32)
+def kernel(region,event,scale,gamma,mc):
+    d=haversine(event.latitude,event.longitude,region.yy,region.xx); length=np.clip(scale*10**(gamma*(event.mag-mc)),5,350)
+    w=(1+(d/length)**2)**(-1.5)*region.mask; return (w/w.sum()).ravel().astype(np.float32)
 
+def tune_spatial(region,training,mc,theta):
+    """Selección retrospectiva por log-verosimilitud espacial condicional.
+    Últimos hasta 100 eventos anteriores a la ventana visual; no validación independiente.
+    """
+    sub=training[training.mag>=mc].reset_index(drop=True); n=min(100,len(sub)//5); val=sub.tail(n); pre=sub.iloc[:-n]
+    candidates=[]; t=sub.time.astype('int64').to_numpy()/86400e9; mags=sub.mag.to_numpy(); rows=np.clip(np.rint((val.latitude.to_numpy()-region.lats[0])/region.step).astype(int),0,len(region.lats)-1); cols=np.clip(np.rint((val.longitude.to_numpy()-region.lons[0])/region.step).astype(int),0,len(region.lons)-1)
+    # Se puntúa la distribución espacial en la celda observada, con antecedentes disponibles en cada evento.
+    for sigma in (1.,2.,4.):
+        bg=background(region,pre,sigma).ravel()
+        for scale,gamma in ((15.,0.),(25.,0.),(25.,.25),(40.,.35),(60.,.25)):
+            for window in (30,90,365):
+                score=0.; used=0
+                for k,(row,col) in enumerate(zip(rows,cols)):
+                    i=len(pre)+k; cell=row*len(region.lons)+col
+                    if not region.mask.ravel()[cell]: continue
+                    ages=t[i]-t[:i]; ix=np.flatnonzero((ages>0)&(ages<=window)); rate=theta['mu']*bg[cell]; total=theta['mu']
+                    # Normalización espacial exacta de cada antecedente; cálculo por lotes limitado.
+                    if len(ix):
+                        mass=theta['K']*np.exp(np.clip(theta['alpha']*(mags[ix]-mc),-40,40))*(ages[ix]+theta['c'])**(-theta['p'])
+                        # Aproximación continua en km² para selección, no para mapas finales.
+                        d=haversine(val.latitude.iloc[k],val.longitude.iloc[k],sub.latitude.to_numpy()[ix],sub.longitude.to_numpy()[ix]); lengths=np.clip(scale*10**(gamma*(mags[ix]-mc)),5,350)
+                        cell_area=(111.32*region.step)**2*max(.05,np.cos(np.radians(val.latitude.iloc[k])))
+                        w=np.minimum(1.,cell_area/(2*np.pi*lengths**2)*(1+(d/lengths)**2)**(-1.5))
+                        rate+=float(mass@w); total+=float(mass.sum())
+                    score+=math.log(max(rate/total,1e-30)); used+=1
+                candidates.append({'sigma':sigma,'scale_km':scale,'gamma':gamma,'window_days':window,'score':score/max(used,1),'events_scored':used})
+    best=max(candidates,key=lambda x:x['score']); log('Ajuste espacial exploratorio',best); return best,candidates
 
-def three_distinct_increases(delta_pp, min_km=90.):
-    selected = []
-    for idx in np.argsort(np.asarray(delta_pp).ravel())[::-1]:
-        val = float(np.asarray(delta_pp).ravel()[idx])
-        if not np.isfinite(val) or val <= 0:
-            break
-        row, col = np.unravel_index(int(idx), delta_pp.shape)
-        lat, lon = float(LATS[row]), float(LONS[col])
-        distinct = True
-        for pt in selected:
-            dy = np.radians(lat - pt['lat'])
-            dx = np.radians(lon - pt['lon'])
-            a = np.sin(dy / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(
-                np.radians(pt['lat'])) * np.sin(dx / 2) ** 2
-            if 12742 * np.arcsin(min(1., np.sqrt(a))) < min_km:
-                distinct = False
-                break
-        if distinct:
-            selected.append({'lat': lat, 'lon': lon, 'val': val})
-            if len(selected) == 3:
-                break
-    return selected
+def evolution(region,df,theta,mc,b,mag,cutoff,spatial):
+    times=pd.date_range(end=cutoff,periods=25,freq='h'); start=times[0]; training=df[(df.time<start)&(df.mag>=mc)]
+    # Fondo fijo durante las 25 evaluaciones para separar el cambio temporal de la actualización histórica.
+    bg=background(region,training,spatial['sigma']); base_rate=theta['mu']*bg.ravel(); window=spatial['window_days']; chosen=df[(df.time>=start-pd.Timedelta(days=window))&(df.time<cutoff)&(df.mag>=mc)].reset_index(drop=True)
+    ages=(times.asi8[:,None]-chosen.time.astype('int64').to_numpy()[None,:])/86400e9; valid=(ages>0)&(ages<=window); masses=np.zeros(ages.shape); mags=chosen.mag.to_numpy(); masses[valid]=temporal_mass(ages[valid],np.broadcast_to(mags,ages.shape)[valid],mc,theta)
+    # Procesamiento en bloques: sin abortar por más de 2500 disparadores.
+    triggered=np.zeros((25,region.xx.size),dtype=np.float64)
+    for j in range(0,len(chosen),128):
+        block=chosen.iloc[j:j+128]; kernels=np.stack([kernel(region,e,spatial['scale_km'],spatial['gamma'],mc) for e in block.itertuples(index=False)])
+        triggered+=masses[:,j:j+len(block)]@kernels
+    factor=10**(-b*(mag-mc)); maps=-np.expm1(-(triggered+base_rate[None,:])*factor); maps=maps.reshape((25,*region.xx.shape)); maps[:,~region.mask]=0
+    if not np.isfinite(maps).all(): raise RuntimeError('Mapas no finitos')
+    info=[]; diagnostics=[]; first=maps[0]; previous=first
+    for k,(stamp,p) in enumerate(zip(times,maps)):
+        delta=(p-first)*100; flat=np.argmax(np.where(region.mask,p,-1)); row,col=np.unravel_index(flat,p.shape); lat,lon=float(region.lats[row]),float(region.lons[col]); dist,city=region.nearest(lat,lon); points=[]
+        for idx in np.argsort(np.where(region.mask,delta,-np.inf).ravel())[::-1]:
+            val=float(delta.ravel()[idx]);
+            if val<=0: break
+            r,c=np.unravel_index(idx,p.shape); y,x=float(region.lats[r]),float(region.lons[c]);
+            if all(haversine(y,x,q['lat'],q['lon'])>=90 for q in points):
+                d,n=region.nearest(y,x); points.append({'lat':y,'lon':x,'val':val,'city':n,'dist':d})
+                if len(points)==3: break
+        item={'time_utc':str(stamp),'prob_lat':lat,'prob_lon':lon,'prob_val':float(p[row,col]*100),'prob_city':city,'prob_dist':dist,'delta_points':points,'mag':mag,'delta_val':float(max(0,delta.max())),'max_change_pp':float(np.max(np.abs(p-previous))*100),'baseline_change_at_max_pp':float(delta[row,col])}; info.append(item)
+        diag={'time_utc':str(stamp),'new_events_1h':int(((df.time>=stamp-pd.Timedelta(hours=1))&(df.time<stamp)).sum()),'new_events_24h':int(((df.time>=stamp-pd.Timedelta(hours=24))&(df.time<stamp)).sum()),'background_expected_M_target':float(base_rate.sum()*factor),'triggered_expected_M_target':float(triggered[k].sum()*factor),'changed_cells_pct':float(100*np.mean(np.abs(p[region.mask]-previous[region.mask])>1e-10)),'max_change_pp':item['max_change_pp'],'max_value_pct':item['prob_val'],'max_lat':lat,'max_lon':lon}; diagnostics.append(diag); log(region.iso,k+1,'/25',diag); previous=p
+    summary={'distinct_max_coordinates':len({(x['prob_lat'],x['prob_lon']) for x in info}),'max_displacement_km':float(max(haversine(info[0]['prob_lat'],info[0]['prob_lon'],x['prob_lat'],x['prob_lon']) for x in info)),'max_field_change_pp':float(np.max(np.abs(maps-first))*100),'max_value_change_pp':info[-1]['prob_val']-info[0]['prob_val'],'triggers':len(chosen),'hourly':diagnostics}
+    return times,maps,info,summary
 
+def draw_snapshot(region,stamp,index,p,baseline,info,clims,dmax,work,initial_max):
+    fig=plt.figure(figsize=(10.8,13.5),dpi=100,facecolor='#F3F7FA'); delta=(p-baseline)*100; axes=[]
+    local=stamp.tz_convert(region.tz); fig.text(.5,.966,f'SISMONAUTA | {region.name.upper()}',ha='center',fontsize=19,fontweight='bold',color='#19374B')
+    fig.text(.5,.935,f'{local:%d/%m/%Y %H:%M %Z} · Evaluación {index+1}/25 · Horizonte 24 h',ha='center',fontsize=12,color='#19374B')
+    fig.text(.5,.908,f'M ≥ {info["mag"]:.1f} · Máximo inicial {initial_max:.6f}% · Actual {info["prob_val"]:.6f}%',ha='center',fontsize=11,color='#19374B')
+    for j,(data,title,norm,label) in enumerate(((p*100,'PROBABILIDAD MODELADA',LogNorm(*clims),'Probabilidad por celda (%)'),(np.maximum(delta,0),'AUMENTO DE PROBABILIDAD',PowerNorm(.5,vmin=0,vmax=dmax),'Aumento desde inicio (pp)'))):
+        x=.055+j*.47; ax=fig.add_axes([x,.29,.42,.55],projection=ccrs.PlateCarree()); axes.append(ax); ax.set_extent(region.bounds,crs=ccrs.PlateCarree()); ax.set_facecolor('#DFEAF1'); ax.add_feature(cfeature.LAND.with_scale('110m'),facecolor='#EDE9E2'); ax.add_feature(cfeature.OCEAN.with_scale('110m'),facecolor='#DFEAF1'); masked=np.ma.masked_where(~region.mask|((data<=0) if j==0 else False),data)
+        mesh=ax.pcolormesh(region.lons,region.lats,masked,cmap='jet',norm=norm,shading='nearest',transform=ccrs.PlateCarree(),alpha=.95,zorder=2)
+        for key,width in [('coast',1.1),('border',.8),('state',.4)]:
+            if region.detail().get(key): ax.add_geometries(region.layers[key],ccrs.PlateCarree(),facecolor='none',edgecolor='#203747',linewidth=width,zorder=15)
+        if not region.detail().get('coast'): ax.coastlines('110m',linewidth=.8,zorder=15)
+        gl=ax.gridlines(draw_labels=True,linewidth=.3,alpha=.3); gl.top_labels=False; gl.right_labels=False; gl.xlabel_style={'size':7}; gl.ylabel_style={'size':7}
+        if region.capital:
+            name,y,l,_=region.capital; ax.plot(l,y,'o',color='white',markeredgecolor='#19374B',ms=4,zorder=20); ax.text(l+.1,y+.1,name,fontsize=7,zorder=21,bbox={'facecolor':'white','alpha':.8,'pad':1,'edgecolor':'none'})
+        fig.text(x+.21,.864,title,ha='center',fontsize=10.5,fontweight='bold',color='#19374B'); bar=fig.colorbar(mesh,cax=fig.add_axes([x+.02,.235,.38,.015]),orientation='horizontal'); bar.ax.tick_params(labelsize=8); bar.ax.xaxis.set_major_formatter(FuncFormatter(lambda v,pos:f'{v:.3g}')); bar.set_label(label,fontsize=9)
+    for x in (.055,.525): fig.patches.append(plt.Rectangle((x,.075),.42,.12,transform=fig.transFigure,facecolor='#E8EFF5',edgecolor='#D1DDE6'))
+    fig.text(.07,.17,'Máximo absoluto por celda',fontsize=10,fontweight='bold',color='#19374B'); fig.text(.07,.148,f'{info["prob_val"]:.6f}% · {info["prob_lat"]:+.2f}, {info["prob_lon"]:+.2f}',fontsize=10,color='#19374B'); fig.text(.07,.124,info['prob_city'][:33]+(f' · {info["prob_dist"]:.0f} km' if info['prob_dist'] is not None else ''),fontsize=9,color='#19374B'); fig.text(.07,.10,f'Cambio en esta celda: {info["baseline_change_at_max_pp"]:+.6f} pp',fontsize=9,color='#19374B')
+    fig.text(.54,.17,'Hasta tres zonas de mayor aumento',fontsize=10,fontweight='bold',color='#19374B')
+    for rank,q in enumerate(info['delta_points'],1):
+        axes[1].scatter(q['lon'],q['lat'],s=75,facecolor='none',edgecolor='white',linewidth=2,zorder=25); axes[1].annotate(str(rank),(q['lon'],q['lat']),xytext=(12,12),textcoords='offset points',color='white',weight='bold',bbox={'boxstyle':'circle','facecolor':'#19374B'},zorder=26); fig.text(.54,.146-(rank-1)*.023,f'{rank}. {q["city"][:25]} · {q["val"]:+.6f} pp',fontsize=8.5,color='#19374B')
+    if not info['delta_points']: fig.text(.54,.135,'Sin aumentos positivos',fontsize=10,color='#19374B')
+    fig.text(.5,.045,'MODELO EXPERIMENTAL · NO ES ALERTA SÍSMICA',ha='center',fontsize=11,fontweight='bold',color='#A13A33'); fig.text(.5,.024,'USGS · Natural Earth · GeoNames | Celdas y zona marítima de estudio',ha='center',fontsize=8,color='#415B6D')
+    off=work/f'{index:03d}_off.png'; on=work/f'{index:03d}_on.png'; fig.savefig(off,dpi=100)
+    for ax,lon,lat in [(axes[0],info['prob_lon'],info['prob_lat'])]+[(axes[1],q['lon'],q['lat']) for q in info['delta_points']]: ax.scatter(lon,lat,s=190,marker='*',c='#FFE55B',edgecolors='#142B3A',linewidths=1.2,zorder=40)
+    fig.savefig(on,dpi=100); plt.close(fig); return on,off
 
-def evolution_24h(df, theta, mc, b, magnitude):
-    start = CUTOFF - pd.Timedelta(hours=LOOKBACK_HOURS)
-    times = pd.date_range(start=start, periods=25, freq='1h')
-    chosen = df[(df.time < CUTOFF) &
-                (df.time >= start - pd.Timedelta(days=TRIGGER_DAYS)) &
-                (df.mag >= mc)].copy().reset_index(drop=True)
-    if len(chosen) > TRIGGER_MAX:
-        raise RuntimeError(f'{len(chosen)} disparadores: aumentar TRIGGER_MAX')
-    log(f'Preparando 25 mapas; {len(chosen)} disparadores ETAS.')
-    kernels = np.empty((len(chosen), XX.size), dtype=np.float32)
-    lat_flat = YY.ravel().astype(np.float32)
-    lon_flat = XX.ravel().astype(np.float32)
-    for j, event in enumerate(chosen.itertuples(index=False)):
-        dx = (lon_flat - event.longitude) * 111.32 * np.cos(np.radians(event.latitude))
-        dy = (lat_flat - event.latitude) * 111.32
-        weights = np.power(1 + (dx * dx + dy * dy) / 25. ** 2, -1.5)
-        kernels[j] = weights / weights.sum()
-        if (j + 1) % 500 == 0:
-            log(f'Kernels: {j + 1}/{len(chosen)}')
-    event_times = chosen.time.astype('int64').to_numpy()
-    mags = chosen.mag.to_numpy(dtype=np.float64)
-    productivity = np.exp(np.clip(theta['alpha'] * (mags - mc), -40, 40))
-    factor = 10 ** (-b * (magnitude - mc))
-    c, p = theta['c'], theta['p']
-    maps, maxima, baseline = [], [], None
-    for k, stamp in enumerate(times):
-        ages = (stamp.value - event_times) / 1e9 / 86400.
-        valid = (ages > 0) & (ages <= TRIGGER_DAYS)
-        masses = np.zeros(len(chosen), dtype=np.float32)
-        a = ages[valid]
-        masses[valid] = (theta['K'] * productivity[valid] * (
-            (a + HORIZON_DAYS + c) ** (1 - p) - (a + c) ** (1 - p)) /
-            (1 - p)).astype(np.float32)
-        before = df[(df.time < stamp) & (df.mag >= mc)]
-        background = make_background(before)
-        expected = theta['mu'] * HORIZON_DAYS * background.ravel()
-        if len(chosen):
-            expected = expected + (masses @ kernels)
-        forecast = -np.expm1(-expected.reshape(background.shape) * factor)
-        if not np.all(np.isfinite(forecast)):
-            raise RuntimeError('Mapa ETAS no finito')
-        forecast = np.clip(forecast, 0, 1).astype(np.float32)
-        if baseline is None:
-            baseline = forecast.copy()
-        delta = (forecast.astype(np.float64) - baseline.astype(np.float64)) * 100.
-        rp, cp = np.unravel_index(np.argmax(forecast), forecast.shape)
-        rd, cd = np.unravel_index(np.argmax(delta), delta.shape)
-        maps.append(forecast)
-        maxima.append({'prob_lat': float(LATS[rp]), 'prob_lon': float(LONS[cp]),
-                       'prob_val': float(forecast[rp, cp]) * 100.,
-                       'delta_lat': float(LATS[rd]), 'delta_lon': float(LONS[cd]),
-                       'delta_val': max(0., float(delta[rd, cd])),
-                       'delta_points': three_distinct_increases(delta)})
-        info = maxima[-1]
-        log(f"Mapa {k+1}/25 | {stamp:%d/%m %H:%M} UTC | "
-            f"máx prob {info['prob_val']:.4f}% | aumento {info['delta_val']:.5f} pp")
-    return times, maps, maxima
+def narration(country,final,first=None):
+    def number(v,d=6): return f'{v:.{d}f}'.replace('.',',')
+    city=final['prob_city']; dist=final.get('prob_dist'); loc=f'La coordenada se encuentra aproximadamente a {dist:.0f} kilómetros de {city}. ' if dist is not None else 'No se identificó una localidad de referencia. '
+    a=f'Hola. Revisemos el modelo sísmico experimental para {country}. El mapa izquierdo muestra la evolución de las estimaciones durante las últimas veinticuatro horas. Cada evaluación considera las veinticuatro horas siguientes. El valor modelado máximo actual por celda es {number(final["prob_val"])} por ciento. '+loc+f'El umbral corresponde a magnitud {number(final["mag"],1)} o superior. '
+    if first is not None:
+        change=final['prob_val']-first['prob_val']; a+=f'El máximo inicial era {number(first["prob_val"])} por ciento. '
+        if final['prob_lat']==first['prob_lat'] and final['prob_lon']==first['prob_lon']: a+='La coordenada máxima inicial y final coincide. '
+        a+=f'La diferencia entre ambos máximos es {number(change)} puntos porcentuales. '
+    b='En el gráfico de la derecha en tanto, observamos los mayores aumentos respecto al inicio del período. '
+    for i,q in enumerate(final['delta_points'],1): b+=f'Zona {i}, cerca de {q["city"]}, con {number(q["val"])} puntos porcentuales de aumento. '
+    if not final['delta_points']: b+='No se identificaron aumentos positivos. '
+    b+='IMPORTANTE: estos resultados son experimentales y no están calibrados prospectivamente. No constituyen una alerta sísmica ni una predicción oficial.'
+    return a,b,'Dale me gusta y comenta para seguir recibiendo información de Sismonauta.'
 
-# --- Mapas y fotogramas. ---
-def font(size, bold=False):
-    paths = ['/usr/share/fonts/truetype/dejavu/' +
-             ('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf'),
-             '/usr/share/fonts/truetype/liberation2/' +
-             ('LiberationSans-Bold.ttf' if bold else 'LiberationSans-Regular.ttf')]
-    for path in paths:
-        if Path(path).is_file():
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
-
-
-def load_detailed_geography():
-    global _DETAIL_CACHE
-    if _DETAIL_CACHE is not None:
-        return _DETAIL_CACHE
-    region = shp_box(LON0, LAT0, LON1, LAT1)
-    layers = {}
-    catalog = {'coast': ('10m', 'physical', 'coastline'),
-               'country': ('10m', 'cultural', 'admin_0_boundary_lines_land'),
-               'states': ('50m', 'cultural', 'admin_1_states_provinces_lines')}
-    for key, (res, cat, name) in catalog.items():
-        try:
-            shp = shapereader.natural_earth(resolution=res, category=cat, name=name)
-            reader = shapereader.Reader(shp, bbox=(LON0, LAT0, LON1, LAT1))
-            geoms = [g for g in reader.geometries() if g is not None and g.intersects(region)]
-            reader.close()
-            layers[key] = geoms
-            log(f'Cartografía {name}: {len(geoms)} geometrías')
-        except Exception as exc:
-            layers[key] = []
-            log('Aviso cartografía:', name, str(exc)[:100])
-    _DETAIL_CACHE = layers
-    return layers
-
-
-def draw_heatmap_panel(fig, rect, data, clims, city_points, colorbar_rect,
-                       colorbar_label, colorbar_fmt, card_rect, card_title,
-                       card_value, card_city, scale='log'):
-    detailed = load_detailed_geography()
-    ax = fig.add_axes(rect, projection=ccrs.PlateCarree())
-    ax.set_extent([LON0, LON1, LAT0, LAT1], crs=ccrs.PlateCarree())
-    ax.set_facecolor('#DFEAF1')
-    try:
-        ax.add_feature(cfeature.LAND.with_scale('110m'), facecolor='#EDE9E2', zorder=0)
-        ax.add_feature(cfeature.OCEAN.with_scale('110m'), facecolor='#DFEAF1', zorder=0)
-    except Exception:
-        pass
-    for layer, color, width, style, z in (
-        ('coast', '#152C3D', 1.35, '-', 15),
-        ('country', '#203747', .85, '-', 14),
-        ('states', '#6C8190', .42, ':', 13),
-    ):
-        if detailed.get(layer):
-            ax.add_geometries(detailed[layer], crs=ccrs.PlateCarree(),
-                              facecolor='none', edgecolor=color, linewidth=width,
-                              linestyle=style, zorder=z)
-    if not detailed.get('coast'):
-        ax.coastlines('110m', color='#173244', linewidth=1.15, zorder=15)
-    if not detailed.get('country'):
-        ax.add_feature(cfeature.BORDERS.with_scale('110m'), edgecolor='#253F50',
-                       linewidth=.6, linestyle='--', zorder=14)
-    gl = ax.gridlines(draw_labels=True, linewidth=.30, alpha=.26, linestyle=':')
-    gl.top_labels = False
-    gl.right_labels = False
-    gl.xlabel_style = {'size': 7.7, 'color': '#566C7E'}
-    gl.ylabel_style = {'size': 7.7, 'color': '#566C7E'}
-    for spine in ax.spines.values():
-        spine.set_edgecolor('#B5C8D5')
-    for name, lat, lon in city_points:
-        ax.plot(lon, lat, 'o', ms=2.8, color='#152E3F', markeredgecolor='white',
-                markeredgewidth=.45, transform=ccrs.PlateCarree(), zorder=20)
-        ax.text(lon + .12, lat + .07, name, fontsize=7.2, color='#183143',
-                transform=ccrs.PlateCarree(), zorder=21,
-                bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': .76, 'pad': 1.})
-    normalization = (LogNorm(vmin=clims[0], vmax=clims[1]) if scale == 'log'
-                     else mcolors.PowerNorm(gamma=.50, vmin=0., vmax=clims[1]))
-    mesh = ax.pcolormesh(LONS, LATS, data, cmap='jet', norm=normalization,
-                         shading='nearest', transform=ccrs.PlateCarree(), zorder=2, alpha=.95)
-    cax = fig.add_axes(colorbar_rect)
-    bar = fig.colorbar(mesh, cax=cax, orientation='horizontal')
-    bar.set_ticks(np.geomspace(clims[0], clims[1], 5) if scale == 'log'
-                  else np.linspace(0, clims[1], 5))
-    bar.ax.xaxis.set_major_formatter(FuncFormatter(colorbar_fmt))
-    bar.ax.tick_params(labelsize=8.2, colors='#2E4C60')
-    bar.set_label(colorbar_label, fontsize=8.8, labelpad=6, color='#1D3D52')
-    bar.outline.set_visible(False)
-    patch = plt.Rectangle((card_rect[0], card_rect[1]), card_rect[2], card_rect[3],
-                          transform=fig.transFigure, facecolor='#E8EFF5',
-                          edgecolor='#D1DDE6', linewidth=1.)
-    fig.patches.append(patch)
-    fig.text(card_rect[0] + .015, card_rect[1] + .078, card_title,
-             fontsize=10.5, fontweight='bold', color='#4B6477')
-    fig.text(card_rect[0] + .015, card_rect[1] + .051, card_value,
-             fontsize=12, fontweight='bold', color='#173A52')
-    fig.text(card_rect[0] + .015, card_rect[1] + .024, card_city,
-             fontsize=9, color='#415B6D')
-    return ax
-
-
-def draw_snapshot(prob, stamp, index, total, abs_clims, delta_clims,
-                  info, work, baseline):
-    fig = plt.figure(figsize=(10.8, 13.5), dpi=100, facecolor='#F3F7FA')
-    percent = prob * 100.
-    delta = (prob.astype(np.float64) - baseline.astype(np.float64)) * 100.
-
-    def labels_near(lat, lon):
-        pts = []
-        if CITY:
-            pts.append(min(CITY, key=lambda c: (c[1] - lat) ** 2 + (c[2] - lon) ** 2))
-        if CAPITAL_CITY and LAT0 <= CAPITAL_CITY[1] <= LAT1 and LON0 <= CAPITAL_CITY[2] <= LON1:
-            if all(c[0] != CAPITAL_CITY[0] for c in pts):
-                pts.append(CAPITAL_CITY)
-        return pts
-
-    points = info.get('delta_points', [])[:3]
-    for pt in points:
-        row = int(np.argmin(np.abs(LATS - pt['lat'])))
-        col = int(np.argmin(np.abs(LONS - pt['lon'])))
-        actual = float(delta[row, col])
-        if abs(actual - pt['val']) > max(1e-5, abs(actual) * 1e-3):
-            raise RuntimeError('Marcador de aumento no corresponde al mapa')
-    left = draw_heatmap_panel(
-        fig, [.055, .27, .42, .57], np.ma.masked_less_equal(percent, 0), abs_clims,
-        labels_near(info['prob_lat'], info['prob_lon']), [.08, .22, .37, .016],
-        f'Por celda: ≥1 sismo M≥{info["mag"]:.1f} en 24 h',
-        lambda v, p: f'{v:.3g}%', [.055, .08, .42, .105],
-        'Coordenada de valor máximo',
-        f'{info["prob_val"]:.4f}% · {info["prob_lat"]:+.2f}°, {info["prob_lon"]:+.2f}°',
-        (f'Ciudad cercana: {info["prob_city"]} ({info["prob_dist"]:.0f} km)'
-         if info.get('prob_dist') is not None
-         else f'Localidad de referencia: {info["prob_city"]}'))
-    right = draw_heatmap_panel(
-        fig, [.525, .27, .42, .57], np.maximum(delta, 0), delta_clims,
-        [], [.55, .22, .37, .016], 'Aumento respecto al inicio (pp)',
-        lambda v, p: f'{v:.3g} pp', [.525, .08, .42, .105],
-        'Zonas de mayor aumento positivo', '', '', scale='power')
-    fig.text(.265, .863, 'PROBABILIDAD ACUMULADA', ha='center', fontsize=11,
-             fontweight='bold', color='#19374B')
-    fig.text(.735, .863, 'VARIACIÓN PROBABILIDAD', ha='center', fontsize=11,
-             fontweight='bold', color='#19374B')
-    fig.text(.5, .035, 'MODELO EXPERIMENTAL · NO ES ALERTA SÍSMICA',
-             ha='center', fontsize=10, fontweight='bold', color='#A13A33')
-    if CAPITAL_CITY and LAT0 <= CAPITAL_CITY[1] <= LAT1 and LON0 <= CAPITAL_CITY[2] <= LON1:
-        name, lat, lon = CAPITAL_CITY
-        right.plot(lon, lat, 'o', ms=2.8, color='#152E3F', markeredgecolor='white',
-                   transform=ccrs.PlateCarree(), zorder=20)
-        right.text(lon + .12, lat + .07, name, fontsize=7.2, color='#183143',
-                   transform=ccrs.PlateCarree(), zorder=21,
-                   bbox={'facecolor': 'white', 'edgecolor': 'none', 'alpha': .76, 'pad': 1.})
-    offsets = [(20, 23), (-23, 23), (20, -23)]
-    transform = ccrs.PlateCarree()._as_mpl_transform(right)
-    for rank, pt in enumerate(points, 1):
-        lon, lat = float(pt['lon']), float(pt['lat'])
-        right.scatter([lon], [lat], s=92, marker='o', facecolor='none',
-                      edgecolor='white', linewidth=2.1,
-                      transform=ccrs.PlateCarree(), zorder=25)
-        dx, dy = offsets[(rank - 1) % 3]
-        right.annotate(str(rank), xy=(lon, lat), xycoords=transform,
-                       xytext=(dx, dy), textcoords='offset points', fontsize=9,
-                       fontweight='bold', color='white', ha='center', va='center',
-                       zorder=26, arrowprops={'arrowstyle': '-', 'color': 'white',
-                                              'lw': 1.5, 'shrinkA': 2, 'shrinkB': 5},
-                       bbox={'boxstyle': 'circle,pad=.30', 'facecolor': '#162D43',
-                             'edgecolor': 'white', 'linewidth': 1.2})
-        city = str(pt.get('city') or 'Localidad no identificada')
-        if len(city) > 22:
-            city = city[:21].rstrip() + '…'
-        fig.text(.54, .131 - (rank - 1) * .022,
-                 f'{rank}. {city} · {pt["val"]:+.4f} pp', fontsize=8.2,
-                 color='#173A52', fontweight='bold', zorder=30)
-    off = Path(work) / f'frame_{index:03d}_off.png'
-    on = Path(work) / f'frame_{index:03d}_on.png'
-    fig.savefig(off, dpi=fig.dpi, facecolor=fig.get_facecolor(),
-                bbox_inches=None, pad_inches=0)
-    stars = [(left, float(info['prob_lon']), float(info['prob_lat']))] + [
-        (right, float(p['lon']), float(p['lat'])) for p in points]
-    for ax, lon, lat in stars:
-        ax.scatter([lon], [lat], s=210, marker='*', c='#FFE55B',
-                   edgecolors='#142B3A', linewidths=1.3,
-                   transform=ccrs.PlateCarree(), zorder=40)
-    fig.savefig(on, dpi=fig.dpi, facecolor=fig.get_facecolor(),
-                bbox_inches=None, pad_inches=0)
-    plt.close(fig)
-    return on, off
-
-
-def music_wav(filepath, duration=30, sr=24000):
-    t = np.arange(sr * duration, dtype=np.float64) / sr
-    audio = np.zeros_like(t)
-    chords = [(196., 246.94, 293.66), (174.61, 220., 261.63),
-              (164.81, 196., 246.94), (146.83, 185., 220.)]
-    for begin in range(0, duration, 4):
-        local = t - begin
-        active = (local >= 0) & (local < 4)
-        envelope = (np.sin(np.pi * np.clip(local, 0, 4) / 4) ** 1.3) * active
-        for frequency in chords[(begin // 4) % len(chords)]:
-            phase = 2 * np.pi * frequency * t
-            audio += (.6 * np.sin(phase) + .13 * np.sin(phase * 2)) * envelope / 3
-    for beat in np.arange(0, duration, 2):
-        tau = t - beat
-        active = (tau >= 0) & (tau < .55)
-        audio += .12 * np.sin(2 * np.pi * 98 * t) * np.exp(-9 * np.maximum(tau, 0)) * active
-    audio *= np.clip(t / 1.2, 0, 1) * np.clip((duration - t) / 2.4, 0, 1)
-    peak = np.max(np.abs(audio))
-    if peak > 0:
-        audio *= .67 / peak
-    wavfile.write(str(filepath), sr, (np.clip(audio, -1, 1) * 32767).astype(np.int16))
-
-
-def narration(final_info):
-    def scaled_index(value):
-        # prob_val llega expresado como porcentaje (0..100), no fracción (0..1).
-        # Corregido el factor x100 doble del script original.
-        value = min(100., max(0., float(value)))
-        return ('100 sobre 100' if value >= 100.
-                else f'{value:.2f}'.replace('.', ',') + ' sobre 100')
-
-    city = str(final_info.get('prob_city') or '').strip()
-    dist = final_info.get('prob_dist')
-    if city and city.casefold() not in ('localidad no identificada',
-                                      'una zona sin ciudad identificada'):
-        if dist is not None and math.isfinite(float(dist)) and float(dist) >= 0:
-            location = (f'La coordenada del máximo se ubica aproximadamente '
-                        f'a {float(dist):.0f} kilómetros de {city}. ')
-        else:
-            location = f'La localidad de referencia más cercana identificada es {city}. '
-    else:
-        location = 'No fue posible identificar una localidad cercana a esa coordenada. '
-    areas = final_info.get('delta_points', [])
-    pieces = []
-    for rank, point in enumerate(areas, 1):
-        city_delta = str(point.get('city') or 'una zona sin localidad identificada')
-        amount = f'{point["val"]:.4f}'.replace('.', ',')
-        pieces.append(f'La zona {rank} está cerca de {city_delta}, '
-                      f'con un incremento de {amount} puntos porcentuales.')
-    delta_text = (' '.join(pieces) if pieces
-                  else 'No se detectaron aumentos positivos durante este período.')
-    if pieces and len(areas) < 3:
-        delta_text += ' No se identificaron otras zonas positivas suficientemente separadas.'
-    magnitude = f'{final_info["mag"]:.1f}'.replace('.', ',')
-    return (
-        f'Hola, a continuación te invitamos a revisar una actualización del modelo '
-        f'sísmico experimental en {COUNTRY_NAME} para las próximas 24 horas. '
-        'En el mapa de la izquierda, la celda con el valor modelado más alto '
-        'tiene un índice de presentación de ' + scaled_index(final_info['prob_val']) + '. '
-        + location
-        + f'El umbral evaluado corresponde a sismos de magnitud {magnitude} '
-          'o superior durante las próximas 24 horas. '
-        'En el gráfico de la derecha en tanto, observamos las zonas donde la '
-        'probabilidad modelada aumentó más durante el período. '
-        + delta_text
-        + '\n\nIMPORTANTE: los resultados de este modelo son experimentales, '
-          'no constituyen una alerta sísmica ni una predicción oficial.'
-    )
-
-
-def test_narration():
-    sample = {'prob_val': 92.12, 'prob_lat': -33.5, 'prob_lon': -70.7,
-              'prob_city': 'Santiago', 'prob_dist': 18.4, 'mag': 4.0,
-              'delta_points': [{'val': .0031, 'city': 'Valparaíso'}]}
-    script = narration(sample)
-    assert 'Santiago' in script and '18 kilómetros' in script
-    assert 'Valparaíso' in script and 'índice de presentación' in script
-    assert '92,12 sobre 100' in script
-    assert 'En el gráfico de la derecha en tanto,' in script
-    missing = narration(dict(sample, prob_city='localidad no identificada', prob_dist=None))
-    assert 'No fue posible identificar una localidad' in missing
-    log('PRUEBAS NARRACIÓN APROBADAS: ciudad, distancia, índice y separación audiovisual')
-
-
-def voice(text, work, name):
-    path = Path(work) / name
+def voice(text,path):
     try:
         import edge_tts
-
-        async def make():
-            await edge_tts.Communicate(text, voice='es-CL-CatalinaNeural',
-                                       rate=VOICE_RATE).save(str(path))
+        async def make(): await edge_tts.Communicate(text,'es-CL-CatalinaNeural',rate='+0%').save(str(path))
         asyncio.run(make())
-        if path.stat().st_size > 1000:
-            return path
-    except Exception as exc:
-        log('Edge TTS no disponible:', str(exc)[:100])
-    try:
-        from gtts import gTTS
-        gTTS(text, lang='es', tld='cl', slow=False).save(str(path))
-        if path.stat().st_size > 1000:
-            return path
-    except Exception as exc:
-        log('gTTS no disponible:', str(exc)[:100])
-    raise RuntimeError('No se pudo generar voz; no se publicará video sin narración.')
+        if path.stat().st_size>1000: return
+    except Exception as e: log('Edge TTS:',str(e)[:100])
+    from gtts import gTTS
+    gTTS(text,lang='es',tld='cl').save(str(path))
+    if path.stat().st_size<=1000: raise RuntimeError('Voz incompleta')
 
-
-def create_outro_frame(work, visible):
-    path = Path(work) / ('outro_on.png' if visible else 'outro_off.png')
-    image = Image.new('RGB', (W, H), '#000000')
-    draw = ImageDraw.Draw(image)
+def music_wav(path,seconds,sr=24000):
+    t=np.arange(sr*math.ceil(seconds))/sr; audio=np.zeros_like(t); chords=[(196,246.94,293.66),(174.61,220,261.63),(164.81,196,246.94),(146.83,185,220)]
+    for start in range(0,math.ceil(seconds),4):
+        q=t-start; env=np.sin(np.pi*np.clip(q,0,4)/4)**1.3*((q>=0)&(q<4))
+        for f in chords[(start//4)%4]: audio+=(.6*np.sin(2*np.pi*f*t)+.13*np.sin(4*np.pi*f*t))*env/3
+    for beat in np.arange(0,seconds,2):
+        q=t-beat; audio+=.12*np.sin(2*np.pi*98*t)*np.exp(-9*np.maximum(q,0))*((q>=0)&(q<.55))
+    audio*=np.clip(t/1.2,0,1)*np.clip((seconds-t)/2.4,0,1); audio*=.67/max(np.max(np.abs(audio)),1e-9); wavfile.write(path,sr,(audio*32767).astype(np.int16))
+def outro_frame(work,visible):
+    path=work/f'outro_{visible}.png'; im=Image.new('RGB',(W,H),'black'); d=ImageDraw.Draw(im); ft=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',110)
     if visible:
-        hand = Image.new('RGBA', (900, 900), (0, 0, 0, 0))
-        painter = ImageDraw.Draw(hand)
-        outline = [(180, 460), (280, 460), (320, 420), (360, 345),
-                   (404, 248), (446, 170), (475, 158), (512, 176),
-                   (524, 215), (520, 280), (498, 395), (650, 395),
-                   (700, 406), (731, 437), (732, 477), (718, 511),
-                   (724, 541), (711, 578), (700, 590), (704, 617),
-                   (683, 652), (658, 664), (654, 694), (622, 732),
-                   (570, 745), (390, 745), (347, 726), (285, 685), (180, 685)]
-        painter.line(outline, fill='#1877F2', width=34, joint='curve')
-        for x, y in outline:
-            painter.ellipse((x - 17, y - 17, x + 17, y + 17), fill='#1877F2')
-        painter.line((180, 460, 180, 685), fill='#1877F2', width=34)
-        painter.line([(280, 468), (280, 686)], fill='#1877F2', width=26)
-        hand = hand.resize((440, 440), Image.Resampling.LANCZOS)
-        image.paste(hand, ((W - 440) // 2, 160), hand)
-    ft = font(120, bold=True)
-    for text, top in [('Dale Like', 690), ('y Comenta!', 850)]:
-        bbox = draw.textbbox((0, 0), text, font=ft)
-        width = bbox[2] - bbox[0]
-        if width > W - 100:
-            raise RuntimeError('Texto de cierre no cabe')
-        draw.text((int((W - width) / 2 - bbox[0]), int(top - bbox[1])),
-                  text, font=ft, fill='white')
-    image.save(path)
-    return path
+        pts=[(310,380),(410,380),(470,280),(515,200),(555,220),(555,350),(690,350),(740,385),(720,540),(680,610),(470,610),(410,570),(310,570),(310,380)]; d.line(pts,fill='#1877F2',width=25,joint='curve'); d.line([(410,380),(410,570)],fill='#1877F2',width=20)
+    for y,s in [(760,'Dale Like'),(910,'y Comenta!')]: d.text((W/2,y),s,font=ft,fill='white',anchor='mm')
+    im.save(path); return path
 
+def create_video(region,times,maps,info,out):
+    with tempfile.TemporaryDirectory(prefix='sismonauta_') as td:
+        work=Path(td); positive=maps[maps>0]*100; vmax=float(positive.max()); vmin=min(vmax*.999,max(float(np.percentile(positive,2)),vmax/1000,1e-15)); dmax=max(1e-12,float(((maps-maps[0])*100).max())); frames=[]
+        for i,(t,p,m) in enumerate(zip(times,maps,info)):
+            frames.append(draw_snapshot(region,t,i,p,maps[0],m,(vmin,vmax),dmax,work,info[0]['prob_val'])); log('Render',i+1,'/25')
+        texts=narration(region.name,info[-1],info[0]); log('NARRACIÓN',*texts); audios=[]; lengths=[]
+        for i,text in enumerate(texts):
+            mp=work/f'voice{i}.mp3'; wav=work/f'voice{i}.wav'; voice(text,mp); ffmpeg('-i',mp,'-ar','24000','-ac','1',wav); audios.append(wav); lengths.append(max(25 if i==0 else 1,math.ceil((duration(wav)+.35)*FPS)/FPS))
+        seq=work/'seq'; seq.mkdir(); all_paths=[]; n=round(lengths[0]*FPS); q,r=divmod(n,25)
+        for i,pair in enumerate(frames):
+            for _ in range(q+(i<r)): all_paths.append(pair[(len(all_paths)//(FPS//2))%2])
+        for _ in range(round(lengths[1]*FPS)): all_paths.append(frames[-1][(len(all_paths)//(FPS//2))%2])
+        ends=(outro_frame(work,True),outro_frame(work,False))
+        for i in range(round(lengths[2]*FPS)): all_paths.append(ends[(i//(FPS//2))%2])
+        for i,p in enumerate(all_paths):
+            dest=seq/f'{i:06d}.png'
+            try: os.symlink(p,dest)
+            except OSError: shutil.copyfile(p,dest)
+        silent=work/'silent.mp4'; ffmpeg('-framerate',FPS,'-i',seq/'%06d.png','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p',silent)
+        spoken=work/'spoken.wav'; filters=';'.join(f'[{i}:a]apad,atrim=duration={sec:.8f},asetpts=PTS-STARTPTS[a{i}]' for i,sec in enumerate(lengths))+';[a0][a1][a2]concat=n=3:v=0:a=1[a]'; ffmpeg(*[a for p in audios for a in ('-i',p)],'-filter_complex',filters,'-map','[a]',spoken)
+        music=work/'music.wav'; music_wav(music,sum(lengths)); dest=out/ORIGINAL
+        ffmpeg('-i',silent,'-i',spoken,'-i',music,'-filter_complex','[2:a]volume=0.37[m];[1:a]asplit=2[s][v];[m][s]sidechaincompress=threshold=0.025:ratio=6:attack=25:release=350[d];[d][v]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.92[a]','-map','0:v','-map','[a]','-t',sum(lengths),'-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',dest)
+        if abs(duration(dest)-sum(lengths))>1: raise RuntimeError('Duración incorrecta')
+        return dest
 
-def frame_sequence_video(frame_paths, animation_seconds, summary_seconds,
-                         outro_seconds, work):
-    all_paths = []
-    frame_index = 0
-    amount = round(animation_seconds * FPS)
-    quotient, remainder = divmod(amount, len(frame_paths))
-    for i, (on, off) in enumerate(frame_paths):
-        for _ in range(quotient + (1 if i < remainder else 0)):
-            all_paths.append(on if (frame_index // max(1, FPS // 2)) % 2 == 0 else off)
-            frame_index += 1
-    final_on, final_off = frame_paths[-1]
-    for j in range(round(summary_seconds * FPS)):
-        all_paths.append(final_on if ((frame_index + j) // max(1, FPS // 2)) % 2 == 0
-                         else final_off)
-    outro_on = create_outro_frame(work, True)
-    outro_off = create_outro_frame(work, False)
-    for j in range(round(outro_seconds * FPS)):
-        all_paths.append(outro_on if (j // max(1, FPS // 2)) % 2 == 0 else outro_off)
-    expected = (round(animation_seconds * FPS) + round(summary_seconds * FPS) +
-                round(outro_seconds * FPS))
-    if len(all_paths) != expected:
-        raise RuntimeError('Cantidad de fotogramas inconsistente')
-    seq = Path(work) / 'secuencia'
-    seq.mkdir()
-    for idx, source in enumerate(all_paths):
-        dest = seq / f'f_{idx:06d}.png'
-        try:
-            os.symlink(source, dest)
-        except (OSError, NotImplementedError):
-            shutil.copyfile(source, dest)
-    silent = Path(work) / 'video_sin_audio.mp4'
-    ffmpeg('-framerate', str(FPS), '-start_number', '0', '-i', seq / 'f_%06d.png',
-           '-frames:v', str(expected), '-c:v', 'libx264', '-preset', 'veryfast',
-           '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent)
-    duration = float(probe(silent)['format']['duration'])
-    target = expected / FPS
-    if abs(duration - target) > max(.35, 2 / FPS):
-        raise RuntimeError(f'Duración incorrecta: {duration} vs {target}')
-    log('VIDEO SIN AUDIO:', silent, 'duración:', round(duration, 2), 'fotogramas:', expected)
-    return silent
+def make_formats(original,out):
+    reel=out/REEL; horizontal=out/HORIZONTAL
+    ffmpeg('-i',original,'-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x071727,setsar=1','-c:v','libx264','-preset','veryfast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','128k','-movflags','+faststart',reel)
+    ffmpeg('-i',original,'-filter_complex','[0:v]split=2[b][f];[b]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=25:8,eq=brightness=-0.24[bg];[f]scale=-2:720[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]','-map','[v]','-map','0:a','-c:v','libx264','-preset','veryfast','-crf','23','-c:a','aac','-movflags','+faststart',horizontal)
+    for p,w,h in [(reel,1080,1920),(horizontal,1280,720)]:
+        streams=probe(p)['streams']; v=next(s for s in streams if s['codec_type']=='video'); assert (v['width'],v['height'])==(w,h) and any(s['codec_type']=='audio' for s in streams)
+    return reel,horizontal
 
-
-def create_video(times, maps, maxima, final_info):
-    binary('ffmpeg')
-    binary('ffprobe')
-    OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='sismonauta_etas_') as td:
-        work = Path(td)
-        positives = [f[f > 0] for f in maps if np.any(f > 0)]
-        if not positives:
-            raise RuntimeError('Mapas sin valores positivos')
-        values = np.concatenate(positives)
-        vmax = float(values.max() * 100.)
-        vmin = max(float(np.percentile(values, 2) * 100.), vmax / 1000., 1e-10)
-        if vmin >= vmax:
-            vmin = max(vmax / 1000., 1e-10)
-        abs_clims = (vmin, vmax)
-        baseline = maps[0]
-        delta_fields = [(f.astype(np.float64) - baseline.astype(np.float64)) * 100.
-                        for f in maps]
-        dmax = max(0., max(float(np.max(d)) for d in delta_fields))
-        delta_clims = (0., max(dmax, 1e-12))
-        log('Escala JET probabilidad:', abs_clims, '| aumento:', delta_clims)
-        frames, last_info = [], None
-        for i, (stamp, prob, meta) in enumerate(zip(times, maps, maxima)):
-            prob_dist, prob_city = nearest_city(meta['prob_lat'], meta['prob_lon'])
-            delta_dist, delta_city = nearest_city(meta['delta_lat'], meta['delta_lon'])
-            info = dict(meta)
-            info['delta_points'] = []
-            for pt in meta.get('delta_points', []):
-                dist, city = nearest_city(pt['lat'], pt['lon'])
-                info['delta_points'].append(dict(pt, city=city, dist=dist))
-            info.update({'prob_city': prob_city, 'prob_dist': prob_dist,
-                         'delta_city': delta_city, 'delta_dist': delta_dist,
-                         'mag': final_info['mag']})
-            frames.append(draw_snapshot(prob, stamp, i, len(times),
-                                        abs_clims, delta_clims, info, work, baseline))
-            if i == len(times) - 1:
-                last_info = info
-            if (i + 1) % 5 == 0 or i + 1 == len(times):
-                log(f'Fotogramas renderizados: {i + 1}/{len(times)}')
-        if last_info is None:
-            raise RuntimeError('Falta mapa final')
-        for plotted, computed in zip(last_info['delta_points'], maxima[-1]['delta_points']):
-            if not (plotted['lat'] == computed['lat'] and
-                    plotted['lon'] == computed['lon'] and
-                    np.isclose(plotted['val'], computed['val'])):
-                raise RuntimeError('Marcadores no coinciden con el cálculo')
-        script = narration(last_info)
-        log('\nNARRACIÓN FINAL:\n' + script + '\n')
-        if (last_info['prob_city'] != 'localidad no identificada' and
-                last_info['prob_city'] not in script):
-            raise RuntimeError('Speech no menciona la ciudad del mapa izquierdo')
-        marker = 'En el gráfico de la derecha en tanto,'
-        if marker not in script:
-            raise RuntimeError('No se encontró separador de narración')
-        first_text, second_text = script.split(marker, 1)
-        files = [voice(first_text.strip(), work, 'voz_animacion.mp3'),
-                 voice((marker + second_text).strip(), work, 'voz_zonas_ultimo_mapa.mp3'),
-                 voice('Dale me gusta y comparte para seguir recibiendo esta importante información!',
-                       work, 'voz_cierre.mp3')]
-        prepared = []
-        for src, name in zip(files, ('voz_animacion.wav', 'voz_zonas.wav', 'voz_cierre.wav')):
-            dest = work / name
-            ffmpeg('-i', src, '-ar', '24000', '-ac', '1', dest)
-            prepared.append(dest)
-        first, second, outro = prepared
-
-        def section_duration(audio, pause=.25):
-            measured = audio_duration(audio)
-            if not math.isfinite(measured) or measured <= 0:
-                raise RuntimeError('Duración de voz inválida: ' + str(audio))
-            return math.ceil((measured + pause) * FPS) / FPS
-
-        animation_seconds = section_duration(first)
-        summary_seconds = section_duration(second)
-        outro_seconds = section_duration(outro, .35)
-        total_seconds = animation_seconds + summary_seconds + outro_seconds
-        log(f'Voz natural: animación={animation_seconds:.2f}s, '
-            f'zonas={summary_seconds:.2f}s, cierre={outro_seconds:.2f}s, '
-            f'total={total_seconds:.2f}s')
-        spoken = work / 'narracion_completa.wav'
-        audio_filter = (
-            '[0:a]aformat=sample_rates=24000:channel_layouts=mono,apad,'
-            + f'atrim=duration={animation_seconds:.6f},asetpts=PTS-STARTPTS[a0];'
-            + '[1:a]aformat=sample_rates=24000:channel_layouts=mono,apad,'
-            + f'atrim=duration={summary_seconds:.6f},asetpts=PTS-STARTPTS[a1];'
-            + '[2:a]aformat=sample_rates=24000:channel_layouts=mono,apad,'
-            + f'atrim=duration={outro_seconds:.6f},asetpts=PTS-STARTPTS[a2];'
-            + '[a0][a1][a2]concat=n=3:v=0:a=1[spoken]')
-        ffmpeg('-i', first, '-i', second, '-i', outro,
-               '-filter_complex', audio_filter, '-map', '[spoken]',
-               '-ar', '24000', '-ac', '1', spoken)
-        music = work / 'musica.wav'
-        music_wav(music, duration=math.ceil(total_seconds))
-        silent = frame_sequence_video(frames, animation_seconds, summary_seconds,
-                                      outro_seconds, work)
-        mixing_filter = (
-            '[2:a]aformat=sample_fmts=fltp:channel_layouts=mono,volume=0.37[music];'
-            + '[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,'
-              'volume=1.0,asplit=2[sc][speech];'
-            + '[music][sc]sidechaincompress=threshold=0.025:ratio=6:'
-              'attack=25:release=350[duck];'
-            + '[duck][speech]amix=inputs=2:duration=longest:normalize=0,'
-            + f'atrim=duration={total_seconds},asetpts=N/SR/TB,'
-              'alimiter=limit=0.92[aout]')
-        video = OUT / ORIGINAL_VIDEO_NAME
-        video.unlink(missing_ok=True)
-        ffmpeg('-i', silent, '-i', spoken, '-stream_loop', '-1', '-i', music,
-               '-filter_complex', mixing_filter, '-map', '0:v:0', '-map', '[aout]',
-               '-t', str(total_seconds), '-c:v', 'copy', '-c:a', 'aac',
-               '-b:a', '160k', '-movflags', '+faststart', video)
-        if not video.is_file() or video.stat().st_size < 10000:
-            raise RuntimeError('Video original incompleto')
-        if abs(float(probe(video)['format']['duration']) - total_seconds) > 1.:
-            raise RuntimeError('La duración final del video no coincide')
-        log('VIDEO ORIGINAL FINAL:', video)
-        return video
-
-
-def run_scientific_etas():
-    global CUTOFF
-    CUTOFF = pd.Timestamp.now(tz='UTC')
-    log(f'Corte del catálogo: {CUTOFF:%d/%m/%Y %H:%M} UTC')
-    setup_country()
-    df = catalog_usgs()
-    training = df[df.time < CUTOFF - pd.Timedelta(hours=LOOKBACK_HOURS)].copy()
-    if len(training) < 200:
-        raise RuntimeError('Catálogo histórico ETAS insuficiente')
-    mc, b = estimate_mc_b(training)
-    magnitude = max(REQUESTED_M, mc)
-    if magnitude > REQUESTED_M:
-        log(f'AVISO: Mc={mc:.2f}. Se usa M≥{magnitude:.2f}, no M≥4.')
-    log(f'Mc={mc:.2f}; b={b:.3f}; magnitud objetivo M≥{magnitude:.2f}')
-    theta = fit_etas(training, mc)
-    log('Parámetros ETAS:', theta)
-    times, maps, maxima = evolution_24h(df, theta, mc, b, magnitude)
-    if len(times) != 25 or len(maps) != 25:
-        raise RuntimeError('No se produjeron exactamente 25 mapas')
-    final = maxima[-1]
-    prob_dist, prob_city = nearest_city(final['prob_lat'], final['prob_lon'])
-    delta_dist, delta_city = nearest_city(final['delta_lat'], final['delta_lon'])
-    points = []
-    for pt in final['delta_points']:
-        dist, city = nearest_city(pt['lat'], pt['lon'])
-        points.append(dict(pt, city=city, dist=dist))
-    info = dict(final, delta_points=points, prob_city=prob_city, prob_dist=prob_dist,
-                delta_city=delta_city, delta_dist=delta_dist, mag=magnitude)
-    log('MÁXIMO ACTUAL MODELADO:', f'{info["prob_lat"]:.3f}°',
-        f'{info["prob_lon"]:.3f}°', f'{info["prob_val"]:.6f}%', prob_city)
-    log('MAYOR AUMENTO:', f'{info["delta_lat"]:.3f}°',
-        f'{info["delta_lon"]:.3f}°', f'{info["delta_val"]:.6f} pp', delta_city)
-    log('Valores por celda; no son probabilidades municipales ni alertas oficiales.')
-    video = create_video(times, maps, maxima, info)
-    metadata = {'country': COUNTRY_NAME, 'cutoff_utc': str(CUTOFF),
-                'start_catalog': START, 'events_catalog': len(df), 'mc': mc,
-                'b': b, 'magnitude_target': magnitude, 'etas_parameters': theta,
-                'grid_degrees': GRID, 'grid_cells': int(XX.size), 'snapshots': 25,
-                'final': info, 'city_source': CITY_SOURCE,
-                'disclaimer': 'Modelo experimental no calibrado ni validado prospectivamente. '
-                              'No constituye alerta.'}
-    atomic_json(OUT / 'modelo_etas_resultados.json', metadata)
-    return video, metadata
-
-
-def make_reel(video):
-    dest = OUT / REEL_NAME
-    dest.unlink(missing_ok=True)
-    ffmpeg('-i', video, '-vf',
-           'scale=1080:1920:force_original_aspect_ratio=decrease,'
-           'pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x071727,setsar=1',
-           '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast',
-           '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac',
-           '-ar', '48000', '-b:a', '128k', '-movflags', '+faststart', dest)
-    result = probe(dest)
-    vs = next(s for s in result['streams'] if s.get('codec_type') == 'video')
-    if (vs.get('width'), vs.get('height')) != (1080, 1920):
-        raise RuntimeError('Reel no es 1080x1920')
-    log('REEL VERTICAL:', dest)
-    return dest
-
-# --- Publicación Meta y GitHub Releases. ---
-def state_path(run_id=None):
-    raw = str(run_id or os.getenv('GITHUB_RUN_ID') or
-              datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f'))
-    safe = ''.join(ch for ch in raw if ch.isalnum() or ch in '-_')
-    attempt = ''.join(ch for ch in str(os.getenv('GITHUB_RUN_ATTEMPT', '1')) if ch.isdigit()) or '1'
-    if not safe:
-        raise RuntimeError('Identificador de ejecución vacío')
-    return f'sismonauta_etas/runs/{safe}_attempt{attempt}.json'
-
-
+def caption(meta):
+    return f'🌎 SISMONAUTA | {meta["country"]} · {meta["cutoff_local"]}\n\nETAS experimental: estimación por celda para las próximas 24 horas. Magnitud M≥{meta["magnitude_target"]:.1f}. El mapa derecho muestra aumentos respecto al inicio del período. No equivale a riesgo municipal.\n\n⚠️ {DISCLAIMER}\n\n#Sismonauta #ETAS #Sismologia #Terremotos #Ciencia'
 def verify_accounts():
-    required = ['GH_TOKEN', 'GITHUB_REPOSITORY', 'INSTAGRAM_TOKEN',
-                'INSTAGRAM_USER_ID', 'FACEBOOK_PAGE_ID', 'FACEBOOK_PAGE_TOKEN']
-    missing = [k for k in required if not os.getenv(k)]
-    if missing:
-        raise RuntimeError('Faltan variables: ' + ', '.join(missing))
-    uid = os.environ['INSTAGRAM_USER_ID']
-    ig = api('GET', f'{IG_BASE}/{GRAPH_VERSION}/{uid}',
-             token=os.environ['INSTAGRAM_TOKEN'], params={'fields': 'id,username'})
-    if str(ig.get('id')) != uid or str(ig.get('username', '')).lower() != 'sismonauta':
-        raise RuntimeError('El token Instagram no corresponde a @sismonauta')
-    page = os.environ['FACEBOOK_PAGE_ID']
-    fb = api('GET', f'{FB_BASE}/{page}', token=os.environ['FACEBOOK_PAGE_TOKEN'],
-             params={'fields': 'id,name'})
-    if str(fb.get('id')) != page or 'sismonauta' not in str(fb.get('name', '')).lower():
-        raise RuntimeError('El token Facebook no corresponde a Sismonauta')
-    repo = github_api('GET', '/repos/' + os.environ['GITHUB_REPOSITORY'])
-    if repo.get('private'):
-        raise RuntimeError('El repositorio debe ser público para usar el video desde GitHub Releases')
-    log('Cuentas verificadas: @sismonauta / Sismonauta')
+    required=['GH_TOKEN','GITHUB_REPOSITORY','INSTAGRAM_TOKEN','INSTAGRAM_USER_ID','FACEBOOK_PAGE_ID','FACEBOOK_PAGE_TOKEN','YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN','YT_CHANNEL_ID']; missing=[x for x in required if not os.getenv(x)]
+    if missing: raise RuntimeError('Faltan variables: '+', '.join(missing))
+    uid=os.environ['INSTAGRAM_USER_ID']; ig=api('GET',f'{IG}/{uid}',os.environ['INSTAGRAM_TOKEN'],params={'fields':'id,username'})
+    if str(ig['id'])!=uid or ig['username'].lower()!='sismonauta': raise RuntimeError('Instagram incorrecto')
+    page=os.environ['FACEBOOK_PAGE_ID']; fb=api('GET',f'{FB}/{page}',os.environ['FACEBOOK_PAGE_TOKEN'],params={'fields':'id,name'})
+    if str(fb['id'])!=page or 'sismonauta' not in fb['name'].lower(): raise RuntimeError('Facebook incorrecto')
+    if os.getenv('IG_UPLOAD_MODE','url')=='url' and github('GET','/repos/'+os.environ['GITHUB_REPOSITORY']).get('private'): raise RuntimeError('GitHub debe ser público para Instagram URL')
+    yt=api('POST','https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'})['access_token']; channels=api('GET',YT+'/channels',yt,params={'part':'snippet','mine':'true','maxResults':50})['items']
+    if not any(c['id']==os.environ['YT_CHANNEL_ID'] for c in channels): raise RuntimeError('Canal YouTube incorrecto')
+    return yt
 
-
-def release_video(video, persist, target):
-    repo = os.environ['GITHUB_REPOSITORY']
-    tag = ('sismonauta-etas-' + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-           + '-' + str(os.getenv('GITHUB_RUN_ID', 'local')))
-    # Una creación incierta puede haber sucedido en GitHub. No reintentar
-    # automáticamente sin buscar el release/tag en el servidor.
-    release = github_api('POST', f'/repos/{repo}/releases', json={
-        'tag_name': tag,
-        'target_commitish': os.getenv('GITHUB_REF_NAME', 'main'),
-        'name': 'SISMONAUTA ETAS ' + COUNTRY_NAME,
-        'draft': False, 'prerelease': True,
-        'body': 'Modelo experimental. No constituye alerta sísmica.'})
-    target['release_id'] = str(release['id'])
-    persist()
-    upload_url = release['upload_url'].split('{')[0] + '?name=' + quote(video.name)
-    with video.open('rb') as stream:
-        asset = api('POST', upload_url, token=os.environ['GH_TOKEN'],
-                    timeout=(30, 900),
-                    headers={'Accept': 'application/vnd.github+json',
-                             'Content-Type': 'video/mp4'}, data=stream)
-    url = asset.get('browser_download_url')
-    if not url or not url.startswith('https://github.com/'):
-        raise RuntimeError('GitHub no devolvió URL pública')
-    target['video_url'] = url
-    persist()
-    return url
-
-
-def publish_instagram(reel, caption_text, target, persist):
-    token = os.environ['INSTAGRAM_TOKEN']
-    uid = os.environ['INSTAGRAM_USER_ID']
-    base = f'{IG_BASE}/{GRAPH_VERSION}'
-    mode = os.getenv('IG_UPLOAD_MODE', 'url').lower()
-    if mode not in ('url', 'resumable'):
-        raise RuntimeError('IG_UPLOAD_MODE inválido')
-    target['status'] = 'uncertain'
-    persist()
-    data = {'media_type': 'REELS', 'caption': caption_text[:2200],
-            'share_to_feed': 'true'}
-    if mode == 'url':
-        data['video_url'] = release_video(reel, persist, target)
-    else:
-        data['upload_type'] = 'resumable'
-    container = api('POST', f'{base}/{uid}/media', token=token, data=data)
-    cid = str(container['id'])
-    target['container_id'] = cid
-    persist()
-    if mode == 'resumable':
-        url = container.get('uri') or f'https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{cid}'
-        parsed = urlparse(url)
-        if parsed.scheme != 'https' or parsed.hostname != 'rupload.facebook.com':
-            raise RuntimeError('URL Instagram no confiable')
-        with reel.open('rb') as stream:
-            r = HTTP.post(url, headers={
-                'Authorization': 'OAuth ' + token,
-                'offset': '0', 'file_size': str(reel.stat().st_size),
-                'Content-Type': 'application/octet-stream'},
-                data=stream, timeout=(30, 900))
-        r.raise_for_status()
-    for i in range(30):
-        status = api('GET', f'{base}/{cid}', token=token,
-                     params={'fields': 'status_code,status'})
-        code = status.get('status_code')
-        log('Instagram procesamiento:', code, f'{i+1}/30')
-        if code == 'FINISHED':
-            break
-        if code in ('ERROR', 'EXPIRED'):
-            raise RuntimeError('Instagram no procesó el video: ' + str(status)[:160])
+def release_video(reel,target,persist,country,run_id):
+    repo=os.environ['GITHUB_REPOSITORY']; tag='sismonauta-etas-'+country+'-'+run_id; release=github('POST',f'/repos/{repo}/releases',json={'tag_name':tag,'target_commitish':os.getenv('GITHUB_REF_NAME','main'),'name':'SISMONAUTA ETAS '+country,'prerelease':True,'body':DISCLAIMER}); target['release_id']=str(release['id']); persist(); url=release['upload_url'].split('{')[0]+'?name='+quote(reel.name)
+    with reel.open('rb') as f: asset=api('POST',url,os.environ['GH_TOKEN'],headers={'Content-Type':'video/mp4'},data=f,timeout=(30,900))
+    target['video_url']=asset['browser_download_url']; persist(); return target['video_url']
+def publish_ig(reel,meta,target,persist,run_id):
+    token=os.environ['INSTAGRAM_TOKEN']; uid=os.environ['INSTAGRAM_USER_ID']; mode=os.getenv('IG_UPLOAD_MODE','url'); data={'media_type':'REELS','caption':caption(meta)[:2200],'share_to_feed':'true'}
+    if mode=='url': data['video_url']=release_video(reel,target,persist,meta['iso'],run_id)
+    elif mode=='resumable': data['upload_type']='resumable'
+    else: raise RuntimeError('IG_UPLOAD_MODE inválido')
+    c=api('POST',f'{IG}/{uid}/media',token,data=data); cid=str(c['id']); target['container_id']=cid; persist()
+    if mode=='resumable':
+        url=c.get('uri') or f'https://rupload.facebook.com/ig-api-upload/{GRAPH}/{cid}'; parsed=urlparse(url)
+        if parsed.scheme!='https' or parsed.hostname!='rupload.facebook.com': raise RuntimeError('URL Instagram inesperada')
+        with reel.open('rb') as f: r=HTTP.post(url,headers={'Authorization':'OAuth '+token,'offset':'0','file_size':str(reel.stat().st_size),'Content-Type':'application/octet-stream'},data=f,timeout=(30,900)); r.raise_for_status()
+    for _ in range(30):
+        status=api('GET',f'{IG}/{cid}',token,params={'fields':'status_code,status'}).get('status_code'); log('IG',status)
+        if status=='FINISHED': break
+        if status in ('ERROR','EXPIRED'): raise RuntimeError('Instagram '+status)
         time.sleep(20)
-    else:
-        raise RuntimeError('Instagram no confirmó procesamiento; revisar antes de reintentar')
-    published = api('POST', f'{base}/{uid}/media_publish', token=token,
-                    data={'creation_id': cid})
-    mid = str(published.get('id') or '')
-    if not mid.isdigit():
-        raise RuntimeError('Instagram no devolvió ID válido')
-    target.update({'status': 'published', 'id': mid})
-    persist()
-    log('INSTAGRAM REEL ACEPTADO:', mid)
+    else: raise RuntimeError('Instagram no terminó procesamiento')
+    mid=str(api('POST',f'{IG}/{uid}/media_publish',token,data={'creation_id':cid})['id']); return mid
 
-
-def publish_facebook(video, caption_text, target, persist):
-    target['status'] = 'uncertain'
-    persist()
-    with video.open('rb') as stream:
-        result = api('POST', f'{FB_BASE}/{os.environ["FACEBOOK_PAGE_ID"]}/videos',
-                     token=os.environ['FACEBOOK_PAGE_TOKEN'], timeout=(30, 900),
-                     data={'description': caption_text[:5000],
-                           'title': 'SISMONAUTA | ETAS ' + COUNTRY_NAME + ' experimental',
-                           'published': 'true'},
-                     files={'source': (video.name, stream, 'video/mp4')})
-    mid = str(result.get('id') or '')
-    if not mid.isdigit():
-        raise RuntimeError('Facebook no devolvió ID válido')
-    target.update({'status': 'published', 'id': mid})
-    persist()
-    log('FACEBOOK VIDEO ACEPTADO:', mid)
-
-
-# --- YouTube OAuth y subida reanudable. ---
-YOUTUBE_API = 'https://www.googleapis.com/youtube/v3'
-YOUTUBE_UPLOAD = 'https://www.googleapis.com/upload/youtube/v3/videos'
-
+def publish_fb(video,meta):
+    with video.open('rb') as f: r=api('POST',f'{FB}/{os.environ["FACEBOOK_PAGE_ID"]}/videos',os.environ['FACEBOOK_PAGE_TOKEN'],data={'description':caption(meta),'title':'SISMONAUTA | ETAS '+meta['country'],'published':'true'},files={'source':(video.name,f,'video/mp4')},timeout=(30,900))
+    return str(r['id'])
 
 def yt_privacy():
-    privacy = os.getenv('YT_PRIVACY', 'private').strip().lower()
-    if privacy not in ('public', 'unlisted', 'private'):
-        raise RuntimeError('YT_PRIVACY debe ser public, unlisted o private')
-    return privacy
+    p=os.getenv('YT_PRIVACY','private').lower()
+    if p not in ('private','public','unlisted'): raise RuntimeError('YT_PRIVACY inválido')
+    return p
 
-
-def yt_token():
-    needed = ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN', 'YT_CHANNEL_ID')
-    absent = [k for k in needed if not os.getenv(k, '').strip()]
-    if absent:
-        raise RuntimeError('YouTube: faltan variables ' + ', '.join(absent))
-    r = HTTP.post('https://oauth2.googleapis.com/token', data={
-        'client_id': os.environ['YT_CLIENT_ID'],
-        'client_secret': os.environ['YT_CLIENT_SECRET'],
-        'refresh_token': os.environ['YT_REFRESH_TOKEN'],
-        'grant_type': 'refresh_token'}, timeout=40)
-    if not r.ok:
-        raise RuntimeError('YouTube OAuth HTTP ' + str(r.status_code) +
-                           '; revisa la autorización y vigencia del refresh token')
-    token = r.json().get('access_token')
-    if not token:
-        raise RuntimeError('YouTube OAuth no devolvió access_token')
-    return token
-
-
-def yt_verify_channel(token):
-    r = HTTP.get(YOUTUBE_API + '/channels',
-                 headers={'Authorization': 'Bearer ' + token},
-                 params={'part': 'snippet', 'mine': 'true', 'maxResults': 10}, timeout=45)
-    if not r.ok:
-        raise RuntimeError('YouTube channels.list HTTP ' + str(r.status_code) +
-                           '; revisa permisos OAuth/API')
-    channels = r.json().get('items', [])
-    target = os.environ['YT_CHANNEL_ID'].strip()
-    matched = [c for c in channels if c.get('id') == target]
-    if len(matched) != 1:
-        raise RuntimeError('YouTube OAuth corresponde a otro canal, no al YT_CHANNEL_ID configurado')
-    log('YOUTUBE CANAL VERIFICADO:', target, matched[0].get('snippet', {}).get('title', ''))
-    return target
-
-
-def yt_resumable_upload(movie, title, description, token, short=False):
-    movie = Path(movie)
-    total = movie.stat().st_size
-    if total < 10000:
-        raise RuntimeError('Video YouTube vacío o incompleto')
-    suffix = ('\n\n#Shorts #Sismonauta #ETAS' if short
-              else f'\n\n#Sismonauta #ETAS #{COUNTRY_NAME.replace("é", "e").replace("ú", "u")}')
-    metadata = {'snippet': {
-        'title': title[:100], 'description': (description + suffix)[:5000],
-        'categoryId': '27', 'defaultLanguage': 'es',
-        'tags': ['Sismonauta', COUNTRY_NAME, 'ETAS', 'Sismologia', 'Ciencia']},
-        'status': {'privacyStatus': yt_privacy(), 'selfDeclaredMadeForKids': False}}
-    r = HTTP.post(YOUTUBE_UPLOAD,
-                  params={'uploadType': 'resumable', 'part': 'snippet,status'},
-                  headers={'Authorization': 'Bearer ' + token,
-                           'X-Upload-Content-Type': 'video/mp4',
-                           'X-Upload-Content-Length': str(total),
-                           'Content-Type': 'application/json; charset=UTF-8'},
-                  json=metadata, timeout=60, allow_redirects=False)
-    if not r.ok:
-        raise RuntimeError('YouTube inicio de subida HTTP ' + str(r.status_code) +
-                           '; revisa permisos y cuota')
-    url = r.headers.get('Location', '')
-    parsed = urlparse(url)
-    if parsed.scheme != 'https' or parsed.hostname not in ('www.googleapis.com',
-                                                             'youtube.googleapis.com'):
-        raise RuntimeError('YouTube devolvió URL de sesión inesperada')
-    offset, failures, chunk_size = 0, 0, 8 * 1024 * 1024
-    with movie.open('rb') as f:
-        while offset < total:
-            f.seek(offset)
-            chunk = f.read(min(chunk_size, total - offset))
+def yt_upload(path,meta,token,short,target,persist):
+    total=path.stat().st_size; title=f'Actividad Sísmica Experimental {meta["country"]} {meta["cutoff_local"][:10]}'
+    body={'snippet':{'title':title[:100],'description':caption(meta)+('\n#Shorts' if short else ''),'categoryId':'27','defaultLanguage':'es','tags':['Sismonauta',meta['country'],'ETAS','Sismologia']},'status':{'privacyStatus':yt_privacy(),'selfDeclaredMadeForKids':False}}
+    r=HTTP.post('https://www.googleapis.com/upload/youtube/v3/videos',params={'uploadType':'resumable','part':'snippet,status'},headers={'Authorization':'Bearer '+token,'X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(total)},json=body,timeout=60,allow_redirects=False); r.raise_for_status(); url=r.headers['Location']; u=urlparse(url)
+    if u.scheme!='https' or u.hostname not in ('www.googleapis.com','youtube.googleapis.com'): raise RuntimeError('URL YouTube inesperada')
+    # No guardar URL de sesión sensible en el repositorio público.
+    offset=0; failures=0; stalls=0
+    with path.open('rb') as f:
+        while offset<total:
+            f.seek(offset); chunk=f.read(min(8*1024*1024,total-offset)); prev=offset
             try:
-                r = HTTP.put(url, headers={
-                    'Authorization': 'Bearer ' + token,
-                    'Content-Type': 'video/mp4',
-                    'Content-Length': str(len(chunk)),
-                    'Content-Range': f'bytes {offset}-{offset + len(chunk) - 1}/{total}'},
-                    data=chunk, timeout=240, allow_redirects=False)
-                if r.status_code in (200, 201):
-                    video_id = str(r.json().get('id') or '')
-                    if not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
-                        raise RuntimeError('YouTube no confirmó un ID de video válido')
-                    return video_id
-                if r.status_code == 308:
-                    match = re.search(r'bytes=0-(\d+)', r.headers.get('Range', ''))
-                    offset = int(match.group(1)) + 1 if match else 0
-                    failures = 0
-                    continue
-                if r.status_code not in TRANSIENT_HTTP:
-                    raise RuntimeError('YouTube upload HTTP ' + str(r.status_code) +
-                                       '; comprobar YouTube Studio antes de reintentar')
-            except (requests.Timeout, requests.ConnectionError):
-                pass
-            failures += 1
-            if failures > 7:
-                raise RuntimeError('YouTube sesión de subida incierta; revisión manual necesaria')
-            time.sleep(min(2 ** failures, 30))
-            try:
-                check = HTTP.put(url, headers={
-                    'Authorization': 'Bearer ' + token,
-                    'Content-Length': '0',
-                    'Content-Range': f'bytes */{total}'}, timeout=60,
-                    allow_redirects=False)
-            except requests.RequestException as e:
-                raise RuntimeError('No se pudo consultar la sesión de YouTube; resultado incierto') from e
-            if check.status_code in (200, 201):
-                video_id = str(check.json().get('id') or '')
-                if re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
-                    return video_id
-            if check.status_code != 308:
-                raise RuntimeError('YouTube no confirmó el estado de la subida; resultado incierto')
-            match = re.search(r'bytes=0-(\d+)', check.headers.get('Range', ''))
-            offset = int(match.group(1)) + 1 if match else 0
-    raise RuntimeError('YouTube no confirmó carga completa')
+                r=HTTP.put(url,headers={'Authorization':'Bearer '+token,'Content-Type':'video/mp4','Content-Range':f'bytes {offset}-{offset+len(chunk)-1}/{total}'},data=chunk,timeout=240,allow_redirects=False)
+            except (requests.Timeout,requests.ConnectionError): r=None
+            if r is None or r.status_code in TRANSIENT:
+                failures+=1
+                if failures>7: raise RuntimeError('Subida YouTube incierta')
+                time.sleep(min(30,2**failures)); r=HTTP.put(url,headers={'Authorization':'Bearer '+token,'Content-Length':'0','Content-Range':f'bytes */{total}'},timeout=60,allow_redirects=False)
+            if r.status_code in (200,201):
+                mid=str(r.json().get('id',''))
+                if not re.fullmatch(r'[A-Za-z0-9_-]{11}',mid): raise RuntimeError('YouTube ID inválido')
+                target.update(id=mid,url='https://www.youtube.com/watch?v='+mid,status='published',requested_privacy=yt_privacy()); persist()
+                try:
+                    item=api('GET',YT+'/videos',token,params={'part':'status,processingDetails','id':mid})['items'][0]; target.update(actual_privacy=item['status'].get('privacyStatus'),processing_status=item.get('processingDetails',{}).get('processingStatus')); persist()
+                except Exception as e: log('Estado YouTube no verificado',str(e)[:120])
+                return mid
+            if r.status_code!=308: raise RuntimeError(f'YouTube HTTP {r.status_code}: revisar sesión')
+            m=re.search(r'bytes=0-(\d+)',r.headers.get('Range','')); offset=int(m.group(1))+1 if m else 0; stalls=stalls+1 if offset<=prev else 0
+            if stalls>7 or not 0<=offset<=total: raise RuntimeError('Subida YouTube sin progreso')
+    raise RuntimeError('YouTube sin ID confirmado')
 
-
-def yt_check_status(video_id, token):
-    r = HTTP.get(YOUTUBE_API + '/videos',
-                 headers={'Authorization': 'Bearer ' + token},
-                 params={'part': 'status,processingDetails', 'id': video_id}, timeout=45)
-    if not r.ok:
-        return {'status_check_error': 'HTTP ' + str(r.status_code)}
-    items = r.json().get('items') or []
-    if not items:
-        return {'status_check_error': 'Video todavía no visible en consulta API'}
-    data = items[0]
-    return {'actual_privacy': data.get('status', {}).get('privacyStatus', 'unknown'),
-            'processing_status': data.get('processingDetails', {}).get('processingStatus', 'unknown')}
-
-
-def make_youtube_video(original):
-    dest = OUT / 'sismonauta_etas_youtube_16x9.mp4'
-    vf = ('[0:v]split=2[bgsource][fgsource];'
-          '[bgsource]scale=1280:720:force_original_aspect_ratio=increase,'
-          'crop=1280:720,boxblur=25:8,eq=brightness=-0.24[bg];'
-          '[fgsource]scale=-2:720[fg];'
-          '[bg][fg]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[v]')
-    ffmpeg('-i', original, '-filter_complex', vf, '-map', '[v]', '-map', '0:a:0',
-           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-r', str(FPS),
-           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
-           '-movflags', '+faststart', dest)
-    data = probe(dest)
-    vs = next(x for x in data['streams'] if x.get('codec_type') == 'video')
-    if (vs.get('width'), vs.get('height')) != (1280, 720):
-        raise RuntimeError('Video horizontal YouTube incorrecto')
-    return dest
-
-
-def publish_youtube(movie, meta, target, persist, token, kind):
-    if target.get('status') in ('uncertain', 'published'):
-        raise RuntimeError('YouTube ' + kind + ': estado previo requiere revisión; no duplicar carga')
-    fecha_actual = datetime.now(ZoneInfo(COUNTRY_TZ)).strftime('%d/%m/%Y')
-    pais = str(meta.get('country') or COUNTRY_NAME).strip()
-    title = f'Actualización Riesgo Sísmico {pais} {fecha_actual}'
-    if len(title) > 100:
-        raise RuntimeError('Título de YouTube supera los 100 caracteres')
-    target.update(status='uncertain', requested_privacy=yt_privacy(),
-                  file=str(movie), title=title)
-    persist()
-    mid = yt_resumable_upload(movie, title, caption(meta), token,
-                              short=(kind == 'short'))
-    target.update(status='published', id=mid,
-                  url='https://www.youtube.com/watch?v=' + mid,
-                  uploaded_at=utcnow())
-    target.update(yt_check_status(mid, token))
-    persist()
-    log('YOUTUBE', kind.upper(), 'CARGADO:', mid,
-        'privacidad:', target.get('actual_privacy', 'no confirmada'))
-
-
-def caption(metadata):
-    cutoff = pd.Timestamp(metadata['cutoff_utc'])
-    if cutoff.tzinfo is None:
-        cutoff = cutoff.tz_localize('UTC')
-    local = cutoff.tz_convert(COUNTRY_TZ)
-    day, clock = local.strftime('%d/%m/%Y'), local.strftime('%H:%M')
-    mag = float(metadata['magnitude_target'])
-    return (f'🌎 SISMONAUTA | Actualización: {day}, {clock} h ({COUNTRY_NAME})\n\n'
-            'ETAS (Epidemic-Type Aftershock Sequence) es un modelo estadístico '
-            'que evalúa la tasa sísmica de fondo y la influencia temporal de los '
-            'terremotos, permitiendo explorar patrones de actividad sísmica.\n\n'
-            'El mapa de la izquierda muestra la probabilidad modelada por celda '
-            'para las próximas 24 horas. El mapa derecho muestra las zonas con '
-            'mayor aumento respecto al inicio del período analizado. '
-            f'Umbral analizado: magnitud M≥{mag:.2f}.\n\n'
-            '⚠️ IMPORTANTE: ETAS es un modelo experimental. No constituye una '
-            'predicción de terremotos ni una alerta sísmica oficial.\n\n'
-            f'#Sismonauta #{COUNTRY_NAME.replace("é", "e").replace("ú", "u")} '
-            '#Sismologia #ETAS #Terremotos #Ciencia')
-
-
-def main():
-    global OUT
-    parser = argparse.ArgumentParser(description='SISMONAUTA ETAS multipaís unificado')
-    parser.add_argument('--out', default=os.getenv('ETAS_OUTPUT_DIR', 'output_etas'))
-    parser.add_argument('--publish', action='store_true',
-                        help='Publicar en Instagram, Facebook y YouTube')
-    parser.add_argument('--country', default='',
-                        help='Sobrescribir país (Chile, México, Perú, Colombia)')
-    parser.add_argument('--test-rotation', action='store_true',
-                        help='Comprobar configuración de cuatro países sin red')
-    parser.add_argument('--original', default='', help=argparse.SUPPRESS)
-    parser.add_argument('--test-narration', action='store_true',
-                        help='Probar ciudad y distancia en speech sin acceder a la red')
-    args = parser.parse_args()
-    if args.test_narration:
-        test_narration()
-        return
-    if args.test_rotation:
-        assert [c[0] for c in COUNTRY_ROTATION] == ['Chile', 'México', 'Perú', 'Colombia']
-        assert len({c[1] for c in COUNTRY_ROTATION}) == 4
-        assert country_by_name('Mexico')[1] == 'MEX'
-        log('ROTACIÓN DE CUATRO PAÍSES VALIDADA')
-        return
-    OUT = Path(args.out).resolve()
-    OUT.mkdir(parents=True, exist_ok=True)
-    binary('ffmpeg')
-    binary('ffprobe')
-    run_id = os.getenv('GITHUB_RUN_ID') or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')
-    # Se crea recibo aun si falla la selección/lectura inicial de GitHub.
-    receipt = {'status': 'starting', 'country': None, 'created_at': utcnow(),
-               'run_id': run_id, 'selection_origin': None,
-               'targets': {'instagram': {'status': 'pending'},
-                           'facebook': {'status': 'pending'},
-                           'youtube_short': {'status': 'pending'},
-                           'youtube_video': {'status': 'pending'}}}
-    individual_path = state_path(run_id)
-
+def run_country(country,origin,root,run_id,publish):
+    name,iso,tz=country; out=(root if publish else root/'preview')/iso/run_id; out.mkdir(parents=True,exist_ok=True); record=out/'estado_publicacion.json'; remote=f'sismonauta_etas/runs_v7/{iso}/{run_id}.json'; scientific_path=f'sismonauta_etas/science_v7/{iso}/{run_id}.json'
+    targets=('instagram','facebook','youtube_short','youtube_video'); existing=None
+    if publish: existing,_=state_read(remote)
+    receipt=existing or {'run_id':run_id,'country':name,'iso':iso,'selection_origin':origin,'created_at':now(),'status':'starting','targets':{k:{'status':'pending'} for k in targets}}
     def persist():
-        atomic_json(OUT / 'estado_publicacion.json', receipt)
-        if args.publish:
-            state_save(individual_path, receipt)
-
+        receipt['updated_at']=now(); atomic(record,receipt)
+        if publish: state_save(remote,receipt)
+    if existing and existing.get('status')=='published': log('Ejecución ya publicada:',iso,run_id); atomic(record,existing); return
+    if existing and any(t['status'] in ('uncertain','published') for t in existing['targets'].values()):
+        # No mezclar pronósticos generados en fechas diferentes ni repetir una carga ambigua.
+        atomic(record,existing); raise RuntimeError('Publicación anterior parcial o incierta: revisar recibo remoto y plataformas; no repetir automáticamente')
     try:
-        _, selection_origin = select_country(run_id, args.country)
-        receipt.update(country=COUNTRY_NAME, selection_origin=selection_origin)
-        if args.publish:
-            verify_accounts()
-            yt_access = yt_token()
-            yt_verify_channel(yt_access)
-            log('MODO PRUEBAS: múltiples publicaciones diarias permitidas.')
-            log('Registro individual:', individual_path)
-        receipt['status'] = 'generating'
-        persist()
-        video, metadata = run_scientific_etas()
-        duration = float(probe(video)['format']['duration'])
-        if not 3 <= duration <= 900:
-            raise RuntimeError(f'Duración no compatible con Reel: {duration:.1f}s')
-        receipt.update({'duration_seconds': duration, 'video_file': str(video),
-                        'scientific': {key: metadata[key]
-                                       for key in ('snapshots', 'mc', 'b', 'magnitude_target')}})
-        persist()
-        reel = make_reel(video)
-        receipt['reel_file'] = str(reel)
-        if not args.publish:
-            receipt['status'] = 'preview_only'
-            persist()
-            log('VISTA PREVIA:', video, '| Reel:', reel)
-            return
-        receipt['status'] = 'publishing'
-        persist()
-        errors = []
-        destinations = [('instagram', publish_instagram, reel),
-                        ('facebook', publish_facebook, video)]
-        for name, callback, filepath in destinations:
-            target = receipt['targets'][name]
+        persist(); yt=verify_accounts() if publish else None; receipt['status']='generating'; persist()
+        cutoff=pd.Timestamp.now(tz='UTC').floor('min'); region=Region(country); df=catalog(region,cutoff,root/'catalog_cache'/iso); end=cutoff-pd.Timedelta(hours=24); training=df[df.time<end]; mc,b=estimate_mc_b(training); mag=max(REQUESTED_M,mc); theta=fit_etas(training,mc,end); spatial,scores=tune_spatial(region,training,mc,theta); times,maps,info,diag=evolution(region,df,theta,mc,b,mag,cutoff,spatial)
+        meta={'country':name,'iso':iso,'cutoff_utc':str(cutoff),'cutoff_local':cutoff.tz_convert(tz).strftime('%d/%m/%Y %H:%M %Z'),'start_catalog':START,'events_catalog':len(df),'mc':mc,'b':b,'magnitude_target':mag,'etas_parameters':theta,'spatial_parameters':spatial,'spatial_candidate_scores':scores,'grid_degrees':region.step,'grid_cells':int(region.xx.size),'active_cells':int(region.mask.sum()),'snapshots':25,'final':info[-1],'hourly_maxima':info,'diagnostics':diag,'city_source':region.city_source,'disclaimer':DISCLAIMER,'limitations':['Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente','No modela cascadas futuras indirectas; transformación Poisson aproximada','Profundidad conservada en catálogo pero no utilizada en el modelo','No constituye medición de riesgo ni probabilidad municipal']}
+        atomic(out/'modelo_etas_resultados.json',meta); np.savez_compressed(out/'mapas_etas.npz',maps=maps,times_utc=times.asi8,lats=region.lats,lons=region.lons,mask=region.mask)
+        if publish: state_save(scientific_path,meta)
+        original=create_video(region,times,maps,info,out); reel,horizontal=make_formats(original,out); sec=duration(original); receipt.update(duration_seconds=sec,scientific_path=scientific_path if publish else None,scientific={'mc':mc,'b':b,'magnitude_target':mag,'snapshots':25,'distinct_max_coordinates':diag['distinct_max_coordinates'],'max_field_change_pp':diag['max_field_change_pp']},files=[str(p) for p in (original,reel,horizontal)])
+        if not publish: receipt['status']='preview_only'; persist(); return
+        if not 3<=sec<=900: raise RuntimeError('Duración fuera del límite interno para Reel')
+        receipt['status']='publishing'; persist(); errors=[]
+        for key,path in zip(targets,(reel,original,reel,horizontal)):
+            target=receipt['targets'][key]
             try:
-                callback(filepath, caption(metadata), target, persist)
-            except Exception as exc:
-                target['error'] = str(exc)[:400]
-                if target.get('status') != 'published':
-                    target['status'] = 'uncertain'
-                try:
-                    persist()
-                except Exception:
-                    log('No se pudo persistir fallo de', name)
-                    traceback.print_exc()
-                errors.append(name + ': ' + str(exc))
-        for name, kind, path in (('youtube_short', 'short', reel),
-                                 ('youtube_video', 'video', None)):
-            target = receipt['targets'][name]
-            try:
-                if kind == 'short' and duration > 180:
-                    raise RuntimeError('Duración mayor que 180 s: YouTube no clasificará este video como Short')
-                if kind == 'video':
-                    path = make_youtube_video(video)
-                publish_youtube(path, metadata, target, persist, yt_access, kind)
-            except Exception as exc:
-                target['error'] = str(exc)[:400]
-                if target.get('status') != 'published':
-                    target['status'] = 'uncertain'
-                try:
-                    persist()
-                except Exception:
-                    log('No se pudo persistir fallo de', name)
-                    traceback.print_exc()
-                errors.append(name + ': ' + str(exc))
-        if errors:
-            receipt['status'] = 'partial_or_uncertain'
-            persist()
-            raise RuntimeError(' | '.join(errors))
-        receipt['status'] = 'published'
-        persist()
-        log('PUBLICACIONES COMPLETADAS: Instagram, Facebook, YouTube Short y YouTube video')
-    except Exception as exc:
-        uncertain = any(t.get('status') in ('published', 'uncertain')
-                        for t in receipt['targets'].values())
-        if receipt['status'] != 'published':
-            receipt['status'] = 'partial_or_uncertain' if uncertain else 'error'
-        receipt['error'] = str(exc)[:500]
-        atomic_json(OUT / 'estado_publicacion.json', receipt)
-        log('ERROR:', str(exc))
-        traceback.print_exc()  # Ruta exacta y línea del fallo.
+                if key=='youtube_short' and sec>180: raise ValueError('Duración supera 180 s; no se subirá como Short')
+                target.update(status='uncertain',started_at=now()); persist()
+                if key=='instagram': mid=publish_ig(path,meta,target,persist,run_id)
+                elif key=='facebook': mid=publish_fb(path,meta)
+                else: mid=yt_upload(path,meta,yt,key=='youtube_short',target,persist)
+                if not mid: raise RuntimeError('Sin ID de publicación')
+                target.update(status='published',id=mid,uploaded_at=now()); persist(); log(iso,key,'aceptado',mid)
+            except Exception as e:
+                target['error']=str(e)[:400]; errors.append(key+': '+str(e)); persist(); traceback.print_exc()
+        receipt['status']='partial_or_uncertain' if errors else 'published'; persist()
+        if errors: raise RuntimeError(' | '.join(errors))
+    except Exception as e:
+        receipt['status']='partial_or_uncertain' if any(t['status'] in ('published','uncertain') for t in receipt['targets'].values()) else 'error'; receipt['error']=str(e)[:500]
+        try: persist()
+        except Exception: atomic(record,receipt); traceback.print_exc()
         raise
 
+def tests():
+    assert [country_by_name(x)[1] for x in ('Chile','Mexico','Peru','Colombia')]==['CHL','MEX','PER','COL']
+    sample={'prob_val':2.35,'prob_city':'Santiago','prob_dist':18.4,'prob_lat':-33.5,'prob_lon':-70.7,'mag':4.,'delta_points':[{'city':'Valparaíso','val':.0031}]}; a,b,c=narration('Chile',sample,sample); assert '18 kilómetros' in a and 'coincide' in a and 'Valparaíso' in b and 'comenta' in c
+    th={'K':.01,'alpha':.8,'c':.02,'p':1.2}; assert temporal_mass(np.array([.1]),np.array([4.]),3.,th)[0]>temporal_mass(np.array([1.]),np.array([4.]),3.,th)[0]
+    # Validar la rotación local a través de ejecuciones distintas, sin tocar GitHub.
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,{'GH_TOKEN':'','GITHUB_REPOSITORY':'','ETAS_COUNTRY_OVERRIDE':''}):
+        root=Path(td); assert [select_country(root,str(i),'')[0][1] for i in range(5)]==['CHL','MEX','PER','COL','CHL']; assert select_country(root,'1','')[0][1]=='MEX'
+    # Remote CAS simulation: persistent cursor, retries, explicit runs, exclusive lock.
+    store={}
+    def read_mock(path):
+        import copy
+        item=store.get(path)
+        return (copy.deepcopy(item[0]),item[1]) if item else (None,None)
+    def put_mock(path,data,sha):
+        import copy
+        _,current=read_mock(path)
+        if current!=sha: raise RuntimeError('HTTP 409')
+        store[path]=(copy.deepcopy(data),uuid.uuid4().hex)
+    with tempfile.TemporaryDirectory() as td, patch(__name__+'.state_read',side_effect=read_mock), patch(__name__+'.state_put',side_effect=put_mock):
+        root=Path(td)
+        for i,iso in enumerate(('CHL','MEX','PER','COL','CHL')):
+            with execution_lock(root,str(i),True):
+                assert select_country(root,str(i),'',True)[0][1]==iso
+                try:
+                    with execution_lock(root,'concurrent',True): pass
+                except RuntimeError: pass
+                else: raise AssertionError('Bloqueo concurrente no funcionó')
+        assert select_country(root,'1','',True)[0][1]=='MEX'
+        assert select_country(root,'manual','Colombia',True)[0][1]=='COL'
+        assert select_country(root,'6','',True)[0][1]=='MEX'
+        try:
+            with execution_lock(root,'failed',True):
+                assert select_country(root,'failed','',True)[0][1]=='PER'
+                raise ValueError('Fallo simulado')
+        except ValueError: pass
+        with execution_lock(root,'next',True):
+            assert select_country(root,'next','',True)[0][1]=='COL'
+        assert not store[LOCK_PATH][0]['active']
+    log('Pruebas unitarias básicas aprobadas')
 
-if __name__ == '__main__':
-    try:
-        main()
-    except Exception as exc:
-        print('SISMONAUTA ETAS ERROR:', str(exc), file=sys.stderr, flush=True)
-        sys.exit(1)
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--out',default=os.getenv('ETAS_OUTPUT_DIR','output_etas'))
+    p.add_argument('--country',default='',help='País manual; no avanza la rotación')
+    p.add_argument('--run-id',default='',help='Identificador estable de una activación externa')
+    p.add_argument('--publish',action='store_true')
+    p.add_argument('--test-rotation',action='store_true')
+    p.add_argument('--test-narration',action='store_true')
+    p.add_argument('--test',action='store_true')
+    args=p.parse_args()
+    if args.test or args.test_rotation or args.test_narration: tests(); return
+    if args.publish and not remote_enabled():
+        raise RuntimeError('Publicación requiere GH_TOKEN y GITHUB_REPOSITORY; no se permite rotación local')
+    root=Path(args.out).resolve(); root.mkdir(parents=True,exist_ok=True)
+    binary('ffmpeg'); binary('ffprobe')
+    run_id=args.run_id or os.getenv('ETAS_RUN_ID') or os.getenv('GITHUB_RUN_ID') or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',run_id): p.error('run_id inválido')
+    if os.getenv('ETAS_COUNTRY_OVERRIDE'):
+        log('AVISO: ETAS_COUNTRY_OVERRIDE se ignora; usar --country solo para pruebas manuales')
+    with execution_lock(root,run_id,args.publish):
+        c,origin=select_country(root,run_id,args.country,args.publish)
+        log('PAÍS ÚNICO:',c[0],origin,'run',run_id)
+        run_country(c,origin,root,run_id,args.publish)
+if __name__=='__main__':
+    try: main()
+    except Exception as e: log('SISMONAUTA ETAS ERROR:',e); traceback.print_exc(); sys.exit(1)
