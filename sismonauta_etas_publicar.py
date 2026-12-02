@@ -41,7 +41,7 @@ W,H=1080,1350; HORIZON=1.; MAX_GRID=15000
 ORIGINAL='ETAS_DOBLE_HEATMAP_CON_LIKE.mp4'; REEL='sismonauta_etas_reel_9x16.mp4'; HORIZONTAL='sismonauta_etas_youtube_16x9.mp4'
 GRAPH=os.getenv('META_GRAPH_VERSION','v25.0'); IG=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')+'/'+GRAPH
 FB='https://graph.facebook.com/'+GRAPH; GH='https://api.github.com'; YT='https://www.googleapis.com/youtube/v3'
-HTTP=requests.Session(); HTTP.headers['User-Agent']='Sismonauta-ETAS/7.1'; TRANSIENT={429,500,502,503,504}
+HTTP=requests.Session(); HTTP.headers['User-Agent']='Sismonauta-ETAS/7.2'; TRANSIENT={429,500,502,503,504}
 DISCLAIMER='Modelo experimental no calibrado prospectivamente. No constituye alerta ni predicción oficial.'
 
 def log(*a): print(*a,flush=True)
@@ -166,7 +166,9 @@ class Region:
         self.geom=unary_union([p for p in polys if p.area>=.025*largest]); x0,y0,x1,y1=self.geom.bounds
         self.bounds=(x0-2.5,x1+2.5,y0-2.5,y1+2.5); x0,x1,y0,y1=self.bounds
         self.step=max(.20,math.sqrt((x1-x0)*(y1-y0)/MAX_GRID)); self.lons=np.arange(x0,x1+self.step/2,self.step); self.lats=np.arange(y0,y1+self.step/2,self.step)
-        self.xx,self.yy=np.meshgrid(self.lons,self.lats); area=prep(self.geom.buffer(2.5)); self.mask=np.array([area.covers(Point(x,y)) for x,y in zip(self.xx.ravel(),self.yy.ravel())]).reshape(self.xx.shape)
+        self.xx,self.yy=np.meshgrid(self.lons,self.lats)
+        # Dominio rectangular completo, incluidos océano y países vecinos.
+        self.mask=np.ones(self.xx.shape,dtype=bool)
         self.city_source='GeoNames cities15000'; self.load_cities(); log(self.name,'celdas',self.xx.size,'malla',self.step)
     def load_cities(self):
         try:
@@ -222,7 +224,7 @@ def catalog(region,cutoff,cache):
     df=pd.concat(frames,ignore_index=True); df.time=pd.to_datetime(df.time,utc=True,errors='coerce',format='mixed')
     for k in ('latitude','longitude','mag','depth'): df[k]=pd.to_numeric(df[k],errors='coerce')
     df=df.dropna(subset=['time','latitude','longitude','mag','id']); df=df[(df.time<cutoff)&(df.mag>=DOWNLOAD_M)]
-    area=prep(region.geom.buffer(2.5)); keep=[area.covers(Point(x,y)) for x,y in zip(df.longitude,df.latitude)]
+    keep=df.longitude.between(x0,x1)&df.latitude.between(y0,y1)
     df=df.loc[keep].drop_duplicates('id').sort_values('time').reset_index(drop=True)
     if len(df)<200: raise RuntimeError('Catálogo insuficiente')
     log('Eventos',region.iso,len(df)); return df
@@ -330,9 +332,22 @@ def draw_snapshot(region,stamp,index,p,baseline,info,clims,dmax,work,initial_max
     local=stamp.tz_convert(region.tz); fig.text(.5,.966,f'SISMONAUTA | {region.name.upper()}',ha='center',fontsize=19,fontweight='bold',color='#19374B')
     fig.text(.5,.935,f'{local:%d/%m/%Y %H:%M %Z} · Evaluación {index+1}/25 · Horizonte 24 h',ha='center',fontsize=12,color='#19374B')
     fig.text(.5,.908,f'M ≥ {info["mag"]:.1f} · Máximo inicial {initial_max:.6f}% · Actual {info["prob_val"]:.6f}%',ha='center',fontsize=11,color='#19374B')
-    for j,(data,title,norm,label) in enumerate(((p*100,'PROBABILIDAD MODELADA',LogNorm(*clims),'Probabilidad por celda (%)'),(np.maximum(delta,0),'AUMENTO DE PROBABILIDAD',PowerNorm(.5,vmin=0,vmax=dmax),'Aumento desde inicio (pp)'))):
-        x=.055+j*.47; ax=fig.add_axes([x,.29,.42,.55],projection=ccrs.PlateCarree()); axes.append(ax); ax.set_extent(region.bounds,crs=ccrs.PlateCarree()); ax.set_facecolor('#DFEAF1'); ax.add_feature(cfeature.LAND.with_scale('110m'),facecolor='#EDE9E2'); ax.add_feature(cfeature.OCEAN.with_scale('110m'),facecolor='#DFEAF1'); masked=np.ma.masked_where(~region.mask|((data<=0) if j==0 else False),data)
-        mesh=ax.pcolormesh(region.lons,region.lats,masked,cmap='jet',norm=norm,shading='nearest',transform=ccrs.PlateCarree(),alpha=.95,zorder=2)
+    for j,(data,title,norm,label) in enumerate(((p*100,'PROBABILIDAD MODELADA',LogNorm(*clims,clip=True),'Probabilidad por celda (%) · escala log'),(np.maximum(delta,0),'AUMENTO DE PROBABILIDAD',PowerNorm(.5,vmin=0,vmax=dmax),'Aumento desde inicio (pp)'))):
+        x=.055+j*.47
+        ax=fig.add_axes([x,.29,.42,.55],projection=ccrs.PlateCarree()); axes.append(ax)
+        ax.set_extent(region.bounds,crs=ccrs.PlateCarree())
+        cmap=plt.get_cmap('jet').copy()
+        ax.set_facecolor(cmap(0.0))
+        # No hay capas LAND/OCEAN opacas por encima del campo calculado.
+        # El piso logarítmico afecta únicamente la presentación, no el modelo.
+        data=np.asarray(data,dtype=np.float64)
+        if not np.isfinite(data).all(): raise RuntimeError('Campo cartográfico no finito')
+        display=np.maximum(data,clims[0]) if j==0 else np.maximum(data,0.)
+        xe=np.r_[region.lons-region.step/2,region.lons[-1]+region.step/2]
+        ye=np.r_[region.lats-region.step/2,region.lats[-1]+region.step/2]
+        # Cubrir exactamente toda la extensión visible, incluso los bordes.
+        xe[0],xe[-1]=region.bounds[:2]; ye[0],ye[-1]=region.bounds[2:]
+        mesh=ax.pcolormesh(xe,ye,display,cmap=cmap,norm=norm,shading='flat',transform=ccrs.PlateCarree(),alpha=1.,zorder=5)
         for key,width in [('coast',1.1),('border',.8),('state',.4)]:
             if region.detail().get(key): ax.add_geometries(region.layers[key],ccrs.PlateCarree(),facecolor='none',edgecolor='#203747',linewidth=width,zorder=15)
         if not region.detail().get('coast'): ax.coastlines('110m',linewidth=.8,zorder=15)
@@ -346,7 +361,7 @@ def draw_snapshot(region,stamp,index,p,baseline,info,clims,dmax,work,initial_max
     for rank,q in enumerate(info['delta_points'],1):
         axes[1].scatter(q['lon'],q['lat'],s=75,facecolor='none',edgecolor='white',linewidth=2,zorder=25); axes[1].annotate(str(rank),(q['lon'],q['lat']),xytext=(12,12),textcoords='offset points',color='white',weight='bold',bbox={'boxstyle':'circle','facecolor':'#19374B'},zorder=26); fig.text(.54,.146-(rank-1)*.023,f'{rank}. {q["city"][:25]} · {q["val"]:+.6f} pp',fontsize=8.5,color='#19374B')
     if not info['delta_points']: fig.text(.54,.135,'Sin aumentos positivos',fontsize=10,color='#19374B')
-    fig.text(.5,.045,'MODELO EXPERIMENTAL · NO ES ALERTA SÍSMICA',ha='center',fontsize=11,fontweight='bold',color='#A13A33'); fig.text(.5,.024,'USGS · Natural Earth · GeoNames | Celdas y zona marítima de estudio',ha='center',fontsize=8,color='#415B6D')
+    fig.text(.5,.045,'MODELO EXPERIMENTAL · NO ES ALERTA SÍSMICA',ha='center',fontsize=11,fontweight='bold',color='#A13A33'); fig.text(.5,.024,'USGS · Natural Earth · GeoNames | Dominio rectangular: tierra y océano',ha='center',fontsize=8,color='#415B6D')
     off=work/f'{index:03d}_off.png'; on=work/f'{index:03d}_on.png'; fig.savefig(off,dpi=100)
     for ax,lon,lat in [(axes[0],info['prob_lon'],info['prob_lat'])]+[(axes[1],q['lon'],q['lat']) for q in info['delta_points']]: ax.scatter(lon,lat,s=190,marker='*',c='#FFE55B',edgecolors='#142B3A',linewidths=1.2,zorder=40)
     fig.savefig(on,dpi=100); plt.close(fig); return on,off
@@ -514,7 +529,7 @@ def run_country(country,origin,root,run_id,publish):
     try:
         persist(); yt=verify_accounts() if publish else None; receipt['status']='generating'; persist()
         cutoff=pd.Timestamp.now(tz='UTC').floor('min'); region=Region(country); df=catalog(region,cutoff,root/'catalog_cache'/iso); end=cutoff-pd.Timedelta(hours=24); training=df[df.time<end]; mc,b=estimate_mc_b(training); mag=max(REQUESTED_M,mc); theta=fit_etas(training,mc,end); spatial,scores=tune_spatial(region,training,mc,theta); times,maps,info,diag=evolution(region,df,theta,mc,b,mag,cutoff,spatial)
-        meta={'country':name,'iso':iso,'cutoff_utc':str(cutoff),'cutoff_local':cutoff.tz_convert(tz).strftime('%d/%m/%Y %H:%M %Z'),'start_catalog':START,'events_catalog':len(df),'mc':mc,'b':b,'magnitude_target':mag,'etas_parameters':theta,'spatial_parameters':spatial,'spatial_candidate_scores':scores,'grid_degrees':region.step,'grid_cells':int(region.xx.size),'active_cells':int(region.mask.sum()),'snapshots':25,'final':info[-1],'hourly_maxima':info,'diagnostics':diag,'city_source':region.city_source,'disclaimer':DISCLAIMER,'limitations':['Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente','No modela cascadas futuras indirectas; transformación Poisson aproximada','Profundidad conservada en catálogo pero no utilizada en el modelo','No constituye medición de riesgo ni probabilidad municipal']}
+        meta={'country':name,'iso':iso,'cutoff_utc':str(cutoff),'cutoff_local':cutoff.tz_convert(tz).strftime('%d/%m/%Y %H:%M %Z'),'start_catalog':START,'events_catalog':len(df),'mc':mc,'b':b,'magnitude_target':mag,'etas_parameters':theta,'spatial_parameters':spatial,'spatial_candidate_scores':scores,'grid_degrees':region.step,'grid_cells':int(region.xx.size),'active_cells':int(region.mask.sum()),'spatial_domain':'full_rectangle_land_ocean','domain_bounds':list(region.bounds),'snapshots':25,'final':info[-1],'hourly_maxima':info,'diagnostics':diag,'city_source':region.city_source,'disclaimer':DISCLAIMER,'limitations':['Ajuste temporal ETAS con distribución espacial aproximada; selección retrospectiva no independiente','No modela cascadas futuras indirectas; transformación Poisson aproximada','Profundidad conservada en catálogo pero no utilizada en el modelo','No constituye medición de riesgo ni probabilidad municipal']}
         atomic(out/'modelo_etas_resultados.json',meta); np.savez_compressed(out/'mapas_etas.npz',maps=maps,times_utc=times.asi8,lats=region.lats,lons=region.lons,mask=region.mask)
         if publish: state_save(scientific_path,meta)
         original=create_video(region,times,maps,info,out); reel,horizontal=make_formats(original,out); sec=duration(original); receipt.update(duration_seconds=sec,scientific_path=scientific_path if publish else None,scientific={'mc':mc,'b':b,'magnitude_target':mag,'snapshots':25,'distinct_max_coordinates':diag['distinct_max_coordinates'],'max_field_change_pp':diag['max_field_change_pp']},files=[str(p) for p in (original,reel,horizontal)])
