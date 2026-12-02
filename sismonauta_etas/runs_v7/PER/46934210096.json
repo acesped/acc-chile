@@ -26,13 +26,15 @@
       "started_at": "2026-12-02T17:46:08.370328+00:00",
       "id": "z0fsnkFiD-E",
       "url": "https://www.youtube.com/watch?v=z0fsnkFiD-E",
-      "requested_privacy": "private"
+      "requested_privacy": "private",
+      "actual_privacy": "private",
+      "processing_status": "processing"
     },
     "youtube_video": {
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:46:11.402174+00:00",
+  "updated_at": "2026-12-02T17:46:13.039528+00:00",
   "duration_seconds": 55.125,
   "scientific_path": "sismonauta_etas/science_v7/PER/46934210096.json",
   "scientific": {
