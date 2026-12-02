@@ -7,7 +7,8 @@
   "targets": {
     "instagram": {
       "status": "uncertain",
-      "release_id": "466176718"
+      "release_id": "466176718",
+      "video_url": "https://github.com/acesped/acc-chile/releases/download/sismonauta-etas-20261202-110232-46866833708/sismonauta_etas_reel_9x16.mp4"
     },
     "facebook": {
       "status": "pending"
