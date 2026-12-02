@@ -16,7 +16,8 @@
       "uploaded_at": "2026-12-02T17:05:14.740982+00:00"
     },
     "facebook": {
-      "status": "pending"
+      "status": "uncertain",
+      "started_at": "2026-12-02T17:05:16.119023+00:00"
     },
     "youtube_short": {
       "status": "pending"
@@ -25,7 +26,7 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:05:14.741001+00:00",
+  "updated_at": "2026-12-02T17:05:16.119042+00:00",
   "duration_seconds": 71.542,
   "scientific_path": "sismonauta_etas/science_v7/CHL/46930560651.json",
   "scientific": {
