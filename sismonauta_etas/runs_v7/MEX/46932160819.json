@@ -8,7 +8,8 @@
   "targets": {
     "instagram": {
       "status": "uncertain",
-      "started_at": "2026-12-02T17:14:10.114112+00:00"
+      "started_at": "2026-12-02T17:14:10.114112+00:00",
+      "release_id": "466644941"
     },
     "facebook": {
       "status": "pending"
@@ -20,7 +21,7 @@
       "status": "pending"
     }
   },
-  "updated_at": "2026-12-02T17:14:10.114133+00:00",
+  "updated_at": "2026-12-02T17:14:12.398050+00:00",
   "duration_seconds": 73.333333,
   "scientific_path": "sismonauta_etas/science_v7/MEX/46932160819.json",
   "scientific": {
