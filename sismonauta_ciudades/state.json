@@ -1214,6 +1214,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261202_0000262.jpg"
+    },
+    "emsc_20261202_0000286": {
+      "magnitude": 4.0,
+      "place": "VERACRUZ, MEXICO",
+      "time": "2026-12-02T18:56:24+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261202_0000286.jpg"
     }
   }
 }
