@@ -2111,6 +2111,16 @@
       "angle": "significado",
       "time": "2026-12-03T03:01:28.676901+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-bdd3750b7047",
+      "topic": "riesgo:prediccion:precision",
+      "topic_key": "prediccion",
+      "title": "¿Cómo hablar con precisión científica de las predicciones sísmicas?",
+      "style": "microdocumental",
+      "angle": "precision",
+      "time": "2026-12-03T11:01:48.346849+00:00",
+      "status": "publicado"
     }
   ]
 }
