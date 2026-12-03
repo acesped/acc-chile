@@ -3661,8 +3661,9 @@
       "topic": "riesgo:prediccion:precision",
       "topic_key": "prediccion",
       "title": "¿Cómo hablar con precisión científica de las predicciones sísmicas?",
-      "reel": "enviando",
-      "updated_at": "2026-12-03T11:01:53.697990+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-03T11:02:54.589957+00:00",
+      "reel_id": "18001983996279604"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
