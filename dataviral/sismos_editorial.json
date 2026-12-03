@@ -2101,6 +2101,16 @@
       "angle": "explicacion",
       "time": "2026-12-02T19:02:17.690848+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-9d7644c18656",
+      "topic": "geologia:valle_rift:significado",
+      "topic_key": "valle_rift",
+      "title": "¿Qué nos enseña los valles de rift?",
+      "style": "pregunta_respuesta",
+      "angle": "significado",
+      "time": "2026-12-03T03:01:28.676901+00:00",
+      "status": "publicado"
     }
   ]
 }
