@@ -3656,6 +3656,13 @@
       "youtube_short": "publicado",
       "youtube_short_id": "w-xJHSxdIMA",
       "youtube_video": "aplazado"
+    },
+    "sismos-bdd3750b7047": {
+      "topic": "riesgo:prediccion:precision",
+      "topic_key": "prediccion",
+      "title": "¿Cómo hablar con precisión científica de las predicciones sísmicas?",
+      "reel": "enviando",
+      "updated_at": "2026-12-03T11:01:53.697990+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
