@@ -5637,8 +5637,10 @@
           "status": "pending"
         },
         "instagram": {
+          "id": "17924841726234260",
+          "published_at": "2026-12-03T03:02:35.722619+00:00",
           "started_at": "2026-12-03T03:02:16.197607+00:00",
-          "status": "uncertain"
+          "status": "published"
         }
       }
     },
