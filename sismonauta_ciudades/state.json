@@ -1353,6 +1353,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261203_0000125.jpg"
+    },
+    "emsc_20261203_0000249": {
+      "magnitude": 4.3,
+      "place": "OFF COAST OF COSTA RICA",
+      "time": "2026-12-03T16:39:23+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261203_0000249.jpg"
     }
   }
 }
