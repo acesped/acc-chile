@@ -1260,6 +1260,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261202_0000319.jpg"
+    },
+    "emsc_20261203_0000011": {
+      "magnitude": 4.4,
+      "place": "OFFSHORE CHIAPAS, MEXICO",
+      "time": "2026-12-03T01:02:28.334000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261203_0000011.jpg"
     }
   }
 }
