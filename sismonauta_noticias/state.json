@@ -5605,6 +5605,42 @@
         }
       }
     },
+    "ee6e14f6929179b4f7bc": {
+      "article": {
+        "category": "espacio",
+        "date": "2026-12-01T16:13:32+00:00",
+        "description": "Una extensión de estrellas brilla en un arcoíris de colores en esta imagen del 25 de noviembre de 2026, del Telescopio Espacial Hubble de la NASA. Esta imagen, junto con otras dos, se centra en un área del cielo hacia el bulto galáctico, una región esférica densamente empaquetada de estrellas que rodea el centro del disco de una galaxia. Estas observaciones del Hubble […]",
+        "explanation": "**Hubble Detecta Mar de Estrellas**\n\nEl Telescopio Espacial Hubble ha capturado una impresionante imagen de un área del cielo que muestra un mar de estrellas brillando en una variedad de colores. Esta observación, realizada el 25 de noviembre de 2026, se centra en la región del bulto galáctico, un área densamente poblada de estrellas que rodea el centro del disco de una galaxia.\n\nLas imágenes obtenidas por Hubble son parte de un estudio más amplio que tiene como objetivo preparar el terreno para las futuras observaciones del Telescopio Espacial Nancy Grace Roman. Este nuevo telescopio buscará caracterizar las estrellas en esta región y también explorar la posibilidad de encontrar exoplanetas.\n\nLos resultados de estas observaciones son cruciales para los astrónomos, ya que les permitirán interpretar mejor los datos que se obtendrán con el Roman Space Telescope. La información recopilada podría ofrecer nuevos conocimientos sobre la formación estelar y la dinámica de las galaxias, así como sobre la búsqueda de mundos fuera de nuestro sistema solar.",
+        "id": "ee6e14f6929179b4f7bc",
+        "image_headline": "El telescopio Hubble capturó una imagen de un mar de estrellas en el bulto galáctico, crucial para futuras observaciones.",
+        "lang": "en",
+        "original_title": "Hubble Spots Sea of Stars",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "NASA, ESA, and S. Terry (University of Maryland); Image Processing: G. Kober (NASA/Catholic University of America) An expanse of stars gleams in a rainbow of colors in this Nov. 25, 2026, image from NASA’s Hubble Space Telescope. This image, along with two others , focuses on an area of sky toward the galactic bulge, a densely packed, spherical region of stars that surrounds the center of a galaxy’s disk. These Hubble observations are part of a survey that will help researchers better interpret upcoming Nancy Grace Roman Space Telescope observations as they seek to characterize the stars and search for exoplanets in this busy region of our galaxy. Image credit: NASA, ESA, and S. Terry (University of Maryland); Image Processing: G. Kober (NASA/Catholic University of America)",
+        "title": "Hubble Detecta Mar de Estrellas",
+        "url": "https://www.nasa.gov/image-article/hubble-spots-sea-of-stars/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIA ESPACIAL\n\nEl telescopio Hubble capturó una imagen de un mar de estrellas en el bulto galáctico, crucial para futuras observaciones.\n\nEl Telescopio Espacial Hubble ha capturado una impresionante imagen de un área del cielo que muestra un mar de estrellas brillando en una variedad de colores. Esta observación, realizada el 25 de noviembre de 2026, se centra en la región del bulto galáctico, un área densamente poblada de estrellas que rodea el centro del disco de una galaxia. Las imágenes obtenidas por Hubble son parte de un estudio más amplio que tiene como objetivo preparar el terreno para las futuras observaciones del Telescopio Espacial Nancy Grace Roman. Este nuevo telescopio buscará caracterizar las estrellas en esta región y también explorar la posibilidad de encontrar exoplanetas. Los resultados de estas observaciones son cruciales para los astrónomos, ya que les permitirán interpretar mejor los datos que se obtendrán con el Roman Space Telescope. La información recopilada podría ofrecer nuevos conocimientos sobre la formación estelar y la dinámica de las galaxias, así como sobre la búsqueda de mundos fuera de nuestro sistema solar.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Espacio #Astronomia #NASA #ExploracionEspacial",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "NASA Earth from space",
+        "sha256": "8de3ef4a2db60572292b972b00a3036dcddc85192014c56860e10a4ed755c2c0",
+        "source": "https://commons.wikimedia.org/wiki/File:The_Earth_from_the_Moon_(LROC192_-_earth_thumb).png",
+        "title": "File:The Earth from the Moon (LROC192 - earth thumb).png",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/The_Earth_from_the_Moon_%28LROC192_-_earth_thumb%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/ee6e14f6929179b4f7bc.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "ef7befc67e34fd816066": {
       "article": {
         "category": "desastres",
