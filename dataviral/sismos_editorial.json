@@ -2121,6 +2121,16 @@
       "angle": "precision",
       "time": "2026-12-03T11:01:48.346849+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-26a084120c80",
+      "topic": "tsunamis:retroceso_mar:sintesis",
+      "topic_key": "retroceso_mar",
+      "title": "¿Qué es lo esencial que debes saber de el retroceso del mar?",
+      "style": "mito_realidad",
+      "angle": "sintesis",
+      "time": "2026-12-03T19:01:33.434690+00:00",
+      "status": "publicado"
     }
   ]
 }
