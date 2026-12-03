@@ -1376,6 +1376,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261203_0000249.jpg"
+    },
+    "emsc_20261203_0000276": {
+      "magnitude": 5.0,
+      "place": "PANAMA",
+      "time": "2026-12-03T17:42:52.208000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261203_0000276.jpg"
     }
   }
 }
