@@ -3684,6 +3684,13 @@
       "facebook_reel_id": "1472557640881571",
       "facebook_story": "publicado",
       "facebook_story_id": "1693676485602545"
+    },
+    "sismos-52ac7fdee72e": {
+      "topic": "ondas:ondas_s:relieve",
+      "topic_key": "ondas_s",
+      "title": "¿Qué relación guarda el paisaje con las ondas S?",
+      "reel": "enviando",
+      "updated_at": "2026-12-04T03:01:49.252094+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
