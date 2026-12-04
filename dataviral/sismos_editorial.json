@@ -2131,6 +2131,16 @@
       "angle": "sintesis",
       "time": "2026-12-03T19:01:33.434690+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-52ac7fdee72e",
+      "topic": "ondas:ondas_s:relieve",
+      "topic_key": "ondas_s",
+      "title": "¿Qué relación guarda el paisaje con las ondas S?",
+      "style": "pregunta_respuesta",
+      "angle": "relieve",
+      "time": "2026-12-04T03:01:46.459566+00:00",
+      "status": "publicado"
     }
   ]
 }
