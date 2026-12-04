@@ -3708,7 +3708,7 @@
       "topic_key": "retroceso_mar",
       "title": "¿Qué detalle suele pasar inadvertido sobre el retroceso del mar?",
       "reel": "publicado",
-      "updated_at": "2026-12-04T11:03:55.435778+00:00",
+      "updated_at": "2026-12-04T11:04:23.931884+00:00",
       "reel_id": "17995213901865705",
       "story": "publicado",
       "story_id": "18111993539358741",
@@ -3717,7 +3717,8 @@
       "facebook_story": "publicado",
       "facebook_story_id": "1083298141392529",
       "youtube_short": "publicado",
-      "youtube_short_id": "9xLe9Yt6kjk"
+      "youtube_short_id": "9xLe9Yt6kjk",
+      "youtube_video": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
