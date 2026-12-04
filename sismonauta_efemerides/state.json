@@ -129,6 +129,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-04:45a611e5a9f3bbfa82": {
+      "caption": "UN DÍA COMO HOY, pero hace 69 años...\n\nEl 04/12/1957 ocurrió un terremoto de magnitud 8.1 en la zona de Mongolia. El registro histórico consigna 30 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-04T12:00:47.463314+00:00",
+      "event": {
+        "date": "1957-12-04",
+        "deaths": 30,
+        "depth_km": 33.0,
+        "fatalities_type": "total",
+        "id": "45a611e5a9f3bbfa82",
+        "latitude": 45.5,
+        "location": "MONGOLIA",
+        "longitude": 99.5,
+        "magnitude": 8.1,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/16118eed23545ee842bc5b1940a04740c1f2758b/sismonauta_efemerides/images/2026-12-04_45a611e5a9f3bbfa82.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
