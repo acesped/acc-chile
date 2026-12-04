@@ -154,7 +154,9 @@
           "status": "published"
         },
         "facebook_feed": {
-          "status": "pending"
+          "attempt_id": "42219e08b5b84d61ae8da1778f6fb4b3",
+          "attempted_at": "2026-12-04T12:01:13.690993+00:00",
+          "status": "uncertain"
         },
         "instagram": {
           "attempt_id": "edcc90a1e23842c09da06e35dc756e6e",
