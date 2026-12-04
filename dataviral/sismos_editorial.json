@@ -2141,6 +2141,16 @@
       "angle": "relieve",
       "time": "2026-12-04T03:01:46.459566+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a0f6d790d799",
+      "topic": "tsunamis:retroceso_mar:detalles",
+      "topic_key": "retroceso_mar",
+      "title": "¿Qué detalle suele pasar inadvertido sobre el retroceso del mar?",
+      "style": "pregunta_respuesta",
+      "angle": "detalles",
+      "time": "2026-12-04T11:02:07.934892+00:00",
+      "status": "publicado"
     }
   ]
 }
