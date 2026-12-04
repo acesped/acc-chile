@@ -1491,6 +1491,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261204_0000009.jpg"
+    },
+    "emsc_20261204_0000017": {
+      "magnitude": 4.0,
+      "place": "ANTOFAGASTA, CHILE",
+      "time": "2026-12-04T02:33:04+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261204_0000017.jpg"
     }
   }
 }
