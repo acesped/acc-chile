@@ -2151,6 +2151,16 @@
       "angle": "detalles",
       "time": "2026-12-04T11:02:07.934892+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-c8a357e80c11",
+      "topic": "tectonica:subduccion:limites",
+      "topic_key": "subduccion",
+      "title": "¿Qué no podemos concluir solamente a partir de la subducción?",
+      "style": "mapa_explicado",
+      "angle": "limites",
+      "time": "2026-12-05T03:02:07.201773+00:00",
+      "status": "publicado"
     }
   ]
 }
