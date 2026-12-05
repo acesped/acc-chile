@@ -5415,8 +5415,10 @@
           "status": "pending"
         },
         "instagram": {
+          "id": "18132334297848304",
+          "published_at": "2026-12-05T03:02:47.247568+00:00",
           "started_at": "2026-12-05T03:02:28.665217+00:00",
-          "status": "uncertain"
+          "status": "published"
         }
       }
     },
