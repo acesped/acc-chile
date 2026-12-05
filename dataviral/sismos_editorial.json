@@ -2171,6 +2171,16 @@
       "angle": "aprendizaje",
       "time": "2026-12-05T11:01:30.026801+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-e0a5f36c1b85",
+      "topic": "medicion:profundidad:comparacion",
+      "topic_key": "profundidad",
+      "title": "¿Qué hace especial a la profundidad de los sismos dentro de la geología?",
+      "style": "pregunta_respuesta",
+      "angle": "comparacion",
+      "time": "2026-12-05T19:01:32.536217+00:00",
+      "status": "publicado"
     }
   ]
 }
