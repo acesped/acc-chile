@@ -2161,6 +2161,16 @@
       "angle": "limites",
       "time": "2026-12-05T03:02:07.201773+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-f93b7feb7e7b",
+      "topic": "fallas:grietas:aprendizaje",
+      "topic_key": "grietas",
+      "title": "¿Qué podemos aprender hoy acerca de las grietas del terreno?",
+      "style": "mapa_explicado",
+      "angle": "aprendizaje",
+      "time": "2026-12-05T11:01:30.026801+00:00",
+      "status": "publicado"
     }
   ]
 }
