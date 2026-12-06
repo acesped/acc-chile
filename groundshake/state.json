@@ -3774,6 +3774,13 @@
       "youtube_short_id": "aKXXx9y0g6o",
       "youtube_video": "publicado",
       "youtube_video_id": "79ZllGrv368"
+    },
+    "sismos-e48e9bfd8ffd": {
+      "topic": "geologia:rocas_deformadas:impacto",
+      "topic_key": "rocas_deformadas",
+      "title": "¿Qué importancia tiene comprender la deformación de las rocas?",
+      "reel": "enviando",
+      "updated_at": "2026-12-06T03:01:56.927092+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
