@@ -2191,6 +2191,16 @@
       "angle": "impacto",
       "time": "2026-12-06T03:01:53.627282+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-530bafe27233",
+      "topic": "geologia:valle_rift:relieve",
+      "topic_key": "valle_rift",
+      "title": "¿Qué relación guarda el paisaje con los valles de rift?",
+      "style": "descubrimiento",
+      "angle": "relieve",
+      "time": "2026-12-06T11:01:05.889466+00:00",
+      "status": "publicado"
     }
   ]
 }
