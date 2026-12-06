@@ -2209,6 +2209,43 @@
         }
       }
     },
+    "608c315710cd2fe699a2": {
+      "article": {
+        "category": "volcanes",
+        "date": "2026-12-02T04:37:55+00:00",
+        "description": "Un claro en las nubes le dio al satélite Landsat 9 de la NASA una vista impresionante",
+        "explanation": "**La NASA capta un inquieto volcán ruso alzándose por sobre un mar de nubes**\n\nUn volcán en la península de Kamchatka, Rusia, ha sido observado por un satélite de la NASA en una imagen que revela su actividad. El volcán Shiveluch, conocido por su constante actividad eruptiva, fue captado el 8 de noviembre de 2026 por el OLI a bordo del Landsat 9. A pesar de que las nubes cubrían gran parte de la montaña, su cumbre de 3,283 metros se mantuvo visible, permitiendo observar su caldera y las laderas superiores.\n\nDentro de esta caldera, se encuentra un domo de lava, que se forma cuando el magma espeso asciende y se acumula. En Shiveluch, estos domos pueden crecer y colapsar, provocando flujos piroclásticos, que son avalanchas de roca caliente y ceniza. Según el equipo de respuesta a erupciones volcánicas de Kamchatka (KVERT), el volcán había estado liberando lava y experimentando explosiones durante varios meses.\n\nEl mismo día de la observación, KVERT reportó que la ceniza volcánica previamente depositada se había levantado, formando una pluma que se extendió 120 kilómetros al este del volcán. Aunque estos eventos son relativamente menores, pueden representar un riesgo significativo para la aviación, como se evidenció en julio de 2026, cuando una pluma de ceniza afectó el espacio aéreo de Alaska.",
+        "id": "608c315710cd2fe699a2",
+        "image_headline": "La NASA captó una imagen del volcán Shiveluch en Rusia, revelando su actividad eruptiva y caldera.",
+        "lang": "en",
+        "original_title": "NASA captures a restless Russian volcano rising above a sea of clouds",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/11/261129061042.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "La NASA capta un inquieto volcán ruso alzándose por sobre un mar de nubes.",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261129061042.htm"
+      },
+      "caption": "🌎 SISMONAUTA | ACTUALIDAD VOLCÁNICA\n\nLa NASA captó una imagen del volcán Shiveluch en Rusia, revelando su actividad eruptiva y caldera.\n\nLa NASA capta un inquieto volcán ruso alzándose por sobre un mar de nubes Un volcán en la península de Kamchatka, Rusia, ha sido observado por un satélite de la NASA en una imagen que revela su actividad. El volcán Shiveluch, conocido por su constante actividad eruptiva, fue captado el 8 de noviembre de 2026 por el OLI a bordo del Landsat 9. A pesar de que las nubes cubrían gran parte de la montaña, su cumbre de 3,283 metros se mantuvo visible, permitiendo observar su caldera y las laderas superiores. Dentro de esta caldera, se encuentra un domo de lava, que se forma cuando el magma espeso asciende y se acumula. En Shiveluch, estos domos pueden crecer y colapsar, provocando flujos piroclásticos, que son avalanchas de roca caliente y ceniza. Según el equipo de respuesta a erupciones volcánicas de Kamchatka (KVERT), el volcán había estado liberando lava y experimentando explosiones durante varios meses. El mismo día de la observación, KVERT reportó que la ceniza volcánica previamente depositada se había levantado, formando una pluma que se extendió 120 kilómetros al este del volcán. Aunque estos eventos son relativamente menores, pueden representar un riesgo significativo para la aviación, como se evidenció en julio de 2026, cuando una pluma de ceniza afectó el espacio aéreo de Alaska.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Volcanes #Erupciones #Volcanologia #Geologia",
+      "image": {
+        "generated": false,
+        "license": "CC0",
+        "query": "volcanic eruption",
+        "sha256": "0fc10b4111c2cf1618ad2d9da76477a5e3f4e318b4cde84b71d227e089f0dd4a",
+        "source": "https://commons.wikimedia.org/wiki/File:Cast_sitting_victim_Pompeii.jpg",
+        "title": "File:Cast sitting victim Pompeii.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Cast_sitting_victim_Pompeii.jpg/1920px-Cast_sitting_victim_Pompeii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/608c315710cd2fe699a2.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "616324e5bc977e483127": {
       "article": {
         "category": "volcanes",
