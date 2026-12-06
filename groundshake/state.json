@@ -3810,6 +3810,13 @@
       "youtube_short_id": "Xv-n1FADB7A",
       "youtube_video": "publicado",
       "youtube_video_id": "oVfW13CpwG4"
+    },
+    "sismos-083b39308d35": {
+      "topic": "fallas:ruptura_superficie:evidencia",
+      "topic_key": "ruptura_superficie",
+      "title": "¿Qué señales deja la ruptura superficial?",
+      "reel": "enviando",
+      "updated_at": "2026-12-06T19:01:43.040393+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
