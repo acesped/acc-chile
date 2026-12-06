@@ -2181,6 +2181,16 @@
       "angle": "comparacion",
       "time": "2026-12-05T19:01:32.536217+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-e48e9bfd8ffd",
+      "topic": "geologia:rocas_deformadas:impacto",
+      "topic_key": "rocas_deformadas",
+      "title": "¿Qué importancia tiene comprender la deformación de las rocas?",
+      "style": "microdocumental",
+      "angle": "impacto",
+      "time": "2026-12-06T03:01:53.627282+00:00",
+      "status": "publicado"
     }
   ]
 }
