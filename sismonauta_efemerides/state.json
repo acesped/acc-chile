@@ -187,7 +187,8 @@
         "facebook": {
           "attempt_id": "f1bb2073b0a2435c955a74d860f8bbd1",
           "attempted_at": "2026-12-07T12:01:03.758353+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1179024511339446",
+          "status": "published"
         },
         "facebook_feed": {
           "status": "pending"
