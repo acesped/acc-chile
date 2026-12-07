@@ -166,6 +166,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-07:e2dfb902a4580ffdd0": {
+      "caption": "UN DÍA COMO HOY, pero hace 82 años...\n\nEl 07/12/1944 ocurrió un terremoto de magnitud 8.1 en la zona de Off Southeast Coast Kii Peninsula, Japón. El registro histórico consigna 1.223 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-07T12:00:43.718158+00:00",
+      "event": {
+        "date": "1944-12-07",
+        "deaths": 1223,
+        "depth_km": 30.0,
+        "fatalities_type": "total",
+        "id": "e2dfb902a4580ffdd0",
+        "latitude": 34.0,
+        "location": "JAPAN: OFF SOUTHEAST COAST KII PENINSULA",
+        "longitude": 137.1,
+        "magnitude": 8.1,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/0875c3329417f5e5b52940c00fc02b53390e30aa/sismonauta_efemerides/images/2026-12-07_e2dfb902a4580ffdd0.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
