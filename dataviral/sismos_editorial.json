@@ -2221,6 +2221,16 @@
       "angle": "consecuencia",
       "time": "2026-12-07T11:01:36.744784+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-32be00e8754f",
+      "topic": "ondas:ondas_superficiales:estudio",
+      "topic_key": "ondas_superficiales",
+      "title": "¿Cómo se estudia las ondas superficiales paso a paso?",
+      "style": "mito_realidad",
+      "angle": "estudio",
+      "time": "2026-12-07T19:07:38.639074+00:00",
+      "status": "publicado"
     }
   ]
 }
