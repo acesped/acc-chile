@@ -2211,6 +2211,16 @@
       "angle": "evidencia",
       "time": "2026-12-07T03:01:35.434695+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-cf246ef84dc1",
+      "topic": "geologia:levantamiento:consecuencia",
+      "topic_key": "levantamiento",
+      "title": "¿Por qué importa el levantamiento de montañas?",
+      "style": "mito_realidad",
+      "angle": "consecuencia",
+      "time": "2026-12-07T11:01:36.744784+00:00",
+      "status": "publicado"
     }
   ]
 }
