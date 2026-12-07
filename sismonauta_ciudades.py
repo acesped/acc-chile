@@ -593,7 +593,7 @@ def test_recovery():
         distance, nearest=nearest_cities(city[3],city[4])[0]
         assert distance<0.001 and nearest==city
     assert not matching_cities(0,-140)
-    assert RADIUS_KM==250.0
+    assert RADIUS_KM==150.0
     iquique=next(c for c in CITIES if c[0]=='Iquique')
     d=haversine(-20.1237,-69.9368,iquique[3],iquique[4])
     assert d<100,(d,iquique)
