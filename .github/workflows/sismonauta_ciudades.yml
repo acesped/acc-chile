@@ -125,7 +125,7 @@ jobs:
           esac
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           echo "SISMONAUTA EMSC | evento=$EVENT_NAME | publicar=$PUBLISH"
-          echo '85 ciudades; magnitud M4.0 a M6.9; radio 250 km'
+          echo '85 ciudades; magnitud M4.0 a M6.9; radio 150 km'
           echo 'Ciclo nominal: 10 min; recuperacion retrospectiva: 300 min'
           echo 'Destinos: instagram, facebook_feed (post con foto)'
 
@@ -255,7 +255,7 @@ jobs:
             echo '- Activacion externa: cada 5 minutos mediante cron-job.org'
             echo '- Ciclo nominal: 10 minutos'
             echo "- Recuperacion retrospectiva: ${EMSC_RECOVERY_MINUTES} minutos"
-            echo '- Magnitud: M4.0 a M6.9; radio 250 km; 85 ciudades'
+            echo '- Magnitud: M4.0 a M6.9; radio 150 km; 85 ciudades'
             echo '- Destinos: Instagram y Facebook Feed con imagen'
             echo "- Publicacion solicitada: ${PUBLISH:-sin determinar}"
             echo "- Codigo de Python: ${SCRIPT_EXIT:-no ejecutado}"
