@@ -3824,7 +3824,7 @@
       "topic_key": "deslizamientos",
       "title": "¿Qué señales deja los deslizamientos por sismos?",
       "reel": "publicado",
-      "updated_at": "2026-12-07T03:03:20.962473+00:00",
+      "updated_at": "2026-12-07T03:03:48.157985+00:00",
       "reel_id": "18122922350102752",
       "story": "publicado",
       "story_id": "18119528630105703",
@@ -3833,7 +3833,8 @@
       "facebook_story": "publicado",
       "facebook_story_id": "2017227659238611",
       "youtube_short": "publicado",
-      "youtube_short_id": "YmzTMqdRDmg"
+      "youtube_short_id": "YmzTMqdRDmg",
+      "youtube_video": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
