@@ -191,7 +191,9 @@
           "status": "pending"
         },
         "instagram": {
-          "status": "pending"
+          "attempt_id": "06d3ec7561b942f89b1adde8734901a6",
+          "attempted_at": "2026-12-07T12:00:45.676411+00:00",
+          "status": "uncertain"
         }
       }
     }
