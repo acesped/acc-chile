@@ -3878,7 +3878,7 @@
       "topic_key": "replicas",
       "title": "¿En qué contexto aparece las réplicas?",
       "reel": "publicado",
-      "updated_at": "2026-12-08T11:04:55.568921+00:00",
+      "updated_at": "2026-12-08T11:04:58.899711+00:00",
       "reel_id": "18134624050930985",
       "story": "publicado",
       "story_id": "17997135258074469",
@@ -3888,7 +3888,8 @@
       "facebook_story_id": "1197196896206548",
       "youtube_short": "publicado",
       "youtube_short_id": "YZwvvDmWNmI",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "2Wf7uwG_9d0"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
