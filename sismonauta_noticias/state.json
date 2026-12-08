@@ -29,8 +29,10 @@
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/15e7f935395127fe459d.jpg",
       "targets": {
         "facebook_feed": {
+          "id": "305263296226466_1179749047933659",
+          "published_at": "2026-12-08T03:02:36.417349+00:00",
           "started_at": "2026-12-08T03:02:29.752205+00:00",
-          "status": "uncertain"
+          "status": "published"
         },
         "instagram": {
           "id": "17959366587318581",
