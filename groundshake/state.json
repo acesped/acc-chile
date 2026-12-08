@@ -3877,8 +3877,9 @@
       "topic": "medicion:replicas:contexto",
       "topic_key": "replicas",
       "title": "¿En qué contexto aparece las réplicas?",
-      "reel": "enviando",
-      "updated_at": "2026-12-08T11:01:37.587467+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-08T11:02:48.912562+00:00",
+      "reel_id": "18134624050930985"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
