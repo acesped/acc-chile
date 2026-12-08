@@ -1706,9 +1706,11 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "95e1636bfd2f40a5a46bf3cb6dab85f6",
-          "attempted_at": "2026-12-08T20:01:05.964811+00:00"
+          "attempted_at": "2026-12-08T20:01:05.964811+00:00",
+          "id": "18013051406783275",
+          "published_at": "2026-12-08T20:01:22.201321+00:00"
         },
         "facebook_feed": {
           "status": "pending"
