@@ -1698,6 +1698,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261208_0000147.jpg"
+    },
+    "emsc_20261208_0000239": {
+      "magnitude": 4.6,
+      "place": "SOUTH OF PANAMA",
+      "time": "2026-12-08T19:51:47+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261208_0000239.jpg"
     }
   }
 }
