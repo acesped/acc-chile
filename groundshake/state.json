@@ -3931,8 +3931,9 @@
       "topic": "fallas:ruptura_superficie:impacto",
       "topic_key": "ruptura_superficie",
       "title": "¿Qué importancia tiene comprender la ruptura superficial?",
-      "reel": "enviando",
-      "updated_at": "2026-12-09T19:02:01.002133+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-09T19:03:12.729048+00:00",
+      "reel_id": "18017650136761279"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
