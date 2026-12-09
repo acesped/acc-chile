@@ -2261,6 +2261,16 @@
       "angle": "investigacion",
       "time": "2026-12-09T11:01:38.708145+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-3a09ed71943e",
+      "topic": "fallas:ruptura_superficie:impacto",
+      "topic_key": "ruptura_superficie",
+      "title": "¿Qué importancia tiene comprender la ruptura superficial?",
+      "style": "microdocumental",
+      "angle": "impacto",
+      "time": "2026-12-09T19:01:57.885029+00:00",
+      "status": "publicado"
     }
   ]
 }
