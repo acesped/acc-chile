@@ -224,7 +224,8 @@
         "facebook": {
           "attempt_id": "1a70d89877d24ad49a27eec016cd598f",
           "attempted_at": "2026-12-09T12:01:07.174730+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1181266684448562",
+          "status": "published"
         },
         "facebook_feed": {
           "status": "pending"
