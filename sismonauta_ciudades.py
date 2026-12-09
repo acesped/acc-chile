@@ -58,6 +58,7 @@ CITIES=[
     ('Iquique', 'Chile', '🇨🇱', -20.2307, -70.1357, 'America/Santiago'),
     ('Valparaíso', 'Chile', '🇨🇱', -33.0472, -71.6127, 'America/Santiago'),
     ('Antofagasta', 'Chile', '🇨🇱', -23.6509, -70.3975, 'America/Santiago'),
+    ('Temuco', 'Chile', '🇨🇱', -38.7359, -72.5904, 'America/Santiago'),
     # Colombia
     ('Cali', 'Colombia', '🇨🇴', 3.4516, -76.532, 'America/Bogota'),
     ('Bogotá', 'Colombia', '🇨🇴', 4.711, -74.0721, 'America/Bogota'),
