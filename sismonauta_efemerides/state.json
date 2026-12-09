@@ -230,7 +230,8 @@
         "facebook_feed": {
           "attempt_id": "2df196ad5a654d60b8c529ee5f344fc4",
           "attempted_at": "2026-12-09T12:01:14.658952+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1181266854448545",
+          "status": "published"
         },
         "instagram": {
           "attempt_id": "9a538686c17a4f01a134b5c8ecba043d",
