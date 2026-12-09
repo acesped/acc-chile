@@ -1,9 +1,10 @@
+
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA | Sismos cerca de 85 ciudades (20 países latinoamericanos y Los Ángeles), EMSC-CSEM.
+"""SISMONAUTA | Sismos cerca de 86 ciudades (20 países latinoamericanos y Los Ángeles), EMSC-CSEM.
 
 Consulta retrospectiva ampliada (300 min por defecto), magnitud 4.0 <= M < 7.0,
-radio 250 km. Registro por evento/destino para evitar reenvíos.
+radio 150 km. Registro por evento/destino para evitar reenvíos.
 Publica una vez en Instagram y una vez en Facebook Feed con foto adjunta.
 
 Instalar: pip install requests pillow
@@ -32,8 +33,8 @@ GRAPH_VERSION=os.getenv('META_GRAPH_VERSION','v25.0')
 IG_BASE=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
 FB_BASE='https://graph.facebook.com'
 PLATFORMS=('instagram','facebook_feed')
-BUILD='5.5-latinoamerica-chiapas-antiduplicados'
-HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'Sismonauta-EMSC/5.5','Accept':'application/json'})
+BUILD='5.6-latinoamerica-chiapas-temuco-antiduplicados'
+HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'Sismonauta-EMSC/5.6','Accept':'application/json'})
 CITIES=[
     # Argentina
     ('Buenos Aires', 'Argentina', '🇦🇷', -34.6037, -58.3816, 'America/Argentina/Buenos_Aires'),
@@ -582,11 +583,12 @@ def process_event(event,github,state,publish,credentials=None):
 def test_recovery():
     from collections import Counter
     counts=Counter(c[1] for c in CITIES)
-    assert len(CITIES)==85 and EMSC_RECOVERY_MINUTES>=10
-    assert len(counts)==21 and counts['Chile']==7 and counts['Estados Unidos']==1
+    assert len(CITIES)==86 and EMSC_RECOVERY_MINUTES>=10
+    assert len(counts)==21 and counts['Chile']==8 and counts['Estados Unidos']==1
     assert counts['México']==5
     assert all(n==4 for country,n in counts.items() if country not in ('Chile','Estados Unidos','México'))
     assert nearest_cities(16.7516,-93.1029)[0][1][0]=='Tuxtla Gutiérrez, Chiapas'
+    assert nearest_cities(-38.7359,-72.5904)[0][1][0]=='Temuco'
     assert len({(c[0],c[1]) for c in CITIES})==len(CITIES)
     for city in CITIES:
         assert -90<=city[3]<=90 and -180<=city[4]<=180
