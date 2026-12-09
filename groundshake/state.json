@@ -3895,8 +3895,9 @@
       "topic": "medicion:magnitud_intensidad:preguntas_frecuentes",
       "topic_key": "magnitud_intensidad",
       "title": "¿Qué pregunta frecuente surge al hablar de la magnitud y la intensidad?",
-      "reel": "enviando",
-      "updated_at": "2026-12-09T03:01:45.143870+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-09T03:02:26.315776+00:00",
+      "reel_id": "18163613761510667"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
