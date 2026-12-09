@@ -203,6 +203,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-09:0d5b8202d544acefb2": {
+      "caption": "UN DÍA COMO HOY, pero hace 76 años...\n\nEl 09/12/1950 ocurrió un terremoto de magnitud 8.0 en la zona de Chile-Argentina. El registro histórico consigna 1 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-09T12:00:47.750612+00:00",
+      "event": {
+        "date": "1950-12-09",
+        "deaths": 1,
+        "depth_km": 100.0,
+        "fatalities_type": "total",
+        "id": "0d5b8202d544acefb2",
+        "latitude": -23.5,
+        "location": "CHILE-ARGENTINA",
+        "longitude": -67.5,
+        "magnitude": 8.0,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/bdd42561fa842cd7493747a8107247947390d984/sismonauta_efemerides/images/2026-12-09_0d5b8202d544acefb2.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
