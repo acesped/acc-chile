@@ -3914,7 +3914,7 @@
       "topic_key": "resonancia_suelo",
       "title": "¿Por qué se investiga el efecto del suelo?",
       "reel": "publicado",
-      "updated_at": "2026-12-09T11:03:28.815059+00:00",
+      "updated_at": "2026-12-09T11:03:54.519611+00:00",
       "reel_id": "18095933858211959",
       "story": "publicado",
       "story_id": "18130410707510556",
@@ -3923,7 +3923,8 @@
       "facebook_story": "publicado",
       "facebook_story_id": "2235948147317200",
       "youtube_short": "publicado",
-      "youtube_short_id": "ourUikKMcPM"
+      "youtube_short_id": "ourUikKMcPM",
+      "youtube_video": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
