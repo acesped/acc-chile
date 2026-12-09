@@ -1721,6 +1721,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261208_0000239.jpg"
+    },
+    "emsc_20261209_0000081": {
+      "magnitude": 4.5,
+      "place": "OFFSHORE EL SALVADOR",
+      "time": "2026-12-09T06:30:00+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261209_0000081.jpg"
     }
   }
 }
