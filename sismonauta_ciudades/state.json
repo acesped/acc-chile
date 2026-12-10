@@ -1767,6 +1767,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261209_0000133.jpg"
+    },
+    "emsc_20261210_0000028": {
+      "magnitude": 4.3,
+      "place": "COSTA RICA",
+      "time": "2026-12-10T02:06:39.272000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000028.jpg"
     }
   }
 }
