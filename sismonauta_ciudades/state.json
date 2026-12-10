@@ -1855,6 +1855,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000188.jpg"
+    },
+    "emsc_20261210_0000293": {
+      "magnitude": 4.6,
+      "place": "OFFSHORE VARGAS, VENEZUELA",
+      "time": "2026-12-10T21:21:23.250000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000293.jpg"
     }
   }
 }
