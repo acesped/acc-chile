@@ -3949,8 +3949,9 @@
       "topic": "tectonica:colision_continental:contexto",
       "topic_key": "colision_continental",
       "title": "¿En qué contexto aparece la colisión continental?",
-      "reel": "enviando",
-      "updated_at": "2026-12-10T03:01:45.768932+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-10T03:03:05.658900+00:00",
+      "reel_id": "17889898503505378"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
