@@ -1805,9 +1805,11 @@
           "published_at": "2026-12-10T03:11:03.516223+00:00"
         },
         "facebook_feed": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "8fb91770ac644a578a2389441fc1e4e5",
-          "attempted_at": "2026-12-10T03:11:05.315905+00:00"
+          "attempted_at": "2026-12-10T03:11:05.315905+00:00",
+          "id": "305263296226466_1181949011046996",
+          "published_at": "2026-12-10T03:11:12.452835+00:00"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000031.jpg"
