@@ -387,6 +387,42 @@
         }
       }
     },
+    "f87ac6c75f7a7f446559": {
+      "article": {
+        "category": "oceanos",
+        "date": "2026-12-08T22:08:54+00:00",
+        "description": "Tu desafío es decirnos la ubicación de la imagen satelital y por qué es interesante.",
+        "explanation": "**Acertijo satelital de diciembre de 2026**\n\nEl Earth Observatory de la NASA ha lanzado su tradicional desafío mensual correspondiente a diciembre de 2026. Este acertijo invita a la comunidad a identificar una ubicación específica del planeta a través de una imagen satelital. El reto, enmarcado en la categoría de océanos, busca que los participantes analicen pistas visuales y detalles geográficos únicos presentes en la captura.\n\nPara participar, los interesados deben enviar sus respuestas detallando qué elementos observan y por qué consideran que ese lugar es especial. La organización incentiva a los usuarios a precisar qué satélite e instrumento captaron la imagen, además de las bandas espectrales utilizadas. Este nivel de detalle técnico permite profundizar en el conocimiento de la teledetección aplicada al estudio de nuestro entorno marino.\n\nEn cuanto a los resultados, la NASA publicará la",
+        "id": "f87ac6c75f7a7f446559",
+        "image_headline": "Acertijo satelital de diciembre de 2026",
+        "lang": "en",
+        "original_title": "December 2026 Satellite Puzzler",
+        "search_category": "direct",
+        "source": "NASA Tierra",
+        "source_body": "Earth Observatory Earth Earth Observatory Image of the Day EO Explorer Topics All Topics Atmosphere Land Heat & Radiation Life on Earth Human Dimensions Natural Events Oceans Remote Sensing Technology Snow & Ice Water More Content Collections Global Maps World of Change Articles Earth Matters Blog Blue Marble: Next Generation EO Kids Mission: Biomes About About Us Subscribe 🛜 RSS Contact Us Search Every month, NASA Earth Observatory features a puzzling satellite image. The December 2026 puzzler appears above. Your Challenge I dentify the location shown in this satellite image. Share what clues you see, where you think it is, and what makes this place interesting or unique to you. How to Answer Submit your response using this form and select “Puzzler Answer” as the topic. Please include your preferred name or alias. You can keep it simple and just guess the location. Want to impress us? Tell us which satellite and instrument captured the image, which spectral bands were used, or point out a subtle detail about the geology or history of the area. If something catches your eye, or if this is your home or means something to you, we’d love to hear about it. The Prize We can’t offer prize money or a trip to space to see Earth like satellites and astronauts do . But we can offer something almost as rewarding: puzzler bragging rights. About a week after the challenge, we’ll post the answer at the top of this page, along with a link to an Earth Observatory Image of the Day story that explains the image in more detail. We’ll recognize the first person who correctly guesses the location, and we may also highlight readers who share especially thoughtful or interesting answers. By submitting a response, you acknowledge that your comments may be edited, excerpted, and published on this page. Until then, zoom in, look closely, and enjoy the challenge. See you at the reveal!",
+        "title": "Acertijo satelital de diciembre de 2026",
+        "url": "https://science.nasa.gov/earth/earth-observatory/december-2026-satellite-puzzler/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIAS DEL OCÉANO\n\nAcertijo satelital de diciembre de 2026\n\nEl Earth Observatory de la NASA ha lanzado su tradicional desafío mensual correspondiente a diciembre de 2026. Este acertijo invita a la comunidad a identificar una ubicación específica del planeta a través de una imagen satelital. El reto, enmarcado en la categoría de océanos, busca que los participantes analicen pistas visuales y detalles geográficos únicos presentes en la captura. Para participar, los interesados deben enviar sus respuestas detallando qué elementos observan y por qué consideran que ese lugar es especial. La organización incentiva a los usuarios a precisar qué satélite e instrumento captaron la imagen, además de las bandas espectrales utilizadas. Este nivel de detalle técnico permite profundizar en el conocimiento de la teledetección aplicada al estudio de nuestro entorno marino. En cuanto a los resultados, la NASA publicará la\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Oceanos #Oceanografia #Tsunamis #CienciaDelMar",
+      "image": {
+        "generated": false,
+        "license": "CC0",
+        "query": "ocean coastline",
+        "sha256": "ca233b7f9fc08359e2423936b654c94a12feaa132b590266742cd7aacb98dd5b",
+        "source": "https://commons.wikimedia.org/wiki/File:The_Soutuern_Ocean_coastline_facing_East_Mount_Barren_near_Hopetoun,_WA_01.jpg",
+        "title": "File:The Soutuern Ocean coastline facing East Mount Barren near Hopetoun, WA 01.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/The_Soutuern_Ocean_coastline_facing_East_Mount_Barren_near_Hopetoun%2C_WA_01.jpg/1920px-The_Soutuern_Ocean_coastline_facing_East_Mount_Barren_near_Hopetoun%2C_WA_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/f87ac6c75f7a7f446559.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "fab3341930e2ded5a17d": {
       "article": {
         "category": "oceanos",
