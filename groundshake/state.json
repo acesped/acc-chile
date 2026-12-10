@@ -3971,6 +3971,13 @@
       "updated_at": "2026-12-10T11:02:06.043030+00:00",
       "reel_id": "18140157670660358",
       "story": "enviando"
+    },
+    "sismos-75a326c0e335": {
+      "topic": "medicion:profundidad:explicacion",
+      "topic_key": "profundidad",
+      "title": "La ciencia detrás de la profundidad de los sismos",
+      "reel": "enviando",
+      "updated_at": "2026-12-10T19:01:35.442793+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
