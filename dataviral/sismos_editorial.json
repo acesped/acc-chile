@@ -2271,6 +2271,16 @@
       "angle": "impacto",
       "time": "2026-12-09T19:01:57.885029+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-77b06d37a8fd",
+      "topic": "tectonica:colision_continental:contexto",
+      "topic_key": "colision_continental",
+      "title": "¿En qué contexto aparece la colisión continental?",
+      "style": "mito_realidad",
+      "angle": "contexto",
+      "time": "2026-12-10T03:01:43.273648+00:00",
+      "status": "publicado"
     }
   ]
 }
