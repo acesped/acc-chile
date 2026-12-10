@@ -3950,7 +3950,7 @@
       "topic_key": "colision_continental",
       "title": "¿En qué contexto aparece la colisión continental?",
       "reel": "publicado",
-      "updated_at": "2026-12-10T03:04:08.932978+00:00",
+      "updated_at": "2026-12-10T03:04:34.329211+00:00",
       "reel_id": "17889898503505378",
       "story": "publicado",
       "story_id": "18027065393722120",
@@ -3959,7 +3959,8 @@
       "facebook_story": "publicado",
       "facebook_story_id": "1198268732881557",
       "youtube_short": "publicado",
-      "youtube_short_id": "TqIH8M9ZGIw"
+      "youtube_short_id": "TqIH8M9ZGIw",
+      "youtube_video": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
