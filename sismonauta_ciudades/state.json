@@ -1834,6 +1834,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000156.jpg"
+    },
+    "emsc_20261210_0000188": {
+      "magnitude": 5.2,
+      "place": "PERU-ECUADOR BORDER REGION",
+      "time": "2026-12-10T13:16:36.400000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261210_0000188.jpg"
     }
   }
 }
