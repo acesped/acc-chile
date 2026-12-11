@@ -4010,8 +4010,9 @@
       "topic": "riesgo:peligro_riesgo:errores",
       "topic_key": "peligro_riesgo",
       "title": "¿Qué errores conviene evitar al explicar la amenaza y el riesgo sísmico?",
-      "reel": "enviando",
-      "updated_at": "2026-12-11T19:01:27.321488+00:00"
+      "reel": "publicado",
+      "updated_at": "2026-12-11T19:02:07.265456+00:00",
+      "reel_id": "18655309051060031"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
