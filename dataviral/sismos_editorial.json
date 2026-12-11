@@ -2291,6 +2291,16 @@
       "angle": "sintesis",
       "time": "2026-12-11T11:01:14.959358+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-048151c3c845",
+      "topic": "riesgo:peligro_riesgo:errores",
+      "topic_key": "peligro_riesgo",
+      "title": "¿Qué errores conviene evitar al explicar la amenaza y el riesgo sísmico?",
+      "style": "mapa_explicado",
+      "angle": "errores",
+      "time": "2026-12-11T19:01:23.579833+00:00",
+      "status": "publicado"
     }
   ]
 }
