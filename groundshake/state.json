@@ -3980,6 +3980,13 @@
       "updated_at": "2026-12-10T19:02:07.395781+00:00",
       "reel_id": "18132798052871862",
       "story": "enviando"
+    },
+    "sismos-b9e604d7f993": {
+      "topic": "geologia:levantamiento:relacion",
+      "topic_key": "levantamiento",
+      "title": "¿Cómo se relaciona el levantamiento de montañas con otros procesos de la Tierra?",
+      "reel": "enviando",
+      "updated_at": "2026-12-11T03:01:32.452161+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
