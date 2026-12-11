@@ -2281,6 +2281,16 @@
       "angle": "contexto",
       "time": "2026-12-10T03:01:43.273648+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-5dd6831162d2",
+      "topic": "fallas:falla_normal:sintesis",
+      "topic_key": "falla_normal",
+      "title": "¿Qué es lo esencial que debes saber de una falla normal?",
+      "style": "mapa_explicado",
+      "angle": "sintesis",
+      "time": "2026-12-11T11:01:14.959358+00:00",
+      "status": "publicado"
     }
   ]
 }
