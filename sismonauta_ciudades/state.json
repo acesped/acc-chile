@@ -2027,9 +2027,11 @@
           "published_at": "2026-12-12T14:31:11.411861+00:00"
         },
         "facebook_feed": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "de4ea4319cde46388c1a840219fcd72d",
-          "attempted_at": "2026-12-12T14:31:13.194047+00:00"
+          "attempted_at": "2026-12-12T14:31:13.194047+00:00",
+          "id": "305263296226466_1184692417439322",
+          "published_at": "2026-12-12T14:31:19.879350+00:00"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261212_0000174.jpg"
