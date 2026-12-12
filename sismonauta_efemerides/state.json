@@ -267,7 +267,8 @@
         "instagram": {
           "attempt_id": "aaef630902954e3ca27af64c5144a652",
           "attempted_at": "2026-12-12T06:35:33.933596+00:00",
-          "status": "uncertain"
+          "id": "18062863376809447",
+          "status": "published"
         }
       }
     }
