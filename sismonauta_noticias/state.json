@@ -682,6 +682,42 @@
         }
       }
     },
+    "f3cafc678876e9469ba0": {
+      "article": {
+        "category": "meteorologia",
+        "date": "2026-12-11T17:04:24+00:00",
+        "description": "GUÍA PARA PRINCIPIANTES DE AERONÁUTICA Objeto en caída con fuerza de resistencia del aire Un",
+        "explanation": "**Objeto en caída con resistencia del aire**\n\nCuando un objeto cae a través de la atmósfera, experimenta dos fuerzas externas: la fuerza gravitacional y la resistencia aerodinámica. La fuerza gravitacional, o peso, se calcula multiplicando la masa del objeto por la aceleración debida a la gravedad, que en la superficie de la Tierra es aproximadamente 9.8 metros por segundo al cuadrado.\n\nEn un entorno sin aire, como un vacío, el único factor que influiría en la caída del objeto sería su peso. Sin embargo, en la atmósfera, la resistencia del aire actúa en contra de la gravedad. Esta resistencia, o drag, se determina mediante una ecuación que considera el coeficiente de arrastre, la densidad del aire, la velocidad del objeto y un área de referencia.\n\nA medida que un objeto cae, su velocidad aumenta y, por ende, también lo hace la resistencia del aire. Eventualmente, la resistencia se iguala al peso del objeto, lo que resulta en una aceleración cero. En este punto, el objeto cae a una velocidad constante conocida como velocidad terminal. Este fenómeno es crucial para entender el comportamiento de los objetos en caída libre en la atmósfera.",
+        "id": "f3cafc678876e9469ba0",
+        "image_headline": "Un objeto en caída experimenta fuerzas de gravedad y resistencia del aire, afectando su aceleración.",
+        "lang": "en",
+        "original_title": "Falling Object with Air Resistance",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "3 min read Preparations for Next Moonwalk Simulations Underway (and Underwater) BEGINNER’S GUIDE TO AERONAUTICS Falling Object with Air Resistance Force An object that is falling through the atmosphere is subjected to two external forces. The first force is the gravitational force, expressed as the weight of the object, and the second force is the aerodynamic drag of the object. The weight equation defines the weight W to be equal to the mass m of the object times the gravitational acceleration g : \\[\\LARGE W=m\\cdot g\\ \\] Gravitational Acceleration The value of g is 9.8 meters per square second on the surface of the earth. The gravitational acceleration decreases with the square of the distance from the center of the earth. But for most practical problems in the atmosphere, we can assume this factor is constant. If the object were falling in a vacuum, this would be the only force acting on the object. But in the atmosphere, the motion of a falling object is opposed by the aerodynamic drag. The drag equation tells us that drag D is equal to a drag coefficient Cd times one half the air density rho (ρ) times the velocity V squared times a reference area A on which the drag coefficient is based: On the figure at the top, and in the equation below, the density is expressed by the Greek symbol “rho”. The symbol looks like a script “p”. This is the standard symbol used by aeronautical engineers. \\[\\LARGE D=Cd\\cdot \\frac{\\rho\\cdot V^2\\cdot A}2\\ \\] Newton’s Second Law of Motion The motion of any moving object can be described by Newton’s second law of motion, force F equals mass m times acceleration a : \\[\\LARGE F=m\\cdot a\\ \\] We can do a little algebra and solve for the acceleration of the object in terms of the net external force and the mass of the object: \\[\\LARGE a=\\frac Fm\\ \\] Weight and drag are forces which are vector quantities. The net external force is then equal to the difference of the weight and the drag forces: \\[\\LARGE F=W-D\\ \\] The acceleration of the object then becomes: \\[\\LARGE a=\\frac{W-D}m\\ \\] Drag Force The drag force depends on the square of the velocity. So as the body accelerates its velocity and the drag increase. It quickly reaches a point where the drag is exactly equal to the weight. When drag is equal to weight, there is no net external force on the object, and the acceleration becomes zero. The object then falls at a constant velocity as described by Newton’s first law of motion. The constant velocity is called the terminal velocity. Guide to Aerodynamics Return to Top Facebook logo @NASA @NASAaero @NASAes @NASA @NASAaero @NASA_es Instagram logo @NASA @NASAaero @NASA_es Linkedin logo @NASA Explore More 1 min read Historical Wind Tunnel Gallery Article 23 hours ago 2 min read Basic Object Motion Article 1 day ago 3 min read Motion of Free Falling Object Article 1 day ago Keep Exploring Discover More Topics From NASA Aeronautics STEM Aeronautics NASA STEM Opportunities and Activities For Students Learning Resources Share Details Last Updated Dec 11, 2026 Editor Lillian Gipson Contact BGA Support grc-dl-bga-support@mail.nasa.gov Related Terms Beginners Guide to Aeronautics Aeronautics STEM",
+        "title": "Objeto en caída con resistencia del aire",
+        "url": "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/falling-object-with-air-resistance/"
+      },
+      "caption": "🌎 SISMONAUTA | METEOROLOGÍA\n\nUn objeto en caída experimenta fuerzas de gravedad y resistencia del aire, afectando su aceleración.\n\nCuando un objeto cae a través de la atmósfera, experimenta dos fuerzas externas: la fuerza gravitacional y la resistencia aerodinámica. La fuerza gravitacional, o peso, se calcula multiplicando la masa del objeto por la aceleración debida a la gravedad, que en la superficie de la Tierra es aproximadamente 9.8 metros por segundo al cuadrado. En un entorno sin aire, como un vacío, el único factor que influiría en la caída del objeto sería su peso. Sin embargo, en la atmósfera, la resistencia del aire actúa en contra de la gravedad. Esta resistencia, o drag, se determina mediante una ecuación que considera el coeficiente de arrastre, la densidad del aire, la velocidad del objeto y un área de referencia. A medida que un objeto cae, su velocidad aumenta y, por ende, también lo hace la resistencia del aire. Eventualmente, la resistencia se iguala al peso del objeto, lo que resulta en una aceleración cero. En este punto, el objeto cae a una velocidad constante conocida como velocidad terminal. Este fenómeno es crucial para entender el comportamiento de los objetos en caída libre en la atmósfera.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Meteorologia #Tiempo #Tormentas #Atmosfera",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "storm clouds landscape",
+        "sha256": "35a64e3ea861fd19a8d8900e50d5aa1e72ec10d44ba88346d7ea6a43d9ed1496",
+        "source": "https://commons.wikimedia.org/wiki/File:Charles_Harold_Davis_-_Clouds_after_Storm_-_1927.213_-_Fogg_Museum.jpg",
+        "title": "File:Charles Harold Davis - Clouds after Storm - 1927.213 - Fogg Museum.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Charles_Harold_Davis_-_Clouds_after_Storm_-_1927.213_-_Fogg_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/f3cafc678876e9469ba0.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "f87ac6c75f7a7f446559": {
       "article": {
         "category": "oceanos",
