@@ -2020,7 +2020,9 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "pending"
+          "status": "uncertain",
+          "attempt_id": "34759fa5b4d6442983fc2a7c2fce770e",
+          "attempted_at": "2026-12-12T14:30:57.672100+00:00"
         },
         "facebook_feed": {
           "status": "pending"
