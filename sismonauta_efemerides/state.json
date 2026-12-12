@@ -240,6 +240,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-12:801bf6828e6ad4ffb6": {
+      "caption": "UN DÍA COMO HOY, pero hace 47 años...\n\nEl 12/12/1979 ocurrió un terremoto de magnitud 8.1 en la zona de Off Shore,  Pacific Ocean, Colombia. El registro histórico consigna 600 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-12T06:35:32.427786+00:00",
+      "event": {
+        "date": "1979-12-12",
+        "deaths": 600,
+        "depth_km": 23.0,
+        "fatalities_type": "total",
+        "id": "801bf6828e6ad4ffb6",
+        "latitude": 1.555,
+        "location": "COLOMBIA: OFF SHORE, PACIFIC OCEAN",
+        "longitude": -79.276,
+        "magnitude": 8.1,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/fd04d874948763725cc861a756b363aac775bc07/sismonauta_efemerides/images/2026-12-12_801bf6828e6ad4ffb6.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
