@@ -1976,9 +1976,11 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "f9712eed434149c2a5f548c9d11ae478",
-          "attempted_at": "2026-12-12T08:15:49.771445+00:00"
+          "attempted_at": "2026-12-12T08:15:49.771445+00:00",
+          "id": "17909389041356381",
+          "published_at": "2026-12-12T08:16:05.696323+00:00"
         },
         "facebook_feed": {
           "status": "pending"
