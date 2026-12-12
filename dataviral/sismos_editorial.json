@@ -2311,6 +2311,16 @@
       "angle": "errores",
       "time": "2026-12-12T03:02:02.250625+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-8564835e0498",
+      "topic": "tectonica:transformantes:detalles",
+      "topic_key": "transformantes",
+      "title": "¿Qué detalle suele pasar inadvertido sobre las fallas transformantes?",
+      "style": "mapa_explicado",
+      "angle": "detalles",
+      "time": "2026-12-12T11:01:16.690041+00:00",
+      "status": "publicado"
     }
   ]
 }
