@@ -2301,6 +2301,16 @@
       "angle": "errores",
       "time": "2026-12-11T19:01:23.579833+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-bdef60805464",
+      "topic": "tsunamis:inundacion:errores",
+      "topic_key": "inundacion",
+      "title": "¿Qué errores conviene evitar al explicar la inundación por tsunami?",
+      "style": "mapa_explicado",
+      "angle": "errores",
+      "time": "2026-12-12T03:02:02.250625+00:00",
+      "status": "publicado"
     }
   ]
 }
