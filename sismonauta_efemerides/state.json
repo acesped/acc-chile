@@ -265,7 +265,9 @@
           "status": "published"
         },
         "facebook_feed": {
-          "status": "pending"
+          "attempt_id": "44dc3a8e78df453f8e1d227f5905f55f",
+          "attempted_at": "2026-12-12T06:35:57.184419+00:00",
+          "status": "uncertain"
         },
         "instagram": {
           "attempt_id": "aaef630902954e3ca27af64c5144a652",
