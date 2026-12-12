@@ -1991,6 +1991,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261212_0000099.jpg"
+    },
+    "emsc_20261212_0000127": {
+      "magnitude": 4.0,
+      "place": "CHIAPAS, MEXICO",
+      "time": "2026-12-12T09:47:44+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261212_0000127.jpg"
     }
   }
 }
