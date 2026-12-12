@@ -301,6 +301,43 @@
         }
       }
     },
+    "608c315710cd2fe699a2": {
+      "article": {
+        "category": "volcanes",
+        "date": "2026-12-02T04:37:55+00:00",
+        "description": "Una apertura en las nubes le dio al satélite Landsat 9 de NASA una vista notable del volcán Shivelyuch, altamente activo, y su enorme caldera en la cumbre. Los inestables domos de lava del volcán pueden liberar abrasadoras avalanchas de ceniza y roca, mientras que poderosas erupciones pueden interrumpir los viajes aéreos a miles de millas de distancia.",
+        "explanation": "**La NASA capta un inquieto volcán ruso elevándose sobre un mar de nubes**\n\nLa península de Kamchatka, en Rusia, es hogar del volcán Shivelyuch, conocido por su actividad eruptiva constante. El 8 de noviembre de 2026, el satélite Landsat 9 logró capturar una imagen clara del volcán, que normalmente se encuentra cubierto por nubes. En esta ocasión, la cumbre de 3,283 metros y su caldera de 9 kilómetros de diámetro quedaron expuestas, revelando un domo de lava en su interior.\n\nEste domo se forma cuando el magma espeso y lento asciende a través de las fisuras volcánicas, acumulándose en la superficie. En Shivelyuch, estos domos pueden colapsar, generando flujos piroclásticos, que son avalanchas de rocas y cenizas extremadamente calientes. Según el equipo de respuesta a erupciones volcánicas de Kamchatka (KVERT), el volcán había estado liberando lava y experimentando explosiones durante varios meses antes de la captura de la imagen.\n\nEse mismo día, KVERT reportó que las cenizas volcánicas previamente depositadas se habían levantado, formando una pluma que se extendió 120 kilómetros al este del volcán. Aunque estos eventos son considerados relativamente menores, pueden tener un impacto significativo en la aviación, como se evidenció en julio de 2026, cuando una pluma de ceniza afectó el espacio aéreo de Alaska, provocando cancelaciones de vuelos.",
+        "id": "608c315710cd2fe699a2",
+        "image_headline": "La NASA observa el volcán Shivelyuch en Rusia, revelando su actividad eruptiva y riesgos para la aviación.",
+        "lang": "en",
+        "original_title": "NASA captures a restless Russian volcano rising above a sea of clouds",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/11/261129061042.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "La NASA capta un inquieto volcán ruso elevándose sobre un mar de nubes.",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261129061042.htm"
+      },
+      "caption": "🌎 SISMONAUTA | ACTUALIDAD VOLCÁNICA\n\nLa NASA observa el volcán Shivelyuch en Rusia, revelando su actividad eruptiva y riesgos para la aviación.\n\nLa NASA capta un inquieto volcán ruso elevándose sobre un mar de nubes La península de Kamchatka, en Rusia, es hogar del volcán Shivelyuch, conocido por su actividad eruptiva constante. El 8 de noviembre de 2026, el satélite Landsat 9 logró capturar una imagen clara del volcán, que normalmente se encuentra cubierto por nubes. En esta ocasión, la cumbre de 3,283 metros y su caldera de 9 kilómetros de diámetro quedaron expuestas, revelando un domo de lava en su interior. Este domo se forma cuando el magma espeso y lento asciende a través de las fisuras volcánicas, acumulándose en la superficie. En Shivelyuch, estos domos pueden colapsar, generando flujos piroclásticos, que son avalanchas de rocas y cenizas extremadamente calientes. Según el equipo de respuesta a erupciones volcánicas de Kamchatka (KVERT), el volcán había estado liberando lava y experimentando explosiones durante varios meses antes de la captura de la imagen. Ese mismo día, KVERT reportó que las cenizas volcánicas previamente depositadas se habían levantado, formando una pluma que se extendió 120 kilómetros al este del volcán. Aunque estos eventos son considerados relativamente menores, pueden tener un impacto significativo en la aviación, como se evidenció en julio de 2026, cuando una pluma de ceniza afectó el espacio aéreo de Alaska, provocando cancelaciones de vuelos.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Volcanes #Erupciones #Volcanologia #Geologia",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "volcano landscape",
+        "sha256": "d9210454ac82d2ee6c08b856b0850f1c58046e56b5f942f20db7b84a919c704f",
+        "source": "https://commons.wikimedia.org/wiki/File:Landscape_with_Flaming_Volcano,_South_America_LACMA_M.77.174.2.jpg",
+        "title": "File:Landscape with Flaming Volcano, South America LACMA M.77.174.2.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Landscape_with_Flaming_Volcano%2C_South_America_LACMA_M.77.174.2.jpg/1920px-Landscape_with_Flaming_Volcano%2C_South_America_LACMA_M.77.174.2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/608c315710cd2fe699a2.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "6d53357e66cd17abae89": {
       "article": {
         "category": "volcanes",
