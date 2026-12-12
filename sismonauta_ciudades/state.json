@@ -1999,7 +1999,9 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "pending"
+          "status": "uncertain",
+          "attempt_id": "202f7d3f27c64d2297bf39a9e767ef12",
+          "attempted_at": "2026-12-12T10:10:59.558072+00:00"
         },
         "facebook_feed": {
           "status": "pending"
