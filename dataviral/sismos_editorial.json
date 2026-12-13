@@ -2341,6 +2341,16 @@
       "angle": "limites",
       "time": "2026-12-13T11:01:39.332213+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a3914f63c4e1",
+      "topic": "medicion:epicentro:evidencia",
+      "topic_key": "epicentro",
+      "title": "¿Qué señales deja el epicentro?",
+      "style": "mito_realidad",
+      "angle": "evidencia",
+      "time": "2026-12-13T19:01:31.828217+00:00",
+      "status": "publicado"
     }
   ]
 }
