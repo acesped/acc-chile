@@ -2058,6 +2058,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261213_0000023.jpg"
+    },
+    "emsc_20261213_0000030": {
+      "magnitude": 4.1,
+      "place": "OAXACA, MEXICO",
+      "time": "2026-12-13T01:44:38+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261213_0000030.jpg"
     }
   }
 }
