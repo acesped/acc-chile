@@ -4101,7 +4101,7 @@
       "topic_key": "epicentro",
       "title": "¿Qué señales deja el epicentro?",
       "reel": "publicado",
-      "updated_at": "2026-12-13T19:04:38.082582+00:00",
+      "updated_at": "2026-12-13T19:04:40.660170+00:00",
       "reel_id": "17983015506159498",
       "story": "publicado",
       "story_id": "18229746109340250",
@@ -4111,7 +4111,8 @@
       "facebook_story_id": "1709392850532654",
       "youtube_short": "publicado",
       "youtube_short_id": "ECts1brS0Ws",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "fkGdhW-KGzo"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
