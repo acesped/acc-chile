@@ -4095,6 +4095,13 @@
       "youtube_short_id": "cf8gYhD2KuI",
       "youtube_video": "publicado",
       "youtube_video_id": "pxiVirzHs2k"
+    },
+    "sismos-a3914f63c4e1": {
+      "topic": "medicion:epicentro:evidencia",
+      "topic_key": "epicentro",
+      "title": "¿Qué señales deja el epicentro?",
+      "reel": "enviando",
+      "updated_at": "2026-12-13T19:01:35.150518+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
