@@ -4101,11 +4101,12 @@
       "topic_key": "epicentro",
       "title": "¿Qué señales deja el epicentro?",
       "reel": "publicado",
-      "updated_at": "2026-12-13T19:03:40.817178+00:00",
+      "updated_at": "2026-12-13T19:03:53.515681+00:00",
       "reel_id": "17983015506159498",
       "story": "publicado",
       "story_id": "18229746109340250",
-      "facebook_reel": "enviando"
+      "facebook_reel": "publicado",
+      "facebook_reel_id": "4704023119876065"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
