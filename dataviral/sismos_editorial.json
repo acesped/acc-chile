@@ -2321,6 +2321,16 @@
       "angle": "detalles",
       "time": "2026-12-12T11:01:16.690041+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-6f4179ef1882",
+      "topic": "tectonica:colision_continental:limites",
+      "topic_key": "colision_continental",
+      "title": "¿Qué no podemos concluir solamente a partir de la colisión continental?",
+      "style": "descubrimiento",
+      "angle": "limites",
+      "time": "2026-12-13T03:01:30.101221+00:00",
+      "status": "publicado"
     }
   ]
 }
