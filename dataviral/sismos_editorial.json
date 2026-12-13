@@ -2331,6 +2331,16 @@
       "angle": "limites",
       "time": "2026-12-13T03:01:30.101221+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a43a863ed382",
+      "topic": "medicion:epicentro:limites",
+      "topic_key": "epicentro",
+      "title": "¿Qué no podemos concluir solamente a partir de el epicentro?",
+      "style": "descubrimiento",
+      "angle": "limites",
+      "time": "2026-12-13T11:01:39.332213+00:00",
+      "status": "publicado"
     }
   ]
 }
