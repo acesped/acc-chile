@@ -2371,6 +2371,16 @@
       "angle": "impacto",
       "time": "2026-12-14T11:01:47.449997+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-29ec97be4a16",
+      "topic": "geologia:rocas_deformadas:investigacion",
+      "topic_key": "rocas_deformadas",
+      "title": "¿Por qué se investiga la deformación de las rocas?",
+      "style": "pregunta_respuesta",
+      "angle": "investigacion",
+      "time": "2026-12-14T19:01:53.583290+00:00",
+      "status": "publicado"
     }
   ]
 }
