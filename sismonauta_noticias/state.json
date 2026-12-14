@@ -775,6 +775,40 @@
         }
       }
     },
+    "da8ed98ec6213a940d4b": {
+      "article": {
+        "category": "desastres",
+        "date": "2026-12-13T11:59:39+00:00",
+        "description": "Restaurar los bosques templados de lluvia podría reducir los picos de inundación río abajo en hasta un 40%, según una investigación pionera de la Universidad de Leeds. Sus exuberantes capas de musgos, helechos y líquenes actúan como gigantescas esponjas naturales, ofreciendo una poderosa defensa contra las lluvias extremas.",
+        "explanation": "Restaurar las selvas templadas de Gran Bretaña podría ser una estrategia efectiva para mitigar inundaciones. Un estudio pionero de la Universidad de Leeds indica que la restauración completa de estos ecosistemas podría reducir los picos de caudal en los ríos en un 40%. Actualmente, las selvas templadas solo cubren el 1% de la superficie terrestre de Inglaterra y son esenciales para la biodiversidad, albergando especies raras y almacenando grandes cantidades de carbono. El estudio, respaldado por la aseguradora Aviva y The Wildlife Trusts, analizó cómo estas selvas pueden ralentizar el flujo de agua en las cuencas fluviales. Por cada aumento del 10% en la cobertura de selva, se observó una disminución promedio del 4.44% en la tasa máxima de flujo de agua. Este efecto es casi el doble en comparación con bosques que no presentan la densa vegetación de musgos y líquenes característicos de las selvas templadas. Los investigadores también destacaron la importancia de los epífitos, que ayudan a regular el movimiento del agua y pueden contribuir a reducir tanto inundaciones como sequías. La restauración de estos ecosistemas no solo beneficiaría a la naturaleza, sino que también podría proteger a las comunidades de los efectos del cambio climático.",
+        "id": "da8ed98ec6213a940d4b",
+        "image_headline": "Restaurar las selvas perdidas de Gran Bretaña podría reducir los peaks de inundación en un 40%",
+        "lang": "en",
+        "original_title": "Restoring Britain’s lost rainforests could slash flood peaks by 40%",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/12/261210215129.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "Restaurar las selvas perdidas de Gran Bretaña podría reducir los peaks de inundación en un 40%",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261210215129.htm"
+      },
+      "caption": "🌎 SISMONAUTA | RIESGOS NATURALES\n\nRestaurar las selvas perdidas de Gran Bretaña podría reducir los peaks de inundación en un 40%\n\nRestaurar las selvas templadas de Gran Bretaña podría ser una estrategia efectiva para mitigar inundaciones. Un estudio pionero de la Universidad de Leeds indica que la restauración completa de estos ecosistemas podría reducir los picos de caudal en los ríos en un 40%. Actualmente, las selvas templadas solo cubren el 1% de la superficie terrestre de Inglaterra y son esenciales para la biodiversidad, albergando especies raras y almacenando grandes cantidades de carbono. El estudio, respaldado por la aseguradora Aviva y The Wildlife Trusts, analizó cómo estas selvas pueden ralentizar el flujo de agua en las cuencas fluviales. Por cada aumento del 10% en la cobertura de selva, se observó una disminución promedio del 4.44% en la tasa máxima de flujo de agua. Este efecto es casi el doble en comparación con bosques que no presentan la densa vegetación de musgos y líquenes característicos de las selvas templadas. Los investigadores también destacaron la importancia de los epífitos, que ayudan a regular el movimiento del agua y pueden contribuir a reducir tanto inundaciones como sequías. La restauración de estos ecosistemas no solo beneficiaría a la naturaleza, sino que también podría proteger a las comunidades de los efectos del cambio climático.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #DesastresNaturales #Prevencion #RiesgosNaturales",
+      "image": {
+        "generated": true,
+        "license": "Obra original",
+        "title": "Arte original SISMONAUTA",
+        "url": ""
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/da8ed98ec6213a940d4b.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "df67a263bb59e68acef2": {
       "article": {
         "category": "volcanes",
