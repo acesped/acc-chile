@@ -258,6 +258,42 @@
         }
       }
     },
+    "48c95832df02a47dc4dd": {
+      "article": {
+        "category": "espacio",
+        "date": "2026-12-11T19:22:28+00:00",
+        "description": "GUÍA DE AERONÁUTICA PARA PRINCIPIANTES Como una característica adicional para la Guía de túneles",
+        "explanation": "**Galería Histórica del Túnel de Viento**\n\nLa Galería Histórica del Túnel de Viento presenta una colección de fotografías que documentan la evolución de estas instalaciones esenciales para la investigación aerodinámica. Entre las imágenes destacadas se encuentra una vista aérea del complejo de túneles supersónicos de 10×10 pies en el Centro de Investigación Glenn de NASA, ubicado en Cleveland, Ohio.\n\nEstos túneles de viento han sido fundamentales en el desarrollo de tecnologías aeroespaciales. Por ejemplo, el túnel de 8×6 pies en el mismo centro ha permitido realizar pruebas exhaustivas sobre diversas formas de perfiles aerodinámicos, contribuyendo a la mejora de la eficiencia de aeronaves y vehículos espaciales.\n\nAdemás, se destaca el trabajo de estudiantes en el túnel de viento de la escuela secundaria Kirkwood, donde bajo la dirección de su profesor de ingeniería aeroespacial, han experimentado con diferentes formas de alas. Este tipo de iniciativas educativas no solo fomenta el interés por la ciencia y la tecnología, sino que también prepara a las nuevas generaciones para futuros desafíos en el campo de la aeronáutica.\n\nLa galería no solo celebra los logros pasados, sino que también inspira a futuras investigaciones y desarrollos en la aerodinámica.",
+        "id": "48c95832df02a47dc4dd",
+        "image_headline": "Se presenta una galería histórica de túneles de viento utilizados por NASA para la educación aeronáutica.",
+        "lang": "en",
+        "original_title": "Historical Wind Tunnel Gallery",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "1 min read Preparations for Next Moonwalk Simulations Underway (and Underwater) BEGINNER’S GUIDE TO AERONAUTICS As an additional feature for the Beginner’s Guide to Wind Tunnels, we are including a gallery of photographs of wind tunnels. These are historical photographs of wind tunnels currently used by NASA. Historical Wind Tunnel Gallery Aerial View of the 10×10 Supersonic Wind Tunnel Complex at NASA Glenn Research Center, Cleveland, OH. NASA/GRC This historical aerial photograph appears to show the 8×6-Foot Supersonic Wind Tunnel complex at NASA’s Glenn Research Center (formerly NACA Lewis) in Cleveland, Ohio. Wind Tunnels Build by Students Wright Memorial Tunnel Gallery Kirkwood High School Wind Tunnel Under the direction of Project Lead the Way Aerospace Engineering Teacher John Mackin, students at Kirkwood High School in Kirkwood, MO. have tested a variety of airfoil shapes in their wind tunnel. Guide to Wind Tunnels Return to Top Facebook logo @NASA @NASAaero @NASAes @NASA @NASAaero @NASA_es Instagram logo @NASA @NASAaero @NASA_es Linkedin logo @NASA Explore More 2 min read Basic Object Motion Article 2 days ago 3 min read Motion of Free Falling Object Article 2 days ago 3 min read Free Fall without Air Resistance Article 2 days ago Keep Exploring Discover More Topics From NASA Learning Resources Aeronautics STEM Aeronautics Innovation Challenges Explore NASA’s History Share Details Last Updated Dec 11, 2026 Editor Lillian Gipson Contact BGA Support grc-dl-bga-support@mail.nasa.gov Related Terms Beginners Guide to Aeronautics",
+        "title": "Galería Histórica del Túnel de Viento",
+        "url": "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/historical-wind-tunnel-gallery/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIA ESPACIAL\n\nSe presenta una galería histórica de túneles de viento utilizados por NASA para la educación aeronáutica.\n\nLa Galería Histórica del Túnel de Viento presenta una colección de fotografías que documentan la evolución de estas instalaciones esenciales para la investigación aerodinámica. Entre las imágenes destacadas se encuentra una vista aérea del complejo de túneles supersónicos de 10×10 pies en el Centro de Investigación Glenn de NASA, ubicado en Cleveland, Ohio. Estos túneles de viento han sido fundamentales en el desarrollo de tecnologías aeroespaciales. Por ejemplo, el túnel de 8×6 pies en el mismo centro ha permitido realizar pruebas exhaustivas sobre diversas formas de perfiles aerodinámicos, contribuyendo a la mejora de la eficiencia de aeronaves y vehículos espaciales. Además, se destaca el trabajo de estudiantes en el túnel de viento de la escuela secundaria Kirkwood, donde bajo la dirección de su profesor de ingeniería aeroespacial, han experimentado con diferentes formas de alas. Este tipo de iniciativas educativas no solo fomenta el interés por la ciencia y la tecnología, sino que también prepara a las nuevas generaciones para futuros desafíos en el campo de la aeronáutica. La galería no solo celebra los logros pasados, sino que también inspira a futuras investigaciones y desarrollos en la aerodinámica.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Espacio #Astronomia #NASA #ExploracionEspacial",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "NASA Earth from space",
+        "sha256": "9446a1f65401b769ca5e92ca080f4599bb19daa7bd7bb5d7b9ea6cb7ca24a263",
+        "source": "https://commons.wikimedia.org/wiki/File:Etna_eruption_seen_from_the_International_Space_Station.jpg",
+        "title": "File:Etna eruption seen from the International Space Station.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Etna_eruption_seen_from_the_International_Space_Station.jpg/1920px-Etna_eruption_seen_from_the_International_Space_Station.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/48c95832df02a47dc4dd.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "4c8ceb4b1e89b5d46c28": {
       "article": {
         "category": "meteorologia",
