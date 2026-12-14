@@ -818,6 +818,43 @@
         }
       }
     },
+    "e9136e7e45e1b42d13e5": {
+      "article": {
+        "category": "climatologia",
+        "date": "2026-12-13T13:10:55+00:00",
+        "description": "Se espera que las emisiones globales de combustibles fósiles caigan en 2026, pero el aumento de las emisiones por cambios en el uso de la tierra está empujando las emisiones totales de dióxido de carbono aún más alto. Los científicos dicen que las tecnologías de energía limpia en rápida expansión podrían ayudar a revertir esta tendencia y acercar al mundo a un punto de inflexión climático crítico.",
+        "explanation": "Las emisiones globales de dióxido de carbono (CO2) provenientes de combustibles fósiles se proyectan para disminuir un 0.4% en 2026, según el último informe del Global Carbon Project. Este descenso se atribuye a la expansión de energías renovables y a las interrupciones en los mercados energéticos globales, especialmente por el conflicto en Irán. A pesar de este leve descenso, las emisiones totales de CO2, que incluyen cambios en el uso del suelo, podrían alcanzar los 43.3 mil millones de toneladas en 2026.\n\nEl informe destaca que, aunque la demanda de energía sigue creciendo, la generación de energía solar y eólica, junto con la adopción de vehículos eléctricos, está satisfaciendo aproximadamente dos tercios de esa demanda adicional. Sin embargo, los investigadores advierten que las tecnologías de energía limpia aún no se están expandiendo lo suficientemente rápido como para garantizar una reducción sostenida de las emisiones de CO2.\n\nAdemás, se proyecta un aumento en las emisiones derivadas de cambios en el uso del suelo, como la deforestación, lo que contrarresta los esfuerzos de mitigación. La situación es crítica, ya que el presupuesto de carbono restante se ha reducido a solo 150 mil millones de toneladas, lo que podría agotarse en menos de cuatro años si se mantienen las tasas actuales de emisión.",
+        "id": "e9136e7e45e1b42d13e5",
+        "image_headline": "Las emisiones globales de combustibles fósiles disminuirán, pero el uso de la tierra incrementa el CO2 total.",
+        "lang": "en",
+        "original_title": "Global fossil fuel emissions are finally falling, but there’s a catch",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/12/261208005303.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "Las emisiones globales de combustibles fósiles finalmente están bajando, pero hay una trampa.",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005303.htm"
+      },
+      "caption": "🌎 SISMONAUTA | CLIMATOLOGÍA\n\nLas emisiones globales de combustibles fósiles disminuirán, pero el uso de la tierra incrementa el CO2 total.\n\nLas emisiones globales de dióxido de carbono (CO2) provenientes de combustibles fósiles se proyectan para disminuir un 0.4% en 2026, según el último informe del Global Carbon Project. Este descenso se atribuye a la expansión de energías renovables y a las interrupciones en los mercados energéticos globales, especialmente por el conflicto en Irán. A pesar de este leve descenso, las emisiones totales de CO2, que incluyen cambios en el uso del suelo, podrían alcanzar los 43.3 mil millones de toneladas en 2026. El informe destaca que, aunque la demanda de energía sigue creciendo, la generación de energía solar y eólica, junto con la adopción de vehículos eléctricos, está satisfaciendo aproximadamente dos tercios de esa demanda adicional. Sin embargo, los investigadores advierten que las tecnologías de energía limpia aún no se están expandiendo lo suficientemente rápido como para garantizar una reducción sostenida de las emisiones de CO2. Además, se proyecta un aumento en las emisiones derivadas de cambios en el uso del suelo, como la deforestación, lo que contrarresta los esfuerzos de mitigación. La situación es crítica, ya que el presupuesto de carbono restante se ha reducido a solo 150 mil millones de toneladas, lo que podría agotarse en menos de cuatro años si se mantienen las tasas actuales de emisión.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Climatologia #Clima #CambioClimatico #Glaciares",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "glacier landscape",
+        "sha256": "0095fa67a307825d67b9e1a09044b3092f9d28f4dcbd77e3928d72ae3f4d21d0",
+        "source": "https://commons.wikimedia.org/wiki/File:Glacier_National_Park_valley,_snow_covered_mountains.jpg",
+        "title": "File:Glacier National Park valley, snow covered mountains.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Glacier_National_Park_valley%2C_snow_covered_mountains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/e9136e7e45e1b42d13e5.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "f3cafc678876e9469ba0": {
       "article": {
         "category": "meteorologia",
