@@ -2361,6 +2361,16 @@
       "angle": "fundamentos",
       "time": "2026-12-14T03:01:47.409634+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-18db012ee463",
+      "topic": "tsunamis:primera_ola:impacto",
+      "topic_key": "primera_ola",
+      "title": "¿Qué importancia tiene comprender la primera ola de un tsunami?",
+      "style": "pregunta_respuesta",
+      "angle": "impacto",
+      "time": "2026-12-14T11:01:47.449997+00:00",
+      "status": "publicado"
     }
   ]
 }
