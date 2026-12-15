@@ -104,17 +104,24 @@ def visual_photo_audit(path):
     except Exception: return False
 _WIKI_RETRY_UNTIL=0.0
 _WIKI_LAST_REQUEST=0.0
+_WIKI_WAIT_USED=0.0
+_VISUAL_ATTEMPTED=set()
 
 def _is_wiki(url):
     host=(urllib.parse.urlparse(url).hostname or '').lower()
     return host=='wikimedia.org' or host.endswith('.wikimedia.org')
 
 def _wiki_get(url,**kwargs):
-    global _WIKI_RETRY_UNTIL,_WIKI_LAST_REQUEST
+    global _WIKI_RETRY_UNTIL,_WIKI_LAST_REQUEST,_WIKI_WAIT_USED
     if not _is_wiki(url): return HTTP.get(url,**kwargs)
     now=time.monotonic()
-    if now<_WIKI_RETRY_UNTIL: return None
-    time.sleep(max(0,1.2-(now-_WIKI_LAST_REQUEST)))
+    if now<_WIKI_RETRY_UNTIL:
+        delay=_WIKI_RETRY_UNTIL-now
+        budget=max(0,float(os.getenv('SISMONAUTA_WIKI_WAIT_BUDGET','600')))
+        if _WIKI_WAIT_USED+delay>budget: return None
+        log('WIKIMEDIA: esperando recuperación',round(delay),'s')
+        time.sleep(delay+0.1); _WIKI_WAIT_USED+=delay+0.1
+    time.sleep(max(0,3.0-(time.monotonic()-_WIKI_LAST_REQUEST)))
     _WIKI_LAST_REQUEST=time.monotonic()
     r=HTTP.get(url,**kwargs)
     if r.status_code in (429,503):
@@ -130,10 +137,15 @@ def _wiki_get(url,**kwargs):
         r.close(); return None
     return r
 
+def _wiki_get_retry(url,**kwargs):
+    r=_wiki_get(url,**kwargs)
+    if r is None and _is_wiki(url): r=_wiki_get(url,**kwargs)
+    return r
+
 def commons(query):
     continuation={}
-    for _ in range(3):
-        r=_wiki_get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','formatversion':2,'generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':40,'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','iiurlwidth':1600,**continuation},timeout=(10,35))
+    for _ in range(2):
+        r=_wiki_get_retry('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','formatversion':2,'generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':40,'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','iiurlwidth':1600,**continuation},timeout=(10,35))
         if r is None: return
         r.raise_for_status(); data=r.json()
         for page in data.get('query',{}).get('pages',[]):
@@ -149,7 +161,7 @@ def openverse(query):
     if os.getenv('ENABLE_OPENVERSE','true').lower() not in ('true','1','yes') or time.monotonic()<_OPENVERSE_UNAVAILABLE_UNTIL: return
     r=HTTP.get('https://api.openverse.org/v1/images/',params={'q':query,'license':'cc0,pdm','page_size':30},timeout=(8,20))
     if r.status_code in (401,403,429):
-        _OPENVERSE_UNAVAILABLE_UNTIL=time.monotonic()+600; log('OPENVERSE: HTTP',r.status_code,'; proveedor en pausa 600 s'); return
+        _OPENVERSE_UNAVAILABLE_UNTIL=float('inf') if r.status_code in (401,403) else time.monotonic()+600; log('OPENVERSE: HTTP',r.status_code,'; deshabilitado en esta ejecución' if r.status_code in (401,403) else '; pausa 600 s'); return
     r.raise_for_status()
     for x in r.json().get('results',[]):
         if license_accepted(x.get('license')) and not x.get('mature'):
@@ -163,7 +175,7 @@ def photo_download(item,dest):
     try:
         for _ in range(5):
             if not valid_image_url(url): return False
-            response=_wiki_get(url,timeout=(8,25),stream=True,allow_redirects=False)
+            response=_wiki_get_retry(url,timeout=(8,25),stream=True,allow_redirects=False)
             if response is None: return False
             with response as r:
                 if r.status_code in (301,302,303,307,308): url=urllib.parse.urljoin(url,r.headers.get('Location','')); continue
@@ -1032,51 +1044,65 @@ def photo_relevant(item,ep):
     return any(groups and all(any(norm(word) in text for word in g.split('|')) for g in groups) for _,groups in _photo_rules(ep['topic_key']))
 
 
+def _visual_cache_root(folder):
+    return Path(os.getenv('SISMONAUTA_PHOTO_CACHE',str(folder.parent/'.photo_cache')))
+
+def _cached_photos(root,target):
+    for meta in sorted(root.glob('*.json')):
+        item=read_json(meta,{})
+        if not isinstance(item,dict) or not license_accepted(item.get('license')) or not photo_relevant(item,target): continue
+        p=meta.with_suffix('.jpg')
+        if p.is_file() and visual_photo_audit(p) and hashlib.sha256(p.read_bytes()).hexdigest()==meta.stem:
+            yield item,p
+
 def get_photos(ep,folder,local_dir=None):
-    """Un conjunto independiente por capítulo, sin paisajes genéricos de respaldo."""
     folder.mkdir(parents=True,exist_ok=True)
+    root=_visual_cache_root(folder); root.mkdir(parents=True,exist_ok=True)
     keys=list(dict.fromkeys(s['topic_key'] for s in ep['storyboard'] if s['stage']!='cta'))
-    pools={}; credits=[]; cache={}; seen_hashes={}; attempted=set()
-    mandatory={s['topic_key'] for s in ep['storyboard'] if not s.get('optional')}
+    pools={}; credits=[]
+    mandatory={s['topic_key'] for s in ep['storyboard'] if not s.get('optional') and s['stage']!='cta'}
     words=sum(len(s['narration'].split()) for s in ep['storyboard'] if not s.get('optional'))
     for key in keys:
         if key not in mandatory and words>=675: break
-        current=[]; target={'topic_key':key}; local=Path(local_dir)/key if local_dir else None
+        target={'topic_key':key}; current=[]; digests=set()
+        def accept(item,p):
+            digest=hashlib.sha256(p.read_bytes()).hexdigest()
+            if digest in digests: return
+            digests.add(digest); current.append(p)
+            credits.append({**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':p.name})
         if local_dir:
+            local=Path(local_dir)/key
             for p in sorted(local.iterdir()) if local.is_dir() else []:
                 if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and visual_photo_audit(p):
-                    current.append(p); credits.append(dict(source=str(p),title=p.name,license='Autorización manual requerida',provider='Local',topic_key=key))
-                if len(current)>=3: break
+                    accept(dict(source=str(p),title=p.name,license='Autorización manual requerida',provider='Local'),p)
+                if len(current)>=2: break
         else:
-            for query,_ in _photo_rules(key):
+            for item,p in _cached_photos(root,target):
+                accept(item,p); log('FOTO EN CACHÉ:',key,item.get('title',''))
                 if len(current)>=2: break
-                for provider in (commons,openverse):
-                    if len(current)>=2: break
-                    try:
-                        for item in provider(query):
-                            url=item.get('url')
-                            if not url or url in cache or not license_accepted(item.get('license')) or not photo_relevant(item,target): continue
-                            canonical_url=urllib.parse.urlsplit(url)._replace(query=urllib.parse.urlencode([(k,v) for k,v in urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query) if not k.startswith('utm_')]),fragment='').geturl()
-                            if canonical_url in attempted: continue
-                            attempted.add(canonical_url)
-                            p=folder/f'foto_{key}_{len(current)+1}.jpg'
-                            if not photo_download(item,p): continue
-                            digest=hashlib.sha256(p.read_bytes()).hexdigest()
-                            if digest in seen_hashes:
-                                p.unlink(missing_ok=True); continue
-                            seen_hashes[digest]=p; cache[url]=(item,p); current.append(p)
-                            credits.append({**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':p.name})
-                            log('FOTO TEMÁTICA:',key,item.get('title',''))
-                            if len(current)>=2: break
-                    except Exception as e: log('Proveedor visual:',key,provider.__name__,safe_error(e))
-            # Una foto ya descargada puede reutilizarse solo si también supera las reglas del capítulo.
-            for item,p in cache.values():
-                if len(current)>=2: break
-                if p not in current and photo_relevant(item,target):
-                    current.append(p); credits.append({**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':p.name})
-                if len(current)>=2: break
+            # Una fotografía pertinente basta; no gastar cuota buscando una segunda.
+            if not current:
+                for query,_ in _photo_rules(key):
+                    if current: break
+                    for provider in (commons,openverse):
+                        if current: break
+                        try:
+                            for item in provider(query):
+                                url=item.get('url')
+                                if not url or not license_accepted(item.get('license')) or not photo_relevant(item,target): continue
+                                canonical=urllib.parse.urlsplit(url)._replace(query=urllib.parse.urlencode([(k,v) for k,v in urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query) if not k.startswith('utm_')]),fragment='').geturl()
+                                if canonical in _VISUAL_ATTEMPTED: continue
+                                _VISUAL_ATTEMPTED.add(canonical)
+                                temp=folder/'foto_descarga_temporal.jpg'
+                                if not photo_download(item,temp):
+                                    temp.unlink(missing_ok=True); continue
+                                digest=hashlib.sha256(temp.read_bytes()).hexdigest(); dest=root/(digest+'.jpg')
+                                shutil.copy2(temp,dest); temp.unlink(missing_ok=True)
+                                write_json(root/(digest+'.json'),item)
+                                accept(item,dest); log('FOTO TEMÁTICA:',key,item.get('title','')); break
+                        except Exception as e: log('Proveedor visual:',key,provider.__name__,safe_error(e))
         if not current:
-            if key in mandatory: raise RuntimeError('No se encontraron fotografías pertinentes para '+key+' (no se usará un paisaje genérico)')
+            if key in mandatory: raise RuntimeError('No se encontraron fotografías pertinentes para '+key+' (sin paisaje genérico)')
             log('CAPÍTULO OPCIONAL OMITIDO: sin fotografía pertinente para',key); continue
         pools[key]=current
         words+=sum(len(s['narration'].split()) for s in ep['storyboard'] if s.get('optional') and s['topic_key']==key)
@@ -1248,7 +1274,7 @@ def fb_publish_long(page,token,movie,caption,title,cover=None):
 
 
 # === V9: ciencias de la Tierra y del espacio ===
-RETENTION_VERSION="9.1"
+RETENTION_VERSION="9.2"
 _NEW_TOPICS = [('geologia',
   'interior_tierra',
   '¿Cómo sabemos qué hay dentro de la Tierra?',
@@ -2088,7 +2114,7 @@ def main():
             if a.topic or a.episode_json or a.photo_dir or 'No se encontraron fotografías' not in str(e): raise
             excluded.add(ep['id']); visual_failures.append({'episode_id':eid,'topic_key':ep['topic_key'],'reason':safe_error(e)}); log('Reintento visual:',safe_error(e))
     else:
-        return stop_without_publication('skipped_no_valid_images','Agotados los intentos sin fotografías pertinentes suficientes; revisar proveedores y licencias.')
+        return stop_without_publication('skipped_no_valid_images','Agotados los intentos sin fotografías pertinentes suficientes; caché conservada. Revisar HTTP 401/429 y presupuesto de espera.')
     ep['movie_sha256']=hashlib.sha256(movie.read_bytes()).hexdigest()
     write_json(out/(eid+'_guion.json'),ep)
     record={'episode_id':eid,'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'style':ep.get('style',''),'angle':ep.get('angle',''),'hook_style':ep.get('hook_style',''),'duration_seconds':ep.get('duration_seconds'),'editorial_version':RETENTION_VERSION,'time':utcnow(),'status':'preparado' if a.publish else 'vista_previa'}
