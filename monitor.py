@@ -2042,7 +2042,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9 — microdocumentales 4–5 minutos')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.4 — microdocumentales monográficos 4–5 minutos')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
@@ -2080,7 +2080,7 @@ def main():
     if a.publish:
         (out/'publicacion_confirmada.json').unlink(missing_ok=True)
     def stop_without_publication(status,reason):
-        report={'status':status,'published':False,'reason':reason,'attempts':len(visual_failures),'visual_failures':visual_failures,'checked_at':utcnow()}
+        report={'status':status,'published':False,'reason':reason,'attempts':len(visual_failures),'visual_failures':visual_failures,'ai_failures':_AI_FAILURES,'source_failures':_SOURCE_FAILURE_LOG,'checked_at':utcnow()}
         write_json(out/'estado_ejecucion.json',report)
         log('SIN PUBLICACIÓN:',reason)
         return 1 if a.publish else 0
@@ -2106,7 +2106,7 @@ def main():
             try: ep=choose_topic(history,a.topic,excluded,state)
             except RuntimeError as e:
                 if 'SIN_TEMAS_NUEVOS' not in str(e): raise
-                return stop_without_publication('no_new_topics',safe_error(e))
+                return stop_without_publication('editorial_unavailable' if any(f[1] not in used for f in FACT_BANK) else 'no_new_topics',safe_error(e))
         eid=ep['episode_id']; log('EPISODIO:',eid,ep['title'])
         if a.publish and not a.auto_publish and a.approved_id!=eid: raise RuntimeError('Se requiere --approved-id '+eid)
         try: movie,cover,credits=render(ep,out,a.photo_dir or None,not a.no_voice); break
@@ -2234,7 +2234,7 @@ def test_discovery():
     else: raise AssertionError('Se seleccionó tema sin monografía')
     assert _cta_frame(True).size==(W,H)
     assert not photo_relevant({'title':'Apollo lunar seismometer','description':'instrument'}, {'topic_key':'ondas_p'})
-    log('PRUEBAS V9.3 APROBADAS:',len(ids),'monografías; catálogo:',len(FACT_BANK))
+    log('PRUEBAS MONOGRÁFICAS APROBADAS:',len(ids),'monografías; catálogo:',len(FACT_BANK))
 
 # === V9.3: expansión monográfica documentada bajo demanda ===
 # La IA no añade capítulos del catálogo: redacta sobre un único tema y un
@@ -2354,6 +2354,311 @@ def test_discovery():
     except ValueError: pass
     else: raise AssertionError('Aceptó cita inventada')
     log('VALIDACIÓN MONOGRÁFICA: rechazo de tema ajeno y citas inexistentes')
+
+# === V9.4: desarrollos monográficos integrados, sin consultas en producción ===
+MONOGRAPHS.update({
+'ceniza_volcanica':[
+('Una nube distinta', 'Una nube que sale de un volcán puede parecerse desde lejos a una nube meteorológica, pero su composición puede ser completamente diferente. La ceniza volcánica contiene fragmentos pequeños de roca, minerales y vidrio natural. No es el residuo blando que queda después de quemar madera. Sus partículas pueden ser angulosas y abrasivas. Cuando una aeronave atraviesa aire cargado de ese material, entra en contacto con sólidos que pueden afectar componentes diseñados para funcionar con aire relativamente limpio. El riesgo comienza con esa diferencia física.'),
+('El viaje de las partículas', 'Una erupción explosiva puede elevar material a gran altura. El viento transporta las partículas y las distribuye según las condiciones de la atmósfera y el tamaño del material. Las partículas más grandes tienden a depositarse antes, mientras que las pequeñas pueden permanecer suspendidas durante más tiempo. Por eso el peligro no termina en las cercanías del cráter. Una ruta aérea situada lejos de un volcán puede coincidir con la trayectoria de su nube de ceniza. La distancia al volcán no describe por sí sola la exposición.'),
+('Dentro de un motor', 'Un motor a reacción aspira aire y lo comprime antes de la combustión. Las partículas de ceniza que entran pueden erosionar superficies y, en las zonas calientes, parte del material puede ablandarse o fundirse. Cuando ese material entra en contacto con componentes a temperaturas diferentes puede depositarse sobre ellos. Los depósitos pueden alterar el flujo de aire y el funcionamiento de la turbina. Un encuentro importante puede provocar pérdida de rendimiento e incluso apagado del motor. El daño depende de la exposición y de las características del material.'),
+('Otros componentes', 'El motor no es el único elemento vulnerable. El impacto de partículas abrasivas sobre el parabrisas puede deteriorar su transparencia. También pueden afectarse superficies exteriores, filtros y componentes sensibles del avión. Algunos efectos se manifiestan durante el encuentro, mientras que otros pueden descubrirse en inspecciones posteriores. Por eso no basta con que una aeronave consiga completar su vuelo para afirmar que no sufrió daños. La cantidad de ceniza, el tiempo de exposición y las propiedades de las partículas son factores relevantes para interpretar lo ocurrido.'),
+('Una señal difícil de ver', 'La detección visual tiene limitaciones. La ceniza puede mezclarse con nubes de agua o encontrarse en una capa que no se distingue claramente desde la cabina. Los radares meteorológicos convencionales se diseñan principalmente para detectar determinadas formas de precipitación, y no constituyen un sistema fiable para excluir la presencia de ceniza. Las imágenes satelitales, las observaciones de los volcanes y los modelos de dispersión aportan información complementaria. Ninguna observación aislada permite representar con exactitud todas las concentraciones dentro de una nube que cambia con el tiempo.'),
+('Coordinar la información', 'Los centros de aviso de cenizas volcánicas trabajan con información de observatorios, satélites y modelos atmosféricos para identificar y describir las nubes que afectan a la aviación. Esa información se distribuye a los servicios meteorológicos y a quienes planifican las operaciones aéreas. Un aviso puede cubrir una región mucho más extensa que el área situada inmediatamente alrededor del volcán. Su utilidad consiste en ayudar a evitar encuentros, no en garantizar que cualquier espacio fuera de una representación gráfica esté completamente libre de partículas. Las condiciones deben seguir observándose.'),
+('Por qué importa', 'Cuando escuches que una erupción ha provocado cambios en las rutas aéreas, recuerda que no es necesario sobrevolar el cráter para encontrar ceniza. El material puede desplazarse con el viento, permanecer suspendido y alcanzar alturas utilizadas por las aeronaves. Su carácter abrasivo y su comportamiento dentro de los motores explican por qué representa un peligro diferente al de una nube ordinaria. Las decisiones operacionales corresponden a los profesionales que disponen de los avisos y procedimientos aplicables. La prevención se basa en conocer la distribución de la ceniza y evitar la exposición.')],
+'salinidad':[
+('Una propiedad variable', 'Si compararas muestras de agua tomadas en distintos mares, descubrirías que no todas contienen la misma cantidad de sales disueltas. En gran parte del océano abierto la salinidad se encuentra alrededor de treinta y cinco gramos de sales por kilogramo de agua de mar, pero ese valor es una referencia, no una constante universal. Las diferencias pueden parecer pequeñas cuando se expresan en números, aunque tienen consecuencias físicas importantes. Para entenderlas debemos distinguir la cantidad de sal presente de la cantidad de agua en la que está disuelta.'),
+('De dónde vienen las sales', 'El agua que circula por la superficie terrestre entra en contacto con minerales de las rocas. Durante ese recorrido incorpora sustancias disueltas que pueden llegar al mar a través de los ríos. También existen intercambios químicos entre el agua del océano y las rocas del fondo marino. Algunos procesos incorporan sustancias al agua y otros las retiran. La composición del océano refleja el resultado de esos intercambios durante largos periodos. El hecho de que un río tenga poca sal no significa que nunca transporte sustancias disueltas.'),
+('Cuando el agua se evapora', 'Imagina un recipiente que contiene agua con sal disuelta. Si una parte del agua se evapora y no se pierde sal junto con ella, el líquido restante queda más concentrado. Un mecanismo semejante contribuye a las diferencias de salinidad en el mar. En regiones donde la evaporación es importante en comparación con los aportes de agua dulce, la salinidad superficial puede aumentar. Pero el océano no es un recipiente cerrado: las corrientes transportan agua y modifican continuamente las concentraciones que encontraríamos si solo consideráramos la evaporación local.'),
+('La llegada de agua dulce', 'La lluvia, los ríos y el deshielo pueden reducir la concentración de sales del agua superficial. Cerca de la desembocadura de un río es posible encontrar un cambio gradual desde agua menos salina hasta agua con características oceánicas. El grado de mezcla depende del movimiento del agua y de la geometría del lugar. La capa superficial no siempre representa lo que hay a mayor profundidad. Por eso una sola muestra tomada desde una embarcación no basta necesariamente para describir la salinidad de toda una bahía o de una columna de agua.'),
+('Una diferencia de densidad', 'A igualdad de temperatura y presión, el agua que contiene más sales suele ser más densa. Esa propiedad contribuye a la organización de las masas de agua. Una capa menos densa puede permanecer sobre otra más densa mientras no exista suficiente mezcla para redistribuirlas. La temperatura también influye, así que no podemos explicar la densidad con la salinidad solamente. La combinación de ambas propiedades ayuda a comprender la estructura vertical del océano. Esta es una razón por la que los oceanógrafos registran la temperatura y la salinidad conjuntamente.'),
+('Medir sin probar el agua', 'Para conocer la salinidad, los investigadores utilizan instrumentos que registran propiedades físicas del agua. Uno de ellos mide su conductividad eléctrica, relacionada con las sustancias iónicas disueltas. Con información de temperatura y presión se obtiene una estimación de la salinidad. Estos instrumentos pueden recorrer diferentes profundidades y producir perfiles verticales. Comparar perfiles de distintas estaciones permite observar dónde cambian las características del agua. Las mediciones deben interpretarse con procedimientos consistentes, porque la conductividad también varía con la temperatura y no puede convertirse en una medida correcta ignorando las demás condiciones.'),
+('La respuesta', 'Los mares presentan distintas salinidades porque el agua y las sales no se distribuyen de manera uniforme. La evaporación concentra las sales, los aportes de agua dulce diluyen la mezcla y el transporte oceánico redistribuye las masas de agua. Estos mecanismos operan simultáneamente, de modo que no basta con saber si una región es cálida o fría para calcular su salinidad. La próxima vez que observes un río desembocar en el océano, piensa que estás viendo una de las fronteras en las que se mezclan aguas con propiedades físicas diferentes.')],
+'paleoclima':[
+('Antes de los instrumentos', '¿Cómo podemos investigar la temperatura de una época en la que nadie disponía de un termómetro? La solución no consiste en inventar mediciones, sino en estudiar materiales que conservan señales de las condiciones ambientales en que se formaron. Esas señales se llaman indicadores indirectos o proxies climáticos. No todos registran las mismas variables ni cubren los mismos intervalos de tiempo. Para reconstruir el clima, los investigadores necesitan establecer qué representa cada señal, cómo se conserva y qué incertidumbre introduce su interpretación. Así obtienen información que va mucho más allá de los registros meteorológicos modernos.'),
+('Una memoria de hielo', 'En lugares donde la nieve se acumula y permanece durante largos periodos, las capas más antiguas pueden quedar enterradas bajo nuevas precipitaciones. La compactación transforma la nieve en hielo. Los investigadores extraen cilindros de hielo mediante perforaciones y estudian sus propiedades a distintas profundidades. Un cilindro puede conservar información sobre cambios ambientales ocurridos mucho antes de su extracción. Las condiciones de acumulación, el movimiento del hielo y la conservación de las señales deben considerarse al interpretar cada registro. La profundidad por sí sola no proporciona una edad exacta.'),
+('El aire atrapado', 'El hielo de los glaciares y mantos polares puede contener pequeñas burbujas de aire. Analizar su composición permite investigar concentraciones de gases atmosféricos del pasado. Existe una diferencia importante entre la edad del hielo y la del aire atrapado, porque las burbujas se cierran durante la compactación, después de la deposición de la nieve. Los especialistas estiman esa diferencia cuando construyen cronologías. No es simplemente una fotografía instantánea de la atmósfera antigua, sino un archivo natural cuyo mecanismo de formación debe conocerse para interpretar sus datos de manera rigurosa.'),
+('Señales de temperatura', 'Las moléculas de agua pueden contener distintas variantes de los átomos que las componen. Las proporciones de esas variantes, llamadas isótopos, cambian durante procesos como la evaporación y la condensación. En un testigo de hielo, sus variaciones pueden aportar información relacionada con las condiciones climáticas. Sin embargo, también influyen factores como el origen del vapor y su recorrido atmosférico. Por eso la reconstrucción de temperaturas necesita métodos de calibración y comparaciones con otras evidencias. Un indicador indirecto no equivale a leer directamente una temperatura marcada dentro del hielo.'),
+('El registro de los árboles', 'En muchas especies de árboles, el crecimiento deja anillos que pueden distinguirse en la madera. Sus características reflejan, entre otros factores, las condiciones que afectan al crecimiento. En un lugar donde la disponibilidad de agua limita el desarrollo, las variaciones de los anillos pueden guardar información sobre cambios de humedad. En otro lugar puede ser más importante la temperatura. Los investigadores comparan series de numerosos árboles para distinguir señales compartidas de circunstancias particulares de cada ejemplar. También examinan cómo se relacionan esas señales con observaciones modernas de las condiciones ambientales.'),
+('Archivos en sedimentos', 'Los materiales que se depositan en lagos y océanos también pueden guardar señales de los ambientes pasados. En ciertos sedimentos se conservan restos de organismos y sustancias químicas que permiten investigar condiciones anteriores. La interpretación depende de conocer cuándo se depositó el material y qué procesos pudieron modificarlo después. Los archivos de diferentes lugares tienen resoluciones temporales distintas. Algunos permiten examinar variaciones relativamente rápidas; otros informan sobre periodos mucho más largos. Ninguno ofrece por sí solo una reconstrucción perfecta del clima de todas las regiones del planeta.'),
+('Combinar las pistas', 'La reconstrucción climática se fortalece cuando varios indicadores independientes cuentan una historia compatible dentro de sus incertidumbres. Los científicos comparan cronologías, contrastan señales y explicitan los márgenes de error. También utilizan observaciones antiguas para evaluar si los modelos representan adecuadamente condiciones distintas de las actuales. Por eso sabemos que el clima tiene una historia medible incluso antes de los instrumentos modernos. Los registros de hielo, madera y sedimentos no eliminan toda incertidumbre, pero transforman preguntas sobre el pasado en problemas que pueden investigarse mediante observaciones físicas y métodos reproducibles.')],
+'aerosoles':[
+('Partículas suspendidas', 'El aire que nos rodea no está compuesto exclusivamente por gases. También puede transportar pequeñas partículas sólidas y gotas líquidas suspendidas. En ciencias atmosféricas se las conoce como aerosoles. Algunas proceden de fenómenos naturales y otras de actividades humanas. Una parte puede hacerse visible cuando se encuentra en cantidades suficientes, mientras que otras concentraciones no se distinguen fácilmente a simple vista. Por eso el aspecto transparente del aire no es una medida fiable de su composición. Para estudiar los aerosoles necesitamos distinguir su origen, tamaño, composición y distribución dentro de la atmósfera.'),
+('Cómo llegan al aire', 'El viento puede levantar polvo de una superficie seca y transportar parte de ese material. El movimiento del océano produce pequeñas gotas que pueden aportar partículas de sal marina al aire. La combustión y otras actividades generan partículas de composición diferente. En estos casos, el material se incorpora directamente a la atmósfera. También pueden formarse aerosoles a partir de sustancias que inicialmente estaban en forma gaseosa y experimentan transformaciones químicas. Dos partículas de tamaño parecido no tienen necesariamente el mismo origen ni producen los mismos efectos físicos.'),
+('El tamaño importa', 'Una partícula relativamente grande suele caer con mayor rapidez que una muy pequeña en condiciones comparables. Las partículas pequeñas pueden permanecer suspendidas durante periodos más prolongados y ser transportadas a lugares distantes de su origen. Sin embargo, la duración de su permanencia no depende únicamente de su tamaño. La lluvia puede retirar material de la atmósfera y la circulación del aire modifica continuamente su distribución. Algunas partículas también absorben humedad, lo que cambia sus propiedades. El conjunto de esos procesos determina cómo evoluciona una nube de aerosol durante su recorrido.'),
+('La interacción con la luz', 'Cuando la radiación solar atraviesa una región con aerosoles, las partículas pueden dispersar o absorber parte de esa energía. La importancia relativa de cada efecto depende de sus propiedades físicas y químicas. Algunas partículas dispersan eficazmente la luz, contribuyendo a reducir la cantidad que llega directamente a la superficie. Otras, como el carbono negro, pueden absorber radiación y calentar el aire circundante. Por eso no existe un único efecto radiativo aplicable a todos los aerosoles. Su influencia depende también de la altura a la que se encuentran y de las condiciones del entorno.'),
+('Las gotas de las nubes', 'En la atmósfera, ciertas partículas pueden actuar como superficies sobre las que se condensa vapor de agua cuando existen las condiciones adecuadas. Estas partículas participan en la formación de gotas de nube. Cambiar la disponibilidad de partículas puede modificar características como el número y tamaño de las gotas, dependiendo también de la humedad y los movimientos verticales del aire. La interacción es compleja y no permite afirmar que añadir partículas produzca siempre más lluvia. Los investigadores estudian conjuntamente los aerosoles, las nubes y las condiciones meteorológicas para explicar las observaciones.'),
+('Observar lo invisible', 'Los instrumentos instalados en superficie pueden medir la concentración y otras características de las partículas presentes en el aire. Desde el espacio, algunos sensores observan cómo la atmósfera modifica la luz que llega al instrumento. Esas observaciones ayudan a estimar propiedades de los aerosoles a escala regional y global. Sin embargo, una estimación de la cantidad de aerosol a través de toda una columna atmosférica no representa necesariamente la concentración que respira una persona en superficie. Combinar mediciones de diferentes tipos permite interpretar mejor dónde se encuentra el material observado.'),
+('La respuesta', 'El aire transporta partículas porque muchas de ellas son lo bastante pequeñas para permanecer suspendidas y ser desplazadas por la circulación atmosférica. Durante ese recorrido pueden cambiar de tamaño, composición y concentración, o regresar a la superficie mediante deposición. Sus efectos dependen de sus propiedades y de las condiciones en que se encuentran. Así, estudiar aerosoles no significa observar simplemente una nube de polvo, sino investigar el movimiento y las transformaciones de materiales suspendidos que interactúan con la luz, el agua y el resto de la atmósfera.')],
+})
+MONO_SOURCES.update({
+'ceniza_volcanica':['https://www.usgs.gov/faqs/can-volcanic-eruptions-endanger-helicopters-and-other-aircraft','https://volcanoes.usgs.gov/volcanic_ash/ash_clouds_air_routes_effects_on_aircraft.html','https://pubs.usgs.gov/fs/2010/3116/','https://volcanoes.usgs.gov/volcanic_ash/ash_clouds_air_routes_global_mitigation.html'],
+'salinidad':['https://oceanservice.noaa.gov/facts/whysalty.html','https://oceanservice.noaa.gov/facts/riversnotsalty.html','https://oceanservice.noaa.gov/facts/coldocean.html','https://oceanservice.noaa.gov/education/dyw-pass-salt.html'],
+'paleoclima':['https://science.nasa.gov/earth/earth-observatory/paleoclimatology-the-ice-core-record/','https://science.nasa.gov/earth/earth-observatory/paleoclimatology-explaining-the-evidence/','https://science.nasa.gov/science-research/earth-science/climate-science/core-questions-an-introduction-to-ice-cores/'],
+'aerosoles':['https://science.nasa.gov/earth/earth-observatory/aerosols/','https://earth.gsfc.nasa.gov/climate/data/deep-blue/aerosols'],
+})
+MONOGRAPHS.update({
+'corrientes':[
+('El océano en movimiento', 'La superficie del mar puede parecer tranquila incluso cuando grandes cantidades de agua se desplazan de una región a otra. Las corrientes oceánicas son movimientos organizados del agua y no deben confundirse con el simple paso de las olas. Algunas se encuentran cerca de la superficie y otras se desarrollan a profundidades considerables. Su importancia para el clima está relacionada con una propiedad del agua: puede almacenar energía térmica y transportarla mientras se mueve. Para comprender ese transporte debemos examinar primero qué hace que el agua comience a circular.'),
+('El impulso del viento', 'Cuando el viento sopla sobre el océano, ejerce una fuerza sobre su superficie. Parte de ese impulso se transmite al agua y contribuye a producir corrientes. La dirección del movimiento no tiene por qué coincidir exactamente con la dirección del viento, porque intervienen otros factores. La rotación terrestre modifica la trayectoria del agua en movimiento. Además, las costas y el relieve del fondo influyen en las rutas disponibles. El resultado no es una corriente que avanza en línea recta alrededor de todo el planeta, sino una circulación con estructuras de distintas escalas.'),
+('Diferencias dentro del agua', 'La circulación no está limitada a las capas donde actúa directamente el viento. La temperatura y la concentración de sales afectan a la densidad del agua. En determinadas regiones, el enfriamiento y los cambios de salinidad favorecen la formación de masas de agua relativamente densas. Estas pueden hundirse y participar en movimientos a gran profundidad. Las aguas menos densas pueden desplazarse por encima de ellas. El proceso forma parte de una circulación compleja, conectada con otros movimientos oceánicos. No debemos imaginar el fondo marino como un espacio lleno de agua inmóvil.'),
+('Transportar calor', 'Considera dos masas de agua que se desplazan a la misma velocidad, pero tienen temperaturas distintas. Si una corriente transporta agua cálida hacia una región más fría, también desplaza energía térmica. Parte de esa energía puede intercambiarse con la atmósfera. En otras regiones, una corriente puede llevar agua relativamente fría hacia latitudes más cálidas. Ambos movimientos contribuyen a redistribuir el calor que recibe la Tierra. El transporte depende de la cantidad de agua que se mueve, de sus propiedades y de la diferencia térmica entre las regiones conectadas por la circulación.'),
+('La influencia sobre las costas', 'La temperatura de las aguas próximas a una costa contribuye a determinar cómo se intercambia calor entre el océano y el aire. Dos ciudades situadas a latitudes parecidas pueden tener condiciones climáticas distintas, entre otras razones, porque están expuestas a masas de agua diferentes. Esta relación no permite explicar todo el clima de una ciudad mediante una sola corriente. También influyen la circulación atmosférica, el relieve y otros factores. Lo importante es reconocer que el océano no actúa como un fondo pasivo: intercambia energía con la atmósfera y participa en el sistema climático.'),
+('Cómo se observa', 'Para estudiar las corrientes se utilizan mediciones desde embarcaciones, instrumentos fondeados y plataformas que se desplazan con el agua. También se observan desde satélites propiedades de la superficie que ayudan a inferir su circulación. Los perfiles de temperatura y salinidad permiten investigar las masas de agua bajo la superficie. Una medición tomada en un momento concreto no representa necesariamente el comportamiento durante todas las estaciones. Los oceanógrafos combinan observaciones y modelos para distinguir movimientos temporales de características persistentes. Esto permite investigar cómo varían las rutas y el transporte de energía térmica.'),
+('La respuesta', 'El océano distribuye calor porque sus corrientes transportan agua entre regiones con diferentes condiciones térmicas. El viento impulsa parte de la circulación, y las diferencias de densidad contribuyen a los movimientos que conectan distintas profundidades. La energía puede entrar al océano, almacenarse, desplazarse y regresar a la atmósfera lejos del lugar donde fue absorbida. Por eso los patrones de circulación oceánica son importantes para comprender el clima. Cuando observas una costa, solo estás viendo una pequeña parte de un sistema de transporte que conecta grandes extensiones del planeta.')],
+'desertificacion':[
+('No es un desierto que avanza', 'Un paisaje naturalmente seco no es necesariamente un paisaje degradado. La desertificación describe la degradación de tierras en regiones áridas, semiáridas y subhúmedas secas, como resultado de factores climáticos y humanos. Puede ocurrir lejos del borde de un gran desierto y no requiere que el terreno termine cubierto de dunas. Lo que se deteriora es la capacidad del sistema terrestre para sostener sus funciones y su productividad. Esta distinción es importante porque los ecosistemas naturalmente secos pueden estar bien adaptados a la escasez de agua y conservar un valor ecológico considerable.'),
+('La cubierta del terreno', 'La vegetación puede proteger al suelo del impacto directo de las gotas de lluvia y reducir el contacto del viento con partículas que podrían desprenderse. Las raíces y los restos vegetales también intervienen en las propiedades del terreno. Cuando una superficie pierde una parte importante de su cubierta, ciertas formas de erosión pueden intensificarse. Esto no significa que cualquier terreno sin plantas esté sufriendo desertificación. Se necesita conocer cómo era el sistema, cómo ha cambiado y qué factores explican ese cambio. Una fotografía aislada no permite reconstruir toda esa historia.'),
+('Agua y degradación', 'Las regiones secas pueden experimentar periodos con precipitaciones mucho menores que las habituales. Una sequía puede reducir temporalmente el crecimiento de las plantas y aumentar la presión sobre los recursos disponibles. La desertificación, en cambio, implica un proceso de deterioro de las tierras que puede persistir más allá de una temporada seca. Ambos fenómenos pueden interactuar. Cuando el suelo y la vegetación ya se encuentran degradados, la recuperación frente a una nueva sequía puede resultar más difícil. Es importante distinguir una fluctuación meteorológica de una pérdida duradera de las funciones del terreno.'),
+('El uso de la tierra', 'Las prácticas de manejo influyen en la capacidad de un terreno para conservar su productividad. Si la presión del pastoreo o el cultivo supera de forma persistente la capacidad de recuperación del sistema, pueden perderse vegetación y propiedades del suelo. En determinadas zonas irrigadas, una gestión inadecuada del agua y del drenaje puede favorecer la acumulación de sales. Las causas varían entre regiones, por lo que no existe una explicación única aplicable a todos los paisajes secos. También importa entender las condiciones sociales y económicas que determinan cómo se utiliza la tierra.'),
+('Un proceso que puede reforzarse', 'Imagina un terreno que pierde parte de su cubierta vegetal. En ciertas condiciones puede aumentar la escorrentía y el transporte de partículas. La pérdida de suelo fértil dificulta el establecimiento de nuevas plantas y puede dejar más superficie expuesta. Se establece así una interacción capaz de reforzar el deterioro inicial. No todos los terrenos siguen exactamente esa secuencia, ni todos los cambios son irreversibles. Sin embargo, la posibilidad de que varios procesos se amplifiquen mutuamente explica por qué suele ser más eficaz prevenir la degradación que esperar hasta que sus efectos sean graves.'),
+('Cómo se detecta', 'Los investigadores observan cambios de cobertura vegetal, productividad de la tierra y propiedades del suelo. Pueden comparar mediciones de campo con series de imágenes satelitales. Sin embargo, una reducción de vegetación observada durante un año seco no demuestra por sí sola que exista desertificación. Conviene analizar periodos suficientes y considerar las variaciones de lluvia, los cambios en el uso del terreno y otras evidencias. Los indicadores deben interpretarse según el ecosistema. De esa manera es posible distinguir cambios temporales de tendencias persistentes que requieren una investigación y una respuesta más detalladas.'),
+('Prevenir y recuperar', 'La desertificación no es una consecuencia inevitable de vivir en un clima seco. La conservación de la cubierta del suelo, el manejo sostenible del pastoreo y del agua, y otras medidas adecuadas al lugar pueden contribuir a prevenir o reducir la degradación. La elección depende de las causas concretas y requiere considerar a las comunidades que utilizan ese territorio. La idea fundamental es mantener o recuperar las funciones de las tierras secas, no convertir todos esos paisajes en bosques ni eliminar sus características naturales. Un ecosistema seco puede ser saludable cuando conserva sus funciones y su capacidad de recuperación.')],
+'ciclos_elementos':[
+('Los mismos átomos', 'Los seres vivos necesitan materia para crecer y mantenerse. Sin embargo, los elementos químicos que forman sus tejidos no aparecen de la nada ni desaparecen cuando un organismo muere. Pueden pasar a otros organismos, al suelo, al agua o a la atmósfera, y cambiar de forma química durante ese recorrido. Llamamos ciclos biogeoquímicos a esos intercambios entre componentes vivos y no vivos del planeta. El carbono, el nitrógeno y el fósforo ofrecen tres ejemplos de cómo la disponibilidad de un elemento depende no solo de su cantidad total, sino también de las transformaciones que experimenta.'),
+('El carbono en los organismos', 'Las plantas y otros organismos fotosintéticos pueden incorporar carbono procedente del dióxido de carbono y transformarlo en materia orgánica. Esa materia puede llegar a otros seres vivos a través de la alimentación. Durante la respiración y la descomposición, parte del carbono vuelve al ambiente en formas diferentes. Así se establece un intercambio entre los organismos y su entorno. No todo el carbono sigue la misma trayectoria ni circula a la misma velocidad. Parte puede permanecer almacenada en el suelo, en sedimentos o en otras reservas durante periodos considerablemente más largos.'),
+('Reservas y flujos', 'Para comprender un ciclo resulta útil distinguir una reserva de un flujo. La reserva es la cantidad de un elemento que existe en un componente del sistema. El flujo representa la cantidad que se transfiere entre componentes durante un intervalo de tiempo. Una reserva puede aumentar o disminuir dependiendo del balance entre entradas y salidas. En el ciclo del carbono existen intercambios relativamente rápidos entre organismos y atmósfera, y procesos geológicos mucho más lentos. Distinguir esas escalas evita suponer que todo el carbono liberado de una reserva se recupera inmediatamente por otra vía.'),
+('El nitrógeno disponible', 'La atmósfera contiene abundante nitrógeno molecular, pero la mayoría de las plantas no puede utilizarlo directamente en esa forma. Ciertos microorganismos intervienen en procesos que lo convierten en compuestos que pueden incorporarse a los ciclos biológicos. Otras transformaciones microbianas modifican las formas de nitrógeno presentes en el suelo y el agua. Algunos procesos devuelven nitrógeno a la atmósfera. Por eso la disponibilidad para los organismos no depende simplemente de cuánto nitrógeno haya alrededor, sino de las reacciones y condiciones que permiten convertirlo en sustancias que pueden aprovechar.'),
+('El fósforo de las rocas', 'El fósforo tiene una trayectoria diferente porque su ciclo natural no posee una gran fase gaseosa comparable a la del nitrógeno. Parte se encuentra en minerales y puede liberarse durante la alteración de las rocas. Los organismos incorporan formas disponibles de fósforo y las transfieren a través de la alimentación. La descomposición devuelve parte al medio. Otra fracción puede quedar retenida en suelos y sedimentos. El transporte del material hacia ríos y océanos conecta este ciclo con procesos que ocurren fuera de los organismos y que pueden actuar durante largos periodos.'),
+('Cuando cambia el equilibrio', 'La actividad humana puede modificar los flujos de esos elementos. Por ejemplo, los fertilizantes incorporan compuestos de nitrógeno y fósforo a los sistemas agrícolas. Una parte puede ser aprovechada por los cultivos, pero otra puede transportarse hacia cuerpos de agua. En determinadas condiciones, un aporte excesivo de nutrientes favorece el crecimiento de organismos fotosintéticos y puede provocar cambios importantes en el ecosistema, entre ellos la reducción de oxígeno disuelto durante la descomposición de materia orgánica. La presencia de nutrientes esenciales no significa que cualquier cantidad adicional resulte beneficiosa.'),
+('Un planeta que recicla materia', 'Los ciclos biogeoquímicos permiten entender cómo los elementos pasan de unas reservas a otras mediante procesos físicos, químicos y biológicos. Los organismos no crean los átomos que necesitan, sino que incorporan materia disponible y la transforman. Las rocas, el agua, la atmósfera y los seres vivos participan de maneras diferentes en cada ciclo. La lección no es que todos los elementos se comporten igual, sino que sus rutas, reservas y transformaciones determinan cuándo pueden estar disponibles. Comprender esos intercambios ayuda a explicar el funcionamiento de los ecosistemas y los efectos de modificar sus flujos.')],
+ 'tornados':[
+('El fenómeno', 'Una columna de aire que gira intensamente y se encuentra en contacto con el suelo puede formar parte de un tornado asociado a una nube convectiva. A veces el giro se hace visible por una nube de condensación o por materiales levantados del terreno. Sin embargo, no todos los remolinos visibles corresponden al mismo fenómeno, y la condensación no tiene por qué marcar toda la extensión del aire que gira. Para explicar un tornado debemos estudiar cómo se organiza el movimiento del aire en una tormenta y cómo parte de ese giro puede intensificarse cerca del suelo.'),
+('Aire que asciende', 'En muchas tormentas, el aire cálido y húmedo asciende cuando las condiciones atmosféricas permiten que mantenga una flotabilidad suficiente respecto de su entorno. Durante el ascenso puede enfriarse y parte del vapor se condensa, formando nubes. La liberación de energía asociada a la condensación participa en el desarrollo de la convección. La existencia de una corriente ascendente vigorosa puede ser importante para organizar ciertos tipos de tormentas. Pero por sí sola no basta para producir un tornado. Muchas tormentas con fuertes movimientos verticales nunca desarrollan un vórtice que llegue al suelo.'),
+('El viento cambia con la altura', 'El viento no tiene necesariamente la misma dirección y velocidad a todos los niveles de la atmósfera. Cuando esas propiedades cambian con la altura, hablamos de cizalladura vertical del viento. En ambientes favorables, la cizalladura puede contribuir a organizar una tormenta con una corriente ascendente rotatoria. El movimiento vertical puede reorientar parte del giro existente en el flujo. Esta interacción ayuda a explicar las superceldas, un tipo de tormenta que puede durar y organizarse de forma distinta a otras tormentas. No obstante, no todas las superceldas producen tornados.'),
+('La rotación cercana al suelo', 'Una corriente ascendente rotatoria dentro de una tormenta no equivale automáticamente a un tornado. Para que se desarrolle uno son importantes los procesos que generan, reorganizan e intensifican la rotación a niveles bajos. La interacción entre corrientes ascendentes, descendentes y diferencias de temperatura puede desempeñar un papel en ese desarrollo. Los mecanismos concretos siguen siendo objeto de investigación y pueden variar entre tormentas. Por eso no es correcto representar la formación como una secuencia simple que siempre se completa cuando coinciden unas pocas condiciones. La organización de la tormenta y su evolución importan.'),
+('Por qué algunos giran tanto', 'Cuando una región de aire que gira se concentra y se estira verticalmente, su rotación puede intensificarse. Una comparación útil es un patinador que acerca los brazos al cuerpo y aumenta su velocidad de giro. En la atmósfera real intervienen fuerzas, intercambio de aire y estructuras mucho más complejas que en ese ejemplo. La comparación solo ayuda a imaginar cómo concentrar un movimiento rotatorio puede aumentar su intensidad. La evolución de un tornado depende de su relación con la tormenta y con el aire que lo rodea, no de un único mecanismo aislado.'),
+('Observar y advertir', 'Los meteorólogos utilizan información de radares, estaciones, satélites y observaciones de campo para identificar tormentas que presentan condiciones preocupantes. El radar Doppler aporta información sobre el movimiento de partículas dentro de la atmósfera y puede ayudar a reconocer patrones compatibles con rotación. Sin embargo, una señal de rotación dentro de la tormenta no garantiza que exista un tornado en el suelo. Las mediciones tienen limitaciones relacionadas con la distancia, la altura y otros factores. Por eso se combinan distintas observaciones para evaluar la situación y emitir avisos cuando corresponde.'),
+('La respuesta', 'Los tornados se forman cuando determinados movimientos del aire asociados a una tormenta producen una rotación suficientemente organizada e intensa que se extiende hasta el suelo. El ascenso del aire, las diferencias de viento con la altura y los procesos que ocurren cerca de la superficie ayudan a explicar muchos casos, especialmente los vinculados con superceldas. También existen otros tipos de tornados que siguen mecanismos diferentes. Comprender las condiciones favorables no equivale a conocer con exactitud dónde y cuándo ocurrirá uno. La observación continua y los avisos meteorológicos siguen siendo esenciales para reducir el riesgo.')],
+})
+MONO_SOURCES.update({
+'corrientes':['https://oceanservice.noaa.gov/facts/current.html','https://oceanservice.noaa.gov/education/tutorial_currents/','https://oceanservice.noaa.gov/facts/conveyor.html','https://science.nasa.gov/earth/climate-change/ocean-and-climate/'],
+'desertificacion':['https://www.unccd.int/article-1-use-terms','https://www.unccd.int/unccd-faq','https://www.unccd.int/resources/unccd-library/desertification-and-rehabilitation'],
+'ciclos_elementos':['https://openstax.org/books/biology-2e/pages/46-3-biogeochemical-cycles','https://science.nasa.gov/earth/earth-observatory/the-carbon-cycle/'],
+'tornados':['https://www.nssl.noaa.gov/education/svrwx101/tornadoes/','https://www.nssl.noaa.gov/education/svrwx101/tornadoes/faq/','https://www.nssl.noaa.gov/education/svrwx101/tornadoes/types/'],
+})
+
+
+# === V9.4: recuperación editorial sin dependencia de un modelo fijo ===
+RETENTION_VERSION='9.4'
+_AI_CATALOG={}
+_AI_DISABLED=set()
+_AI_BAD_MODELS=set()
+_SOURCE_FAILURES=set()
+_AI_FAILURES=[]
+_SOURCE_FAILURE_LOG=[]
+
+# Referencias específicas alternativas; no se sustituye por un tema diferente.
+_SOURCE_ALTERNATIVES={
+ 'corrientes': ['https://oceanservice.noaa.gov/education/tutorial_currents/','https://science.nasa.gov/earth/climate-change/ocean-and-climate/'],
+ 'paleoclima':['https://science.nasa.gov/earth/earth-observatory/paleoclimatology-the-ice-core-record/'],
+ 'aerosoles':['https://science.nasa.gov/earth/earth-observatory/aerosols/'],
+ 'desertificacion':['https://www.unccd.int/unccd-faq'],
+ 'salinidad':['https://oceanservice.noaa.gov/facts/whysalty.html'],
+ 'tornados':['https://www.nssl.noaa.gov/education/svrwx101/tornadoes/'],
+ 'ceniza_volcanica':['https://pubs.usgs.gov/fs/2010/3116/','https://volcanoes.usgs.gov/volcanic_ash/ash_clouds_air_routes_effects_on_aircraft.html'],
+ 'ciclos_elementos':['https://openstax.org/books/biology-2e/pages/46-3-biogeochemical-cycles'],
+}
+_SOURCE_ALTERNATIVES.update({
+ 'surgencia':['https://oceanservice.noaa.gov/facts/upwelling.html','https://oceanservice.noaa.gov/education/tutorial_currents/'],
+ 'acidificacion':['https://oceanservice.noaa.gov/facts/acidification.html'],
+ 'horizontes':['https://www.fao.org/4/w8594e/w8594e0g.htm'],
+ 'fertilidad':['https://www.fao.org/4/a0100e/a0100e06.htm'],
+ 'permafrost':['https://nsidc.org/learn/parts-cryosphere/frozen-ground-permafrost','https://nsidc.org/learn/parts-cryosphere/frozen-ground-permafrost/science-frozen-ground'],
+ 'isla_calor':['https://www.epa.gov/heatislands/learn-about-heat-island-effects','https://www.epa.gov/heatislands/what-are-heat-islands'],
+ 'ozono':['https://www.epa.gov/ground-level-ozone-pollution/ground-level-ozone-basics'],
+ 'circulacion':['https://www.weather.gov/source/zhu/ZHU_Training_Page/winds/Wx_Terms/Flight_Environment.htm'],
+})
+# Términos alternativos estrictamente temáticos: la foto no altera el guion.
+PHOTO_RULES.update({
+ 'mareas': [('low tide tidal flats',('tide|tidal','low tide|tidal flats|ebb')),('tide gauge',('tide gauge|tidal gauge|mareograph',)),('high tide coastline',('high tide|spring tide',))],
+ 'ceniza_volcanica':[('volcanic ash plume',('volcanic|volcano|eruption','ash')),('volcanic ash aircraft',('volcanic|volcano','ash','aircraft|aviation|engine')),('volcanic ash deposit',('volcanic|volcano','ash','deposit|fall|ashfall'))],
+ 'salinidad':[('CTD rosette oceanographic instrument',('ctd|conductivity temperature depth','ocean|marine|rosette|seawater')),('ocean salinity sampling',('salinity','ocean|seawater|marine|water sampling'))],
+ 'paleoclima':[('ice core drilling',('ice core|ice cores|icecore',)),('dendrochronology tree rings',('dendrochronology|tree rings|tree ring',)),('paleoclimate sediment core',('paleoclimate|palaeoclimate','sediment|core'))],
+ 'aerosoles':[('dust plume satellite photograph',('dust plume|dust storm|dust cloud',)),('aerosol monitoring instrument',('aerosol|particulate matter','monitor|monitoring|sampler|instrument')),('urban smog',('smog|air pollution','city|urban'))],
+ 'corrientes':[('ocean current research',('ocean current|marine current|gulf stream|thermohaline',)),('ocean drifting buoy',('drifting buoy|ocean drifter|argo float|oceanographic buoy',))],
+ 'desertificacion':[('desertification degraded land',('desertification|land degradation|degraded soil',)),('dryland erosion',('dryland|semiarid|semi arid|arid','erosion|degradation|restoration'))],
+ 'ciclos_elementos':[('algal bloom eutrophication',('algal bloom|eutrophication',)),('decomposing leaf litter',('leaf litter|decomposing leaves|decomposition','forest|soil|leaves|leaf'))],
+ 'tornados':[('tornado funnel cloud',('tornado|tornadic',)),('supercell thunderstorm',('supercell','thunderstorm|storm'))],
+})
+# Las páginas conocidas por devolver 403 se prueban después de alternativas.
+_v93_mono_evidence=_mono_evidence
+
+def _mono_evidence(ep):
+    urls=list(dict.fromkeys([*_SOURCE_ALTERNATIVES.get(ep['topic_key'],[]),ep['source']]))
+    errors=[]
+    for url in urls:
+        if url in _SOURCE_FAILURES: continue
+        try:
+            return _v93_mono_evidence({**ep,'source':url})
+        except Exception as exc:
+            _SOURCE_FAILURES.add(url)
+            detail=safe_error(exc); errors.append(detail)
+            _SOURCE_FAILURE_LOG.append({'topic_key':ep['topic_key'],'url':url,'error':detail})
+            log('FUENTE NO DISPONIBLE:',ep['topic_key'],detail)
+    raise RuntimeError('FUENTE_MONOGRÁFICA_NO_DISPONIBLE: '+ep['topic_key']+'; '+('; '.join(errors)[:180] or 'consultas previas fallidas'))
+
+_AI_CONFIG={
+ 'Gemini':('GEMINI_API_KEY','GEMINI_MONITOR_MODEL','https://generativelanguage.googleapis.com/v1beta/models'),
+ 'OpenRouter':('OPENROUTER_API_KEY','OPENROUTER_MONITOR_MODEL','https://openrouter.ai/api/v1/models'),
+ 'Groq':('GROQ_API_KEY','GROQ_MONITOR_MODEL','https://api.groq.com/openai/v1/models'),
+}
+
+def _ai_providers():
+    if os.getenv('DISCOVERY_USE_AI','true').lower() not in ('true','1','yes'): return []
+    return [p for p,(key,_,_) in _AI_CONFIG.items() if p not in _AI_DISABLED and os.getenv(key,'').strip()]
+
+def _model_is_text(name):
+    name=name.lower()
+    return not any(x in name for x in ('embed','whisper','speech','audio','tts','image','vision','guard','moderation','safety','robot','live','realtime','veo','imagen','rerank','transcri'))
+
+def _free_price(row):
+    try:
+        price=row.get('pricing') or {}
+        return float(price['prompt'])==0 and float(price['completion'])==0 and float(price.get('request') or 0)==0
+    except (KeyError,ValueError,TypeError): return False
+
+def _ai_models(provider):
+    if provider in _AI_CATALOG: return _AI_CATALOG[provider]
+    key,env,url=_AI_CONFIG[provider]; secret=os.getenv(key,'').strip(); explicit=os.getenv(env,'').strip()
+    headers={'x-goog-api-key':secret} if provider=='Gemini' else {'Authorization':'Bearer '+secret}
+    found=[]
+    try:
+        if provider=='Gemini':
+            for page in range(3):
+                params={'pageSize':100}
+                if page and token: params['pageToken']=token
+                r=HTTP.get(url,headers=headers,params=params,timeout=(8,20)); r.raise_for_status(); data=r.json()
+                for row in data.get('models',[]):
+                    name=str(row.get('name') or '').removeprefix('models/')
+                    if 'generateContent' in (row.get('supportedGenerationMethods') or []) and name.startswith('gemini-') and _model_is_text(name) and ('flash' in name or name==explicit): found.append(name)
+                token=data.get('nextPageToken')
+                if not token: break
+            # Preferir flash estables, no introducir modelos Pro de pago por defecto.
+            found.sort(key=lambda x: ('preview' in x or 'exp' in x, 'lite' in x, x))
+        else:
+            r=HTTP.get(url,headers=headers,timeout=(8,20)); r.raise_for_status(); data=r.json()
+            for row in data.get('data',[]):
+                name=str(row.get('id') or '')
+                if not name or not _model_is_text(name) or row.get('active') is False: continue
+                if provider=='OpenRouter':
+                    architecture=row.get('architecture') or {}
+                    outputs=architecture.get('output_modalities') or ['text']
+                    if not _free_price(row) or 'text' not in outputs: continue
+                    if name=='openrouter/free' or name.endswith(':free'): found.append(name)
+                elif name.startswith(('openai/gpt-oss-','llama-','meta-llama/','qwen/','qwen-','gemma','mixtral')): found.append(name)
+            if provider=='Groq': found.sort(key=lambda x: (not x.startswith('openai/gpt-oss-'),x))
+    except Exception as exc:
+        log('CATÁLOGO IA NO DISPONIBLE:',provider,safe_error(exc))
+        _AI_FAILURES.append({'provider':provider,'stage':'catalog','error':safe_error(exc)})
+        # En OpenRouter solo se permiten rutas explícitamente gratuitas.
+        if provider=='OpenRouter': found=['openrouter/free']
+        elif explicit and _model_is_text(explicit): found=[explicit.removeprefix('models/')]
+    if provider=='OpenRouter' and 'openrouter/free' not in found: found.insert(0,'openrouter/free')
+    explicit=explicit.removeprefix('models/') if provider=='Gemini' else explicit
+    if explicit in found: found.remove(explicit); found.insert(0,explicit)
+    elif explicit: log('MODELO CONFIGURADO NO DISPONIBLE O NO COMPATIBLE:',provider,explicit)
+    found=list(dict.fromkeys(found))[:4]
+    if not found: _AI_DISABLED.add(provider)
+    _AI_CATALOG[provider]=found
+    log('MODELOS IA CANDIDATOS:',provider,found)
+    return found
+
+def _ai_response_json(result):
+    if not isinstance(result,str) or not result.strip(): raise ValueError('Respuesta IA sin texto utilizable')
+    text=re.sub(r'^```(?:json)?\s*|\s*```$','',result.strip(),flags=re.I)
+    obj=json.loads(text)
+    if not isinstance(obj,dict): raise ValueError('Respuesta IA no es objeto JSON')
+    return obj
+
+def _mono_ai(prompt):
+    for provider in _ai_providers():
+        env,_,base=_AI_CONFIG[provider]; secret=os.getenv(env,'').strip()
+        for model in _ai_models(provider):
+            if (provider,model) in _AI_BAD_MODELS: continue
+            try:
+                if provider=='Gemini':
+                    r=HTTP.post(base+'/'+urllib.parse.quote(model,safe='')+':generateContent',headers={'x-goog-api-key':secret},json={'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'temperature':0.2,'maxOutputTokens':8192,'responseMimeType':'application/json'}},timeout=(10,100))
+                else:
+                    url=base.rsplit('/',1)[0]+'/chat/completions'
+                    r=HTTP.post(url,headers={'Authorization':'Bearer '+secret},json={'model':model,'temperature':0.2,'max_tokens':5000,'messages':[{'role':'user','content':prompt}]},timeout=(10,100))
+                if not r.ok:
+                    if r.status_code in (401,403,402,429): _AI_DISABLED.add(provider)
+                    if r.status_code in (400,404,410): _AI_BAD_MODELS.add((provider,model))
+                    detail=''
+                    try:
+                        error=r.json().get('error') or {}; detail=clean(error.get('message') if isinstance(error,dict) else error)
+                    except Exception: pass
+                    raise RuntimeError(f'HTTP {r.status_code}: {detail[:180]}')
+                payload=r.json()
+                if provider=='Gemini':
+                    candidates=payload.get('candidates') or []
+                    parts=((candidates[0].get('content') or {}).get('parts') or []) if candidates else []
+                    result=''.join(p['text'] for p in parts if isinstance(p,dict) and isinstance(p.get('text'),str) and not p.get('thought'))
+                else:
+                    choices=payload.get('choices') or []
+                    message=(choices[0].get('message') or {}) if choices else {}
+                    result=message.get('content')
+                obj=_ai_response_json(result)
+                # Si un modelo funcionó, priorizarlo también en la revisión.
+                models=_AI_CATALOG.get(provider,[])
+                if model in models: models.remove(model); models.insert(0,model)
+                log('IA MONOGRÁFICA OK:',provider,model)
+                return obj
+            except Exception as exc:
+                detail=safe_error(exc); log('IA MONOGRÁFICA:',provider,model,detail)
+                _AI_FAILURES.append({'provider':provider,'model':model,'error':detail})
+                if provider in _AI_DISABLED: break
+        # Evitar repetir el mismo conjunto de fallos por cada tema del catálogo.
+        _AI_DISABLED.add(provider)
+        log('IA EN PAUSA PARA ESTA EJECUCIÓN:',provider)
+    raise RuntimeError('IA_MONOGRÁFICA_NO_DISPONIBLE: no quedan proveedores utilizables en esta ejecución')
+
+def choose_topic(history,requested='',excluded_topics=None,state=None,limit=None):
+    excluded=set(excluded_topics or ())
+    # No se solicita una sola llamada a IA mientras haya una monografía local elegible.
+    try:
+        ep=_curated_choose(history,requested,excluded,state,limit)
+        ep['monograph_review']='Guion monográfico editorial local, con referencias institucionales; sin consulta remota en producción.'
+        log('MONOGRAFÍA LOCAL:',ep['topic_key'])
+        return ep
+    except RuntimeError as exc:
+        if 'SIN_TEMAS_NUEVOS' not in str(exc): raise
+    if not _ai_providers(): raise RuntimeError('SIN_TEMAS_NUEVOS: no quedan monografías locales elegibles para la selección y la IA está deshabilitada o no disponible; ampliar banco local')
+    budget=max(1,min(15,int(os.getenv('SISMONAUTA_MONO_ATTEMPTS','8'))))
+    for _ in range(budget):
+        if not _ai_providers(): break
+        try: ep=_mono_old_choose(history,requested,excluded,state,limit)
+        except RuntimeError as exc:
+            if 'SIN_TEMAS_NUEVOS' not in str(exc): raise
+            break
+        key=ep['topic_key']
+        try:
+            _generate_monograph(ep); build_storyboard(ep); return ep
+        except Exception as exc:
+            log('MONOGRAFÍA DESCARTADA:',key,safe_error(exc)); excluded.add(ep['id'])
+            MONOGRAPHS.pop(key,None); MONO_SOURCES.pop(key,None)
+            if 'IA_MONOGRÁFICA_NO_DISPONIBLE' in str(exc): break
+    raise RuntimeError('SIN_TEMAS_NUEVOS: existen temas de catálogo, pero no se obtuvo una monografía sustentada; consultar diagnóstico IA/fuentes o ampliar banco local')
+
+_v93_tests=test_discovery
+
+def test_discovery():
+    _v93_tests()
+    from unittest.mock import patch
+    # Comprobar selección local incluso con todas las claves presentes.
+    with patch.dict(os.environ,{'DISCOVERY_USE_AI':'true','GEMINI_API_KEY':'test','OPENROUTER_API_KEY':'test','GROQ_API_KEY':'test'}), patch(__name__+'._generate_monograph',side_effect=AssertionError('Llamada IA innecesaria')):
+        ep=choose_topic({'items':[]},'ceniza_volcanica'); assert ep['topic_key']=='ceniza_volcanica'
+        h={'items':[{'episode_id':ep['episode_id'],'topic':ep['id'],'topic_key':ep['topic_key'],'status':'publicado','title':ep['title']}]}
+        ep2=choose_topic(h); assert ep2['topic_key']!='ceniza_volcanica'
+    for value in (None,'','   ',{},'[]'):
+        try: _ai_response_json(value)
+        except (ValueError,TypeError): pass
+        else: raise AssertionError('Respuesta vacía/inválida aceptada')
+    assert _ai_response_json('```json\n{"approved":true}\n```')=={'approved':True}
+    assert _free_price({'pricing':{'prompt':'0','completion':'0'}})
+    assert not _free_price({'pricing':{'prompt':'0.001','completion':'0'}})
+    assert len(MONOGRAPHS)>=12
+    log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 if __name__=='__main__':
     try: sys.exit(main())
