@@ -4212,9 +4212,10 @@
       "duration_seconds": 46.67,
       "editorial_version": "7.0",
       "reel": "publicado",
-      "updated_at": "2026-12-15T12:38:49.798427+00:00",
+      "updated_at": "2026-12-15T12:38:59.281962+00:00",
       "reel_id": "18059467646590326",
-      "facebook_reel": "enviando"
+      "facebook_reel": "publicado",
+      "facebook_reel_id": "4743780922525988"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
