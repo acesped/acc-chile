@@ -675,7 +675,8 @@
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/b38e4cbd7aeb1c6ee095.jpg",
       "targets": {
         "facebook_feed": {
-          "status": "pending"
+          "started_at": "2026-12-15T11:03:02.689203+00:00",
+          "status": "uncertain"
         },
         "instagram": {
           "id": "18136137418770241",
