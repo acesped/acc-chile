@@ -4220,6 +4220,16 @@
       "youtube_short_id": "LZL1hgacN4U",
       "youtube_video": "publicado",
       "youtube_video_id": "fwuM74ZTBJ4"
+    },
+    "sismos-d8aa2d524fed": {
+      "topic": "geologia:sismos_luna:mecanismo",
+      "topic_key": "sismos_luna",
+      "title": "¿También tiembla la Luna?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 268.867,
+      "editorial_version": "8.0",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-15T12:58:19.919017+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
