@@ -1187,11 +1187,16 @@ def render(ep,out,photo_dir=None,voice=True):
     # El guion monográfico se fija antes de buscar fotografías; no se añaden temas.
     ep['storyboard']=build_storyboard(ep,all_related=True)
     pools,credits=get_photos(ep,folder,photo_dir)
-    selected=[s for s in ep['storyboard'] if not s['optional'] or s['topic_key'] in pools]
-    prepared,tempo=_prepare_audio(selected,folder,voice)
+    key=ep['topic_key']
+    if set(pools)!={key} or len(pools[key])!=1 or len(credits)!=1:
+        raise RuntimeError('Se requiere exactamente una fotografía del tema central')
+    photo=pools[key][0]
+    if any(x['topic_key']!=key or x.get('optional') for x in ep['storyboard']):
+        raise RuntimeError('Guion no monográfico')
+    prepared,tempo=_prepare_audio(ep['storyboard'],folder,voice)
     scenes=[x['scene'] for x in prepared]; durations=[x['duration'] for x in prepared]
-    used_keys={s['topic_key'] for s in scenes if s['stage']!='cta'}
-    pools={k:val for k,val in pools.items() if k in used_keys}; credits=[c for c in credits if c['topic_key'] in used_keys]
+    background=folder/'fondo_unico.jpg'; _v7_background(photo,background,0)
+    ep['background_photo']=dict(file=str(photo),sha256=hashlib.sha256(photo.read_bytes()).hexdigest(),topic_key=key)
     ep['storyboard']=scenes; ep['script']=' '.join(s['narration'] for s in scenes); ep['visuals']=[s['overlay'] for s in scenes]
     ep['duration_seconds']=round(sum(durations),3); ep['voice_tempo']=tempo
     if not photo_dir and not all(license_accepted(c.get('license')) for c in credits): raise RuntimeError('Fotografías sin licencia CC0/PD validada')
@@ -1204,17 +1209,17 @@ def render(ep,out,photo_dir=None,voice=True):
         if stage=='cta':
             clip=folder/f'v8_clip_{len(clips):03d}.mp4'; cta_scene_video(clip,duration); clips.append(clip); continue
         groups=[(0,duration,narration)] if i==0 else _v7_subtitle_groups(narration,item['events'],duration)
-        start_frame=0; photos=pools[key]
+        start_frame=0
         for j,(a,b,phrase) in enumerate(groups):
             end_frame=frames if j==len(groups)-1 else min(frames,round(b*FPS))
             if end_frame<=start_frame: continue
             k=len(clips); bg=folder/f'v8_bg_{k:03d}.jpg'; layer=folder/f'v8_layer_{k:03d}.png'; clip=folder/f'v8_clip_{k:03d}.mp4'
-            photo=photos[(i+j//2)%len(photos)]; _v7_background(photo,bg,i+j//2)
+            bg=background  # mismo archivo y encuadre en todos los segmentos
             number='≈ 32.000×' if ep['topic_key']=='energia_magnitud' and stage=='revelacion' else ''
             _v7_layer(layer,question=ep['hook'] if i==0 else '',subtitle=phrase,stage='segundo_gancho' if stage=='capitulo' and j==0 else stage,number=number)
-            _v7_clip(bg,layer,clip,end_frame-start_frame,k); clips.append(clip)
+            _single_photo_clip(bg,layer,clip,end_frame-start_frame); clips.append(clip)
             timing.append(dict(scene=i,topic_key=key,start=round(start_frame/FPS,3),end=round(end_frame/FPS,3),text=phrase,photo=str(photo)))
-            start_frame=end_frame; bg.unlink(missing_ok=True); layer.unlink(missing_ok=True)
+            start_frame=end_frame; layer.unlink(missing_ok=True)
         if start_frame!=frames: raise RuntimeError('Desfase de fotogramas en escena '+str(i))
         log('CAPÍTULO RENDERIZADO:',key,stage,round(duration,1),'s')
     total=sum(durations); manifest=folder/'v8_concat.txt'; manifest.write_text(''.join("file '"+p.name+"'\n" for p in clips),encoding='utf-8')
@@ -1234,7 +1239,7 @@ def render(ep,out,photo_dir=None,voice=True):
     ffmpeg(['-i',movie,'-frames:v','1','-q:v','2',cover])
     write_json(folder/'storyboard.json',scenes); write_json(folder/'creditos.json',credits)
     write_json(folder/'duraciones_escenas.json',dict(segundos=durations,total=actual,subtitulos=timing,capitulos=chapter_offsets,version=RETENTION_VERSION,tempo=tempo))
-    log('VIDEO:',movie,'PORTADA:',cover,'DURACIÓN REAL:',round(actual,2),'s','TEMAS VISUALES:',len(pools))
+    log('VIDEO:',movie,'PORTADA:',cover,'DURACIÓN REAL:',round(actual,2),'s','FOTOGRAFÍAS DISTINTAS:',len(credits))
     return movie,cover,credits
 
 
@@ -2042,7 +2047,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.4 — microdocumentales monográficos 4–5 minutos')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.5 — monografías con una fotografía temática')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
@@ -2659,6 +2664,137 @@ def test_discovery():
     assert not _free_price({'pricing':{'prompt':'0.001','completion':'0'}})
     assert len(MONOGRAPHS)>=12
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
+
+# === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
+RETENTION_VERSION='9.5'
+# Las alternativas describen objetos fotografiables, no etiquetas genéricas.
+# Para temas abstractos se exige una representación física claramente pertinente.
+_SINGLE_RULES={
+ 'mareas': [('low tide tidal flats',('low tide|tidal flats|ebb tide|bajamar',)),('high tide shoreline',('high tide|pleamar',))],
+ 'lava_magma':[('active lava flow',('lava flow|lava lake|molten lava|lava fountain|colada de lava',))],
+ 'erupciones':[('volcanic eruption ash plume',('volcanic eruption|erupting volcano|ash plume|lava fountain|erupcion volcanica',))],
+ 'campo_magnetico':[('compass magnetic needle',('compass|magnetic needle|brujula',)),('aurora borealis night sky',('aurora borealis|aurora australis|northern lights|southern lights',))],
+ 'ceniza_volcanica':[('volcanic ash plume',('volcanic ash|ash plume|ashfall|ceniza volcanica',))],
+ 'salinidad':[('CTD rosette seawater sampling',('ctd rosette|ctd profiler|conductivity temperature depth|salinity sampling',))],
+ 'paleoclima':[('ice core drilling',('ice core|ice cores|icecore|testigo de hielo',)),('dendrochronology tree rings',('tree rings|tree ring|dendrochronology',))],
+ 'aerosoles':[('dust storm plume',('dust storm|dust plume|dust cloud|tormenta de polvo',)),('urban smog',('smog|air pollution|contaminacion atmosferica',))],
+ 'corrientes':[('ocean drifting buoy',('drifting buoy|ocean drifter|argo float|gulf stream',))],
+ 'desertificacion':[('desertification degraded land',('desertification|land degradation|degraded soil|desertificacion',))],
+ 'ciclos_elementos':[('algal bloom eutrophication',('algal bloom|eutrophication|eutrofizacion',)),('decomposing leaf litter',('leaf litter|decomposing leaves|decomposition',))],
+ 'tornados':[('tornado funnel cloud photograph',('tornado|funnel cloud|tromba terrestre',))],
+}
+_SINGLE_GENERIC={'earthquake','seismic','earth','ocean','coast','mountain','mountains','rock','rocks','soil','water','landscape','field','station','instrument','research','building','surface','natural','geology','geological','photo','image','sample','specimen','land','air','sun','sea','river','cloud','weather','climate','volcano','volcanic','fault','wave','waves','sediment','sediments','damage','monitoring','monitor','observatory','laboratory','planet','space'}
+_single_previous_relevance=photo_relevant
+
+def _single_rules(key):
+    return _SINGLE_RULES.get(key) or _photo_rules(key)
+
+def _single_text(s):
+    return re.sub(r'[^a-z0-9]+',' ',norm(s)).strip()
+
+def _single_match(text,alternative):
+    term=_single_text(alternative)
+    return bool(term and re.search(r'(?<![a-z0-9])'+re.escape(term)+r'(?![a-z0-9])',text))
+
+def _photo_score(item,ep):
+    key=ep['topic_key']; title=_single_text(item.get('title')); desc=_single_text(item.get('description')); tags=_single_text(item.get('tags'))
+    if not title or not license_accepted(item.get('license')) or not item.get('source'): return 0
+    if re.search(r'\b(?:diagrams?|illustrations?|maps?|graphs?|logos?|posters?|drawings?|screenshots?|vectors?|charts?|schematics?|simulations?|animations?|infographics?|renderings?|paintings?)\b',title): return 0
+    if any(x in title for x in ('artist impression','artist concept','stock photo','model of')): return 0
+    for k,pattern in {'sismos_luna':r'apollo|lunar|moon|lroc|alsep|lems','marte':r'mars|martian','venus':r'venus|venusian','mercurio':r'mercury|messenger'}.items():
+        if k!=key and re.search(r'\b(?:'+pattern+r')\b',title+' '+desc): return 0
+    best=0
+    # La evidencia decisiva debe aparecer en el título. Los metadatos solo
+    # complementan esa evidencia; una etiqueta o descripción aislada no basta.
+    for query,groups in _single_rules(key):
+        if not groups: continue
+        combined=title+' '+desc+' '+tags
+        hits=[any(_single_match(title,w) for w in g.split('|') if _single_text(w) not in _SINGLE_GENERIC) for g in groups]
+        if not any(hits): continue
+        if not all(any(_single_match(combined,w) for w in g.split('|')) for g in groups): continue
+        if key not in _SINGLE_RULES and not _single_previous_relevance(item,ep): continue
+        score=100+30*sum(hits)+10*sum(any(_single_match(title,w) for w in g.split('|')) for g in groups)
+        best=max(best,score)
+    return best
+
+# Revalidar también fotos antiguas de caché; no aceptar coincidencias laxas.
+def get_photos(ep,folder,local_dir=None):
+    folder.mkdir(parents=True,exist_ok=True); key=ep['topic_key']; target={'topic_key':key}
+    root=_visual_cache_root(folder); root.mkdir(parents=True,exist_ok=True)
+    def finish(item,path,score):
+        selected=folder/'foto_principal.jpg'
+        with Image.open(path) as raw:
+            ImageOps.exif_transpose(raw).convert('RGB').save(selected,'JPEG',quality=95)
+        credit={**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':selected.name,'selection_score':score,'sha256':hashlib.sha256(selected.read_bytes()).hexdigest()}
+        write_json(folder/'foto_seleccionada.json',credit)
+        log('FOTO ÚNICA:',key,credit.get('title'),'PUNTAJE:',score)
+        return {key:[selected]},[credit]
+    if local_dir:
+        # La elección local es manual, exclusivamente para vista previa.
+        local=Path(local_dir)/key
+        paths=[p for p in sorted(local.iterdir()) if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and visual_photo_audit(p)] if local.is_dir() else []
+        if len(paths)!=1: raise RuntimeError('No se encontraron fotografías: --photo-dir requiere exactamente una foto válida en '+str(local))
+        return finish(dict(source=str(paths[0]),title=paths[0].name,license='Autorización manual requerida',provider='Local'),paths[0],None)
+    cached=[]
+    for meta in root.glob('*.json'):
+        item=read_json(meta,{})
+        if not isinstance(item,dict): continue
+        score=_photo_score(item,target); path=meta.with_suffix('.jpg')
+        if score and path.is_file() and visual_photo_audit(path) and hashlib.sha256(path.read_bytes()).hexdigest()==meta.stem:
+            cached.append((score,item,path))
+    if cached:
+        score,item,path=max(cached,key=lambda x:x[0]); return finish(item,path,score)
+    for query,_ in _single_rules(key):
+        for provider in (commons,openverse):
+            try:
+                candidates=[]; seen=set()
+                for item in provider(query):
+                    url=item.get('url'); score=_photo_score(item,target)
+                    if not url or not score: continue
+                    parts=urllib.parse.urlsplit(url)
+                    canonical=parts._replace(query=urllib.parse.urlencode([(k,v) for k,v in urllib.parse.parse_qsl(parts.query) if not k.startswith('utm_')]),fragment='').geturl()
+                    if canonical in seen or canonical in _VISUAL_ATTEMPTED: continue
+                    seen.add(canonical); candidates.append((score,item,canonical))
+                    if len(candidates)>=12: break
+                for score,item,canonical in sorted(candidates,key=lambda x:x[0],reverse=True)[:5]:
+                    _VISUAL_ATTEMPTED.add(canonical); temp=folder/'foto_descarga_temporal.jpg'
+                    if not photo_download(item,temp) or not visual_photo_audit(temp):
+                        temp.unlink(missing_ok=True); continue
+                    digest=hashlib.sha256(temp.read_bytes()).hexdigest(); path=root/(digest+'.jpg')
+                    shutil.copy2(temp,path); temp.unlink(missing_ok=True); write_json(root/(digest+'.json'),item)
+                    return finish(item,path,score)
+            except Exception as exc: log('Proveedor visual:',key,provider.__name__,safe_error(exc))
+    raise RuntimeError('No se encontraron fotografías pertinentes para '+key+' (sin sustitución genérica ni cambio de tema dentro del video)')
+
+def _single_photo_clip(bg,layer,dest,frames):
+    # Fondo fijo e idéntico. Solo cambian los textos. La CTA sigue siendo animada.
+    ffmpeg(['-filter_complex_threads','1','-loop','1','-framerate',FPS,'-i',bg,'-i',layer,
+            '-filter_complex','[0:v]setsar=1[bg];[1:v]format=rgba[fg];[bg][fg]overlay=0:0:eof_action=repeat,format=yuv420p[out]',
+            '-map','[out]','-frames:v',frames,'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','2M','-bufsize','4M','-pix_fmt','yuv420p','-r',FPS,dest])
+
+_v94_tests=test_discovery
+def test_discovery():
+    _v94_tests()
+    def candidate(title,description=''):
+        return dict(title=title,description=description,license='CC0',source='https://example.org/photo')
+    assert not _photo_score(candidate('Airborne Laboratory','magnetic field compass'),{'topic_key':'campo_magnetico'})
+    assert _photo_score(candidate('Compass magnetic needle'),{'topic_key':'campo_magnetico'})>0
+    assert not _photo_score(candidate('Generic beach','low tide tidal flats'),{'topic_key':'mareas'})
+    assert _photo_score(candidate('Low tide tidal flats'),{'topic_key':'mareas'})>0
+    assert not _photo_score(candidate('Apollo lunar seismometer'),{'topic_key':'ondas_p'})
+    assert not _photo_score(candidate('Tornado diagram'),{'topic_key':'tornados'})
+    assert not _photo_score(candidate('Mountain landscape','volcanic ash plume'),{'topic_key':'ceniza_volcanica'})
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory() as tmp:
+        base=Path(tmp); root=base/'.photo_cache'; root.mkdir(); folder=base/'episode'
+        im=Image.new('RGB',(800,1000),'navy'); ImageDraw.Draw(im).rectangle((0,0,400,500),fill='white')
+        p=base/'test.jpg'; im.save(p); digest=hashlib.sha256(p.read_bytes()).hexdigest(); shutil.copy2(p,root/(digest+'.jpg'))
+        write_json(root/(digest+'.json'),candidate('Low tide tidal flats'))
+        with patch.dict(os.environ,{'SISMONAUTA_PHOTO_CACHE':str(root)}),patch(__name__+'.commons',side_effect=AssertionError('No consultar proveedor con caché válida')):
+            pools,credits=get_photos({'topic_key':'mareas'},folder)
+            assert set(pools)=={'mareas'} and len(pools['mareas'])==len(credits)==1
+            assert pools['mareas'][0].is_file()
+    log('PRUEBAS V9.5 APROBADAS: foto única; pertinencia de título; caché revalidada; CTA conservada')
 
 if __name__=='__main__':
     try: sys.exit(main())
