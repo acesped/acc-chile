@@ -148,7 +148,8 @@ def openverse(query):
     global _OPENVERSE_UNAVAILABLE_UNTIL
     if os.getenv('ENABLE_OPENVERSE','true').lower() not in ('true','1','yes') or time.monotonic()<_OPENVERSE_UNAVAILABLE_UNTIL: return
     r=HTTP.get('https://api.openverse.org/v1/images/',params={'q':query,'license':'cc0,pdm','page_size':30},timeout=(8,20))
-    if r.status_code in (401,403,429): _OPENVERSE_UNAVAILABLE_UNTIL=time.monotonic()+600; return
+    if r.status_code in (401,403,429):
+        _OPENVERSE_UNAVAILABLE_UNTIL=time.monotonic()+600; log('OPENVERSE: HTTP',r.status_code,'; proveedor en pausa 600 s'); return
     r.raise_for_status()
     for x in r.json().get('results',[]):
         if license_accepted(x.get('license')) and not x.get('mature'):
@@ -413,7 +414,8 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
     requested=dest+(['youtube_video','youtube_short'] if youtube else [])
     receipt['pending_destinations']=[d for d in requested if row.get(d)!='publicado']
     receipt['confirmed_destinations']=[d for d in requested if row.get(d)=='publicado']
-    receipt['status']='partial' if receipt['pending_destinations'] else 'published'
+    receipt['status']='not_published' if not receipt['confirmed_destinations'] else ('partial' if receipt['pending_destinations'] else 'published')
+    log('DESTINOS CONFIRMADOS:',receipt['confirmed_destinations'],'PENDIENTES:',receipt['pending_destinations'])
     write_json(receipt_path,receipt)
     return receipt
 
@@ -1246,7 +1248,7 @@ def fb_publish_long(page,token,movie,caption,title,cover=None):
 
 
 # === V9: ciencias de la Tierra y del espacio ===
-RETENTION_VERSION="9.0"
+RETENTION_VERSION="9.1"
 _NEW_TOPICS = [('geologia',
   'interior_tierra',
   '¿Cómo sabemos qué hay dentro de la Tierra?',
@@ -2040,10 +2042,24 @@ def main():
             if a.publish: raise
             log('Historial remoto no disponible:',safe_error(e))
     if a.publish:
+        log('VALIDANDO CUENTAS META')
         verify_instagram_account()
         if not a.no_facebook: verify_facebook_page()
-    excluded=set()
-    for _ in range(max(1,int(os.getenv('DISCOVERY_MAX_ATTEMPTS','15')))):
+        log('CUENTAS META VALIDADAS')
+    excluded=set(); visual_failures=[]
+    max_attempts=max(1,int(os.getenv('DISCOVERY_MAX_ATTEMPTS','15')))
+    log('SISMONAUTA',RETENTION_VERSION,'MODO:', 'PUBLICACIÓN' if a.publish else 'VISTA PREVIA (no publica)')
+    ids,used,_=_retention_used(history,state)
+    log('BANCO:',len(FACT_BANK),'temas; usados:',len({f[1] for f in FACT_BANK}&used),'disponibles:',sum(f[1] not in used for f in FACT_BANK))
+    if a.publish:
+        (out/'publicacion_confirmada.json').unlink(missing_ok=True)
+    def stop_without_publication(status,reason):
+        report={'status':status,'published':False,'reason':reason,'attempts':len(visual_failures),'visual_failures':visual_failures,'checked_at':utcnow()}
+        write_json(out/'estado_ejecucion.json',report)
+        log('SIN PUBLICACIÓN:',reason)
+        return 1 if a.publish else 0
+    for attempt in range(max_attempts):
+        log('INTENTO EDITORIAL:',attempt+1,'de',max_attempts)
         if a.resume_episode:
             eid=a.resume_episode
             if not re.fullmatch(r'sismos-[a-f0-9]{12}',eid) or a.approved_id!=eid: raise RuntimeError('Reanudación requiere --approved-id idéntico al episodio')
@@ -2063,15 +2079,16 @@ def main():
         else:
             try: ep=choose_topic(history,a.topic,excluded,state)
             except RuntimeError as e:
-                log(str(e)); write_json(out/'estado_ejecucion.json',{'status':'no_new_topics','published':False}); return 0
+                if 'SIN_TEMAS_NUEVOS' not in str(e): raise
+                return stop_without_publication('no_new_topics',safe_error(e))
         eid=ep['episode_id']; log('EPISODIO:',eid,ep['title'])
         if a.publish and not a.auto_publish and a.approved_id!=eid: raise RuntimeError('Se requiere --approved-id '+eid)
         try: movie,cover,credits=render(ep,out,a.photo_dir or None,not a.no_voice); break
         except RuntimeError as e:
             if a.topic or a.episode_json or a.photo_dir or 'No se encontraron fotografías' not in str(e): raise
-            excluded.add(ep['id']); log('Reintento visual:',safe_error(e))
+            excluded.add(ep['id']); visual_failures.append({'episode_id':eid,'topic_key':ep['topic_key'],'reason':safe_error(e)}); log('Reintento visual:',safe_error(e))
     else:
-        write_json(out/'estado_ejecucion.json',{'status':'skipped_no_valid_images','published':False}); return 0
+        return stop_without_publication('skipped_no_valid_images','Agotados los intentos sin fotografías pertinentes suficientes; revisar proveedores y licencias.')
     ep['movie_sha256']=hashlib.sha256(movie.read_bytes()).hexdigest()
     write_json(out/(eid+'_guion.json'),ep)
     record={'episode_id':eid,'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'style':ep.get('style',''),'angle':ep.get('angle',''),'hook_style':ep.get('hook_style',''),'duration_seconds':ep.get('duration_seconds'),'editorial_version':RETENTION_VERSION,'time':utcnow(),'status':'preparado' if a.publish else 'vista_previa'}
@@ -2084,7 +2101,12 @@ def main():
         for x in history['items']:
             if x.get('episode_id')==eid: x.update(record,status=status)
         write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
-    write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'pending_destinations':receipt['pending_destinations'] if a.publish else [],'photos':len(credits),'checked_at':utcnow()}); log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)'); return 1 if a.publish and any(not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
+    write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'confirmed_destinations':receipt['confirmed_destinations'] if a.publish else [],'pending_destinations':receipt['pending_destinations'] if a.publish else [],'photos':len(credits),'visual_failures':visual_failures,'checked_at':utcnow()})
+    log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)')
+    if a.publish and not receipt['confirmed_destinations']:
+        log('ERROR: ningún destino confirmó publicación; revisar publicacion_confirmada.json'); return 1
+    if not a.publish: log('VISTA PREVIA: para publicar use --publish --auto-publish --story')
+    return 1 if a.publish and any(not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
 if __name__=='__main__':
     try: sys.exit(main())
     except Exception as exc: log('ERROR:',safe_error(exc)); sys.exit(1)
