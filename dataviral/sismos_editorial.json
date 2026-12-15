@@ -2401,6 +2401,19 @@
       "angle": "detalles",
       "time": "2026-12-15T11:01:23.971128+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-22fb438cea21",
+      "topic": "tsunamis:velocidad_tsunami:mecanismo",
+      "topic_key": "velocidad_tsunami",
+      "title": "¿Puede un tsunami viajar tan rápido como un avión?",
+      "style": "comparacion",
+      "angle": "mecanismo",
+      "hook_style": "comparacion",
+      "duration_seconds": 46.67,
+      "editorial_version": "7.0",
+      "time": "2026-12-15T12:37:43.546025+00:00",
+      "status": "publicado"
     }
   ]
 }
