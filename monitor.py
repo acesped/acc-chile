@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V8.1 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -9,7 +9,7 @@ import requests
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 BRAND='SISMONAUTA'; ACCOUNT='sismonauta'; STATE_PATH='groundshake/state.json'; EDITORIAL_PATH='dataviral/sismos_editorial.json'
 GRAPH_VERSION=os.getenv('IG_GRAPH_VERSION','v25.0'); GRAPH_URL=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
-VOICE=os.getenv('DV_VOICE','es-CL-CatalinaNeural'); HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'SismonautaScience/8.0 educational Wikimedia Commons','Accept':'application/json'}); RNG=random.SystemRandom()
+VOICE=os.getenv('DV_VOICE','es-CL-CatalinaNeural'); HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'SismonautaScience/9.0 educational Wikimedia Commons','Accept':'application/json'}); RNG=random.SystemRandom()
 def norm(s): return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').lower()) if not unicodedata.combining(c))
 def clean(s): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]*>',' ',str(s or '')))).strip()
 def log(*s): print(*s,flush=True)
@@ -662,7 +662,7 @@ def choose_topic(history,requested='',excluded_topics=None,state=None,limit=None
         ep=_v6_make_candidate(fact,ANGLES[0],style)
         # Conserva el ID histórico de la combinación mecanismo/tema.
         ep.update(title=hook,hook=hook,hook_style=style,style=style,editorial_version=RETENTION_VERSION,
-                  discovery='curated_retention',review_note='Banco editorial revisado en código; no verificación web en tiempo real.')
+                  discovery='curated_retention',review_note='Banco editorial con referencias institucionales; no constituye verificación individual de afirmaciones ni revisión web en tiempo real.')
         if ep['id'] in excluded or ep['episode_id'] in ids: continue
         if requested and requested not in (ep['id'],key,fact[0]): continue
         if any(similarity(hook,t)>.86 for t in titles): continue
@@ -889,7 +889,7 @@ def test_discovery():
     assert _cta_frame(True).size==(W,H) and _cta_frame(False).size==(W,H)
     assert not photo_relevant({'title':'Apollo lunar seismometer','description':'instrument'}, {'topic_key':'ondas_p'})
     assert IG_HOST_MAX_BYTES==35_000_000
-    log('PRUEBAS V8.1 APROBADAS:',len(ids),'temas; guiones largos, filtros de imágenes, CTA, historial y límites YouTube')
+    log('PRUEBAS V9 APROBADAS:',len(ids),'temas; guiones largos, filtros de imágenes, CTA, historial y límites YouTube')
 # === FIN SISMONAUTA RETENCIÓN V7 ===
 
 
@@ -1244,15 +1244,785 @@ def fb_publish_long(page,token,movie,caption,title,cover=None):
 # === FIN V8 ===
 
 
+
+# === V9: ciencias de la Tierra y del espacio ===
+RETENTION_VERSION="9.0"
+_NEW_TOPICS = [('geologia',
+  'interior_tierra',
+  '¿Cómo sabemos qué hay dentro de la Tierra?',
+  'Las ondas sísmicas cambian de velocidad al atravesar materiales distintos.',
+  'Los cambios de velocidad y las zonas de sombra permiten inferir capas internas.',
+  'Un sensor en la superficie registra señales que recorrieron trayectorias profundas, como una exploración indirecta del '
+  'planeta.',
+  'El núcleo externo es líquido y el interno sólido, pese a sus elevadas temperaturas, debido a las diferencias de presión y '
+  'condiciones físicas.',
+  'La estructura interna se interpreta combinando sismología y otros datos geofísicos.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['seismic observatory', 'seismometer instrument']),
+ ('geologia',
+  'ciclo_rocas',
+  '¿Puede una roca transformarse en otra?',
+  'Las rocas cambian mediante enfriamiento, sedimentación y metamorfismo.',
+  'El ciclo no tiene una secuencia obligatoria.',
+  'Una lava se solidifica, sus fragmentos pueden erosionarse y depositarse, y los sedimentos pueden consolidarse con el tiempo.',
+  'El metamorfismo modifica minerales y texturas sin requerir que toda la roca se funda; una roca puede seguir distintas '
+  'trayectorias.',
+  'Reconocer la textura ayuda a reconstruir la historia geológica de una muestra.',
+  'https://naturalhistory.si.edu/education/school-programs/grades-3-5/rocks-and-minerals',
+  ['igneous rock basalt', 'sedimentary rock sandstone', 'metamorphic rock gneiss']),
+ ('geologia',
+  'minerales',
+  '¿Por qué los minerales tienen formas tan diferentes?',
+  'La estructura cristalina y la composición química caracterizan a los minerales.',
+  'La identificación combina varias propiedades físicas.',
+  'Un cristal de cuarzo puede presentar caras bien definidas, pero también crecer en un espacio donde no puede desarrollar su '
+  'forma externa habitual.',
+  'El color no basta para identificar un mineral; la dureza, la raya y otras propiedades ayudan a distinguir ejemplares '
+  'parecidos.',
+  'Las colecciones geológicas permiten comparar muestras sin confundir minerales con rocas.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['quartz crystal specimen', 'mineral crystal specimen']),
+ ('geologia',
+  'geomorfologia',
+  '¿Cómo puede un río esculpir una montaña?',
+  'La erosión y el transporte de sedimentos modifican el relieve.',
+  'El paisaje refleja procesos que actúan a distintas escalas temporales.',
+  'Un río que atraviesa un terreno elevado puede excavar un valle mientras mueve partículas hacia regiones más bajas.',
+  'La resistencia de la roca, el caudal y el levantamiento tectónico influyen en la forma final; no todos los valles tienen el '
+  'mismo origen.',
+  'Observar el relieve permite formular hipótesis que deben contrastarse con evidencias del terreno.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['river canyon erosion', 'incised river valley']),
+ ('geologia',
+  'estratigrafia',
+  '¿Cómo se lee la historia en capas de roca?',
+  'La estratigrafía estudia la disposición y relaciones de los estratos.',
+  'En una sucesión no invertida, las capas inferiores suelen ser más antiguas.',
+  'Una pared de roca sedimentaria puede mostrar capas de materiales diferentes que se depositaron bajo condiciones cambiantes.',
+  'Las fallas, los pliegues y las superficies de erosión pueden alterar o interrumpir el orden original de los depósitos.',
+  'El contexto de una muestra importa tanto como sus características visibles.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['sedimentary rock strata', 'stratigraphic rock outcrop']),
+ ('geologia',
+  'datacion_radiometrica',
+  '¿Cómo se mide la edad de una roca antigua?',
+  'La datación radiométrica utiliza la desintegración de isótopos radiactivos.',
+  'La edad obtenida depende del mineral y del proceso que se está fechando.',
+  'Un mineral puede incorporar determinados elementos al cristalizar y conservar parte de la información de ese momento.',
+  'No todos los minerales permanecen cerrados a intercambios químicos durante su historia; por eso se selecciona el método '
+  'adecuado y se evalúan incertidumbres.',
+  'Una edad geológica no es una simple estimación por apariencia o tamaño.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['zircon mineral crystal', 'geochronology mass spectrometer']),
+ ('geologia',
+  'fosiles',
+  '¿Por qué no todos los seres vivos dejan fósiles?',
+  'La fosilización requiere condiciones favorables de conservación.',
+  'El registro fósil es incompleto y presenta sesgos.',
+  'Una concha enterrada por sedimentos tiene más posibilidades de conservarse que un tejido blando expuesto a la descomposición.',
+  'Las huellas y otras trazas también pueden registrar actividad biológica sin conservar el cuerpo del organismo.',
+  'Los paleontólogos interpretan fósiles junto con las rocas que los contienen.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['ammonite fossil', 'fossil excavation']),
+ ('geologia',
+  'extinciones',
+  '¿Qué nos cuentan las extinciones masivas?',
+  'Las extinciones masivas representan pérdidas de biodiversidad a escala geológica.',
+  'El registro fósil permite comparar comunidades antes y después de esas crisis.',
+  'En una sucesión sedimentaria, determinados grupos pueden desaparecer mientras otros sobreviven y se diversifican '
+  'posteriormente.',
+  'Las causas pueden incluir cambios ambientales abruptos y procesos distintos en cada crisis; no todas las extinciones tienen '
+  'una explicación idéntica.',
+  'Estudiar el pasado ayuda a comprender la vulnerabilidad de los ecosistemas.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['cretaceous paleogene boundary outcrop', 'fossil trilobite']),
+ ('geofisica',
+  'campo_magnetico',
+  '¿Por qué la Tierra se comporta como un imán?',
+  'El movimiento de material conductor en el núcleo externo contribuye a generar el campo magnético terrestre.',
+  'El campo varía en el espacio y el tiempo.',
+  'Una brújula se orienta según la componente horizontal del campo local, que no coincide necesariamente con el norte '
+  'geográfico.',
+  'Los minerales magnéticos pueden conservar información sobre campos antiguos cuando se forman o enfrían bajo ciertas '
+  'condiciones.',
+  'El paleomagnetismo permite investigar desplazamientos y cambios del campo durante la historia terrestre.',
+  'https://www.usgs.gov/programs/geomagnetism',
+  ['magnetic observatory magnetometer', 'geological compass']),
+ ('vulcanologia',
+  'erupciones',
+  '¿Por qué algunos volcanes explotan y otros no?',
+  'La viscosidad del magma y los gases influyen en el estilo eruptivo.',
+  'El comportamiento puede cambiar durante una misma erupción.',
+  'Un magma fluido permite que parte del gas escape con relativa facilidad; uno más viscoso puede dificultar esa salida.',
+  'La interacción con agua y otras condiciones también puede favorecer explosiones, por lo que la composición no explica por sí '
+  'sola todos los casos.',
+  'La vigilancia combina observaciones de gases, deformación y actividad sísmica.',
+  'https://www.usgs.gov/volcano-hazards',
+  ['volcanic eruption ash plume', 'basalt lava flow']),
+ ('vulcanologia',
+  'lava_magma',
+  '¿Es lo mismo lava que magma?',
+  'El magma es material fundido en el interior y la lava es material que alcanza la superficie.',
+  'Al enfriarse puede formar rocas ígneas.',
+  'Una corriente de lava puede desarrollar una corteza sólida mientras debajo continúa moviéndose material caliente.',
+  'La velocidad y alcance de una colada dependen de factores como la pendiente, la viscosidad y el suministro de material.',
+  'Los paisajes volcánicos conservan señales de erupciones anteriores.',
+  'https://www.usgs.gov/volcano-hazards',
+  ['volcano lava flow', 'basalt lava tube']),
+ ('vulcanologia',
+  'ceniza_volcanica',
+  '¿Por qué la ceniza volcánica afecta a los aviones?',
+  'La ceniza volcánica contiene partículas minerales y fragmentos de vidrio.',
+  'Puede dañar aeronaves y afectar la visibilidad.',
+  'Una columna eruptiva puede ser transportada por el viento lejos del volcán, incluso hacia rutas que no pasan cerca del '
+  'cráter.',
+  'La ceniza no se comporta como humo ordinario y puede causar problemas graves en motores y superficies de aeronaves.',
+  'La aviación utiliza avisos especializados y observaciones para gestionar este peligro.',
+  'https://www.usgs.gov/volcano-hazards',
+  ['volcanic ash plume', 'volcanic ash deposit']),
+ ('hidrologia',
+  'ciclo_agua',
+  '¿Por qué el agua nunca deja de viajar?',
+  'El agua circula entre atmósfera, superficie y subsuelo.',
+  'La energía solar y la gravedad impulsan procesos del ciclo.',
+  'La lluvia que cae en una cuenca puede infiltrarse, evaporarse o llegar a un río según las condiciones del terreno.',
+  'El agua también puede permanecer almacenada durante períodos muy diferentes en hielo, lagos o acuíferos.',
+  'El balance hídrico compara entradas, salidas y cambios de almacenamiento.',
+  'https://www.usgs.gov/water-science-school',
+  ['rainfall river watershed', 'water evaporation lake']),
+ ('hidrologia',
+  'acuiferos',
+  '¿Hay ríos escondidos bajo nuestros pies?',
+  'Gran parte del agua subterránea ocupa poros y fracturas de rocas y sedimentos.',
+  'Un acuífero puede almacenar y transmitir agua aprovechable.',
+  'Una perforación puede interceptar una formación permeable que contiene agua, aunque desde la superficie no se vea ningún '
+  'curso de agua.',
+  'La extracción puede superar la recarga y provocar descensos del nivel del agua; la respuesta depende de las propiedades del '
+  'acuífero.',
+  'Medir niveles y extracciones ayuda a gestionar el recurso.',
+  'https://www.usgs.gov/water-science-school/science/aquifers-and-groundwater',
+  ['groundwater monitoring well', 'water well drilling']),
+ ('hidrologia',
+  'rios_deltas',
+  '¿Cómo construye tierra nueva un río?',
+  'Los ríos transportan sedimentos y pueden depositarlos al perder capacidad de transporte.',
+  'Un delta se forma cuando la acumulación compite con procesos costeros.',
+  'En la desembocadura, el agua puede expandirse y reducir su velocidad, favoreciendo la deposición de parte de la carga '
+  'sedimentaria.',
+  'Las mareas, las olas y el suministro de sedimentos modifican el delta; no toda desembocadura desarrolla esa forma.',
+  'La evolución de un delta afecta hábitats, infraestructura y comunidades.',
+  'https://www.usgs.gov/water-science-school',
+  ['river delta aerial photograph', 'river sediment deposition']),
+ ('hidrologia',
+  'glaciares',
+  '¿Cómo puede moverse una montaña de hielo?',
+  'Los glaciares fluyen bajo su propio peso.',
+  'Su balance de masa depende de acumulación y pérdidas.',
+  'La nieve acumulada puede compactarse y convertirse en hielo que se deforma lentamente y desciende por una pendiente.',
+  'Un glaciar puede seguir fluyendo aunque su frente retroceda cuando pierde más masa de la que incorpora.',
+  'Las mediciones de masa y posición ayudan a estudiar su evolución sin confundir ambos indicadores.',
+  'https://www.usgs.gov/water-science-school',
+  ['glacier terminus ice', 'glacier crevasse']),
+ ('hidrologia',
+  'escasez_agua',
+  '¿Por qué puede faltar agua incluso donde llueve?',
+  'La disponibilidad de agua dulce depende de su cantidad, calidad y distribución temporal.',
+  'La demanda y la infraestructura también influyen en la escasez.',
+  'Una región puede recibir lluvias durante una estación breve y enfrentar meses secos cuando el consumo supera los aportes '
+  'disponibles.',
+  'La contaminación puede reducir el volumen de agua utilizable aunque no cambie el volumen físico total.',
+  'La gestión requiere considerar cuencas, almacenamiento, ecosistemas y usuarios.',
+  'https://www.usgs.gov/water-science-school',
+  ['dry reservoir drought', 'water treatment plant']),
+ ('hidrologia',
+  'hidroenergia',
+  '¿Cómo se convierte una caída de agua en electricidad?',
+  'La energía hidráulica aprovecha el movimiento del agua para accionar turbinas.',
+  'La potencia depende del caudal y del desnivel disponible, entre otros factores.',
+  'El agua que atraviesa una turbina puede hacer girar un generador conectado al sistema eléctrico.',
+  'Una central no produce siempre la misma energía; los caudales, las restricciones operativas y el almacenamiento influyen en '
+  'su funcionamiento.',
+  'La evaluación también debe considerar efectos sobre ríos, sedimentos y ecosistemas.',
+  'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php',
+  ['hydroelectric dam turbine', 'hydropower powerhouse']),
+ ('oceanografia',
+  'corrientes',
+  '¿Cómo transporta calor el océano?',
+  'Las corrientes redistribuyen agua y calor alrededor del planeta.',
+  'El viento y las diferencias de densidad participan en su movimiento.',
+  'Una masa de agua cálida desplazada hacia latitudes más altas puede intercambiar calor con la atmósfera que se encuentra sobre '
+  'ella.',
+  'Las corrientes superficiales y profundas responden a mecanismos relacionados pero distintos, y no forman una única cinta '
+  'uniforme.',
+  'Su estudio ayuda a entender clima, navegación y distribución de organismos.',
+  'https://www.noaa.gov/education/resource-collections/ocean-coasts/ocean-currents',
+  ['ocean current research vessel', 'Gulf Stream ocean research']),
+ ('oceanografia',
+  'mareas',
+  '¿Por qué sube y baja el nivel del mar?',
+  'La gravedad de la Luna y el Sol contribuye a las mareas.',
+  'La forma de las costas modifica su amplitud y horarios.',
+  'Un muelle puede quedar parcialmente descubierto en bajamar y volver a quedar sumergido horas después sin que haya ocurrido '
+  'una tormenta.',
+  'La combinación de marea, oleaje y condiciones meteorológicas determina el nivel real observado en una costa.',
+  'Las tablas de marea son útiles, pero no sustituyen las advertencias marítimas.',
+  'https://www.noaa.gov/ocean-and-coasts-education',
+  ['tidal flats low tide', 'tidal gauge station']),
+ ('oceanografia',
+  'oleaje',
+  '¿Cómo llegan olas desde tormentas lejanas?',
+  'El viento transfiere energía a la superficie marina y genera olas.',
+  'El oleaje puede propagarse más allá de la región donde se originó.',
+  'Una playa puede recibir un tren de olas generado por una tormenta distante aunque el viento local sea relativamente débil.',
+  'La profundidad y la forma del fondo marino modifican las olas al acercarse a la costa y pueden concentrar su energía.',
+  'El pronóstico marítimo considera altura, período y dirección del oleaje.',
+  'https://www.noaa.gov/ocean-and-coasts-education',
+  ['ocean swell waves', 'breaking waves coast']),
+ ('oceanografia',
+  'acidificacion',
+  '¿Por qué cambia la química del océano?',
+  'El océano absorbe parte del dióxido de carbono emitido a la atmósfera.',
+  'Ese intercambio reduce el pH y modifica la disponibilidad de carbonato.',
+  'Cuando el dióxido de carbono se disuelve en agua marina, participa en reacciones químicas que alteran el equilibrio de '
+  'distintas especies químicas.',
+  'La acidificación no significa necesariamente que el agua pase a tener un pH inferior a siete; describe una disminución del '
+  'pH.',
+  'Algunos organismos calcificadores son sensibles a estas modificaciones y sus respuestas varían.',
+  'https://www.noaa.gov/ocean-and-coasts-education',
+  ['ocean acidification laboratory', 'coral reef closeup']),
+ ('oceanografia',
+  'salinidad',
+  '¿Por qué no todos los mares son igual de salados?',
+  'La salinidad depende de la relación entre sales disueltas y agua.',
+  'Evaporación, precipitación y aportes fluviales modifican su distribución.',
+  'En una región donde se evapora mucha agua, las sales pueden concentrarse si otros intercambios no compensan esa pérdida.',
+  'La temperatura y la salinidad afectan la densidad del agua marina, lo que contribuye a la circulación oceánica.',
+  'Los instrumentos oceanográficos permiten medir estas diferencias en profundidad.',
+  'https://www.noaa.gov/ocean-and-coasts-education',
+  ['ocean CTD instrument', 'salinity ocean sampling']),
+ ('oceanografia',
+  'fosas_dorsales',
+  '¿Qué relieve se esconde bajo los océanos?',
+  'El fondo oceánico contiene dorsales, fosas y otras estructuras geológicas.',
+  'Las dorsales y muchas fosas se relacionan con límites de placas diferentes.',
+  'En una dorsal puede formarse nueva corteza oceánica, mientras una fosa puede marcar el sector donde una placa comienza a '
+  'descender.',
+  'La profundidad del océano no es uniforme, y cartografiar el fondo requiere técnicas distintas a las utilizadas en tierra.',
+  'Las mediciones batimétricas ayudan a investigar la evolución tectónica del planeta.',
+  'https://www.noaa.gov/ocean-and-coasts-education',
+  ['mid ocean ridge hydrothermal vent', 'deep sea exploration submersible']),
+ ('oceanografia',
+  'surgencia',
+  '¿Por qué el mar chileno puede ser tan productivo?',
+  'La surgencia lleva agua subsuperficial rica en nutrientes hacia la superficie.',
+  'El viento y la rotación terrestre intervienen en muchos sistemas costeros.',
+  'Cuando el transporte de agua superficial se aleja de la costa, puede ascender agua desde capas inferiores para compensar ese '
+  'movimiento.',
+  'Los nutrientes favorecen el crecimiento del fitoplancton cuando otras condiciones son adecuadas, sosteniendo parte de la red '
+  'alimentaria marina.',
+  'El seguimiento de estas aguas ayuda a comprender cambios en productividad y pesquerías.',
+  'https://www.noaa.gov/education/resource-collections/ocean-coasts/ocean-currents',
+  ['coastal upwelling research', 'phytoplankton microscope']),
+ ('meteorologia',
+  'capas_atmosfera',
+  '¿Dónde termina realmente la atmósfera?',
+  'La atmósfera se divide en capas según características como el perfil térmico.',
+  'Su densidad disminuye con la altura y no tiene un borde físico abrupto.',
+  'La mayor parte del tiempo meteorológico se desarrolla en la troposfera, mientras que la estratosfera presenta características '
+  'térmicas diferentes.',
+  'La termosfera puede tener temperaturas cinéticas elevadas aunque el aire sea extremadamente tenue y transfiera poco calor a '
+  'un objeto.',
+  'Distinguir las capas permite comprender fenómenos meteorológicos y espaciales.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['weather balloon launch', 'Earth atmosphere limb photograph']),
+ ('meteorologia',
+  'circulacion',
+  '¿Por qué existen vientos que recorren el planeta?',
+  'El calentamiento desigual de la superficie impulsa circulación atmosférica.',
+  'La rotación terrestre modifica el movimiento del aire.',
+  'El aire calentado puede ascender y contribuir a diferencias de presión que impulsan movimientos en otras regiones de la '
+  'atmósfera.',
+  'La circulación real incluye sistemas cambiantes, ondas y corrientes en chorro, no solo células ideales dibujadas en un '
+  'esquema.',
+  'Estas estructuras ayudan a interpretar los patrones de tiempo y clima.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['weather satellite cloud bands', 'meteorological windsock']),
+ ('meteorologia',
+  'ciclones',
+  '¿Cómo obtiene energía un ciclón tropical?',
+  'Los ciclones tropicales se alimentan del calor y la humedad del océano bajo condiciones favorables.',
+  'El viento intenso no es su único peligro.',
+  'El aire húmedo asciende y al condensarse libera energía, mientras la circulación organizada puede intensificar el sistema.',
+  'La marejada, las lluvias y las inundaciones pueden producir impactos lejos del centro; la categoría de viento no resume todo '
+  'el riesgo.',
+  'Las alertas oficiales deben interpretarse junto con las condiciones locales.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['hurricane eye aerial photograph', 'tropical cyclone satellite photograph']),
+ ('meteorologia',
+  'tornados',
+  '¿Por qué se forma un tornado?',
+  'Algunos tipos de tormentas pueden generar columnas de aire en rotación que alcanzan el suelo.',
+  'No todas las tormentas severas producen tornados.',
+  'Los cambios de velocidad y dirección del viento con la altura pueden favorecer la organización y rotación de una tormenta.',
+  'Una nube con forma de embudo no demuestra por sí sola que la circulación esté tocando el suelo; las observaciones requieren '
+  'contexto.',
+  'Los avisos meteorológicos y un refugio apropiado son esenciales ante amenazas.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['tornado funnel photograph', 'supercell thunderstorm photograph']),
+ ('meteorologia',
+  'tormentas',
+  '¿Cómo se forma una tormenta eléctrica?',
+  'Las tormentas eléctricas se desarrollan en nubes convectivas con movimientos verticales.',
+  'La separación de cargas puede producir descargas eléctricas.',
+  'Una nube de gran desarrollo vertical contiene corrientes ascendentes y descendentes que transportan gotas y partículas de '
+  'hielo.',
+  'Los rayos pueden alcanzar lugares alejados de la lluvia intensa y el trueno indica actividad eléctrica cercana.',
+  'La observación del radar y los avisos ayuda a gestionar actividades expuestas.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['cumulonimbus thunderstorm cloud', 'lightning storm photograph']),
+ ('meteorologia',
+  'aviacion_tiempo',
+  '¿Por qué una tormenta puede cambiar una ruta aérea?',
+  'La meteorología aeronáutica estudia condiciones que afectan la seguridad del vuelo.',
+  'Viento, hielo, turbulencia y visibilidad son factores relevantes.',
+  'Una tormenta convectiva puede presentar corrientes verticales intensas y granizo, además de descargas eléctricas.',
+  'La ausencia de nubes visibles tampoco garantiza aire tranquilo, pues existe turbulencia en aire claro bajo ciertas '
+  'condiciones.',
+  'Los operadores utilizan pronósticos y observaciones especializados para decidir rutas y operaciones.',
+  'https://www.noaa.gov/weather-and-atmosphere-education',
+  ['aircraft weather radar', 'airport windsock fog']),
+ ('climatologia',
+  'enso',
+  '¿Cómo puede el Pacífico cambiar el tiempo mundial?',
+  'El Niño y La Niña son fases de una interacción océano-atmósfera en el Pacífico tropical.',
+  'Sus efectos regionales varían según la estación y el evento.',
+  'Los cambios en los vientos y la temperatura superficial pueden desplazar zonas de convección tropical y modificar patrones '
+  'atmosféricos remotos.',
+  'No todos los episodios producen las mismas lluvias o temperaturas en Chile y otros países.',
+  'Los pronósticos probabilísticos ayudan a planificar sin convertir una tendencia en certeza.',
+  'https://www.noaa.gov/education/resource-collections/weather-atmosphere/el-nino',
+  ['Pacific ocean buoy', 'TAO ocean buoy']),
+ ('climatologia',
+  'invernadero',
+  '¿Por qué algunos gases calientan el planeta?',
+  'Los gases de efecto invernadero absorben y emiten radiación infrarroja.',
+  'El aumento antropogénico de estos gases modifica el balance energético terrestre.',
+  'La superficie recibe energía solar y emite radiación térmica; parte de esa radiación interactúa con gases atmosféricos.',
+  'El efecto invernadero natural permite temperaturas habitables, mientras su intensificación por emisiones humanas produce '
+  'calentamiento adicional.',
+  'Las observaciones y modelos permiten estudiar ese desequilibrio y sus consecuencias.',
+  'https://www.ipcc.ch/synthesis-report/',
+  ['atmospheric carbon dioxide monitoring station', 'Mauna Loa observatory']),
+ ('climatologia',
+  'ozono',
+  '¿Por qué necesitamos ozono en la estratosfera?',
+  'El ozono estratosférico absorbe parte de la radiación ultravioleta solar.',
+  'El ozono cercano al suelo puede ser un contaminante.',
+  'Una misma molécula puede cumplir funciones muy distintas según su ubicación en la atmósfera y los procesos químicos que la '
+  'rodean.',
+  'La pérdida de ozono estratosférico y el calentamiento global son problemas diferentes aunque puedan interactuar.',
+  'Las mediciones permiten evaluar la evolución de la capa protectora.',
+  'https://www.noaa.gov/education/resource-collections',
+  ['ozone sounding balloon', 'Dobson spectrophotometer']),
+ ('climatologia',
+  'aerosoles',
+  '¿Cómo puede el aire transportar partículas invisibles?',
+  'Los aerosoles son partículas sólidas o líquidas suspendidas en el aire.',
+  'Pueden afectar salud, visibilidad, nubes y radiación.',
+  'El polvo, el humo y partículas producidas por procesos químicos pueden viajar lejos de su lugar de origen.',
+  'Sus efectos climáticos dependen de composición, tamaño y ubicación; algunas partículas dispersan luz y otras la absorben.',
+  'Las estaciones de calidad del aire permiten distinguir concentraciones y tipos de contaminantes.',
+  'https://www.noaa.gov/education/resource-collections',
+  ['air quality monitoring station', 'smog city photograph']),
+ ('climatologia',
+  'paleoclima',
+  '¿Cómo sabemos qué clima existía antes de los termómetros?',
+  'Los científicos reconstruyen climas pasados con indicadores indirectos.',
+  'Hielo, sedimentos y anillos de árboles conservan señales ambientales.',
+  'Una muestra de hielo puede contener burbujas de aire antiguo y propiedades químicas relacionadas con las condiciones de '
+  'formación.',
+  'Cada indicador tiene limitaciones de resolución y sensibilidad; combinar registros independientes mejora la interpretación.',
+  'El pasado aporta contexto para evaluar cambios climáticos actuales.',
+  'https://www.noaa.gov/education/resource-collections',
+  ['ice core drilling', 'tree ring core sample']),
+ ('climatologia',
+  'isla_calor',
+  '¿Por qué una ciudad puede ser más cálida que su entorno?',
+  'La isla de calor urbana se relaciona con superficies, edificios y actividades humanas.',
+  'La diferencia térmica cambia con el tiempo y las condiciones meteorológicas.',
+  'El pavimento y los edificios almacenan energía durante el día, mientras la vegetación puede favorecer sombra y enfriamiento '
+  'por evapotranspiración.',
+  'No todos los barrios tienen la misma exposición térmica, pues cambian cobertura vegetal, materiales y ventilación.',
+  'El diseño urbano puede reducir parte de la exposición al calor.',
+  'https://www.noaa.gov/education/resource-collections',
+  ['urban heat monitoring', 'street trees asphalt city']),
+ ('suelos',
+  'horizontes',
+  '¿Por qué el suelo tiene capas distintas?',
+  'Los suelos se desarrollan mediante procesos físicos, químicos y biológicos.',
+  'Sus horizontes pueden diferir en materia orgánica, textura y minerales.',
+  'Un perfil excavado puede mostrar una capa superficial oscura y otras capas con colores y estructuras diferentes.',
+  'No todos los suelos presentan los mismos horizontes ni se forman a la misma velocidad; influyen clima, organismos, relieve y '
+  'material parental.',
+  'El estudio del perfil ayuda a interpretar usos y limitaciones del suelo.',
+  'https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-education',
+  ['soil profile horizons', 'soil pit pedology']),
+ ('suelos',
+  'erosion',
+  '¿Cómo se pierde suelo sin que lo notemos?',
+  'El agua y el viento pueden transportar partículas del suelo.',
+  'La cobertura vegetal y el manejo influyen en las tasas de erosión.',
+  'Una lluvia intensa sobre suelo desnudo puede desprender partículas y concentrar escorrentía en pequeños surcos.',
+  'La pérdida gradual de suelo fértil puede acumularse durante años y alterar la productividad y calidad del agua.',
+  'Conservar cobertura y adaptar el manejo a la pendiente ayuda a reducir la erosión.',
+  'https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-education',
+  ['soil erosion gullies', 'wind erosion farmland']),
+ ('suelos',
+  'desertificacion',
+  '¿Puede degradarse una tierra sin convertirse en desierto?',
+  'La desertificación es degradación de tierras en regiones secas.',
+  'Intervienen variaciones climáticas y actividades humanas.',
+  'La pérdida de vegetación, la erosión y el deterioro de propiedades del suelo pueden reducir la capacidad productiva de una '
+  'zona.',
+  'No equivale simplemente a que un desierto avance sobre otra región; existen procesos de degradación diversos.',
+  'La restauración y el manejo sostenible deben adaptarse al contexto local.',
+  'https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-education',
+  ['dryland soil degradation', 'desertification land restoration']),
+ ('suelos',
+  'permafrost',
+  '¿Qué ocurre cuando se descongela un suelo permanente?',
+  'El permafrost permanece a temperatura igual o inferior a cero grados durante al menos dos años consecutivos.',
+  'Puede contener hielo y materia orgánica.',
+  'Cuando una capa rica en hielo se descongela, el terreno puede asentarse y cambiar el drenaje superficial.',
+  'El deshielo también puede facilitar la descomposición de materia orgánica y liberar gases de efecto invernadero, según las '
+  'condiciones.',
+  'La estabilidad de infraestructura en regiones frías requiere considerar estos cambios.',
+  'https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-education',
+  ['permafrost thaw slump', 'thermokarst ground']),
+ ('suelos',
+  'fertilidad',
+  '¿Por qué la materia orgánica importa tanto al suelo?',
+  'La materia orgánica influye en estructura, nutrientes y retención de agua.',
+  'La fertilidad depende también de propiedades químicas y físicas.',
+  'Los restos vegetales se transforman mediante la actividad de organismos del suelo, liberando parte de sus nutrientes en el '
+  'proceso.',
+  'Agregar nutrientes no corrige automáticamente todos los problemas de un suelo; compactación, acidez y drenaje también '
+  'importan.',
+  'El análisis del suelo orienta prácticas de manejo adecuadas.',
+  'https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-education',
+  ['soil organic matter compost', 'soil aggregate sample']),
+ ('recursos',
+  'yacimientos',
+  '¿Por qué los metales se concentran en ciertos lugares?',
+  'Los yacimientos se forman cuando procesos geológicos concentran materiales aprovechables.',
+  'Su explotación depende de factores técnicos, económicos y ambientales.',
+  'Fluidos calientes pueden transportar elementos disueltos y depositarlos cuando cambian las condiciones físicas o químicas.',
+  'Una concentración mineral no es necesariamente una reserva explotable; se necesita evaluar cantidad, calidad y viabilidad.',
+  'La evaluación minera debe considerar agua, residuos, energía y restauración.',
+  'https://www.usgs.gov/educational-resources/geology-education',
+  ['ore mineral vein', 'open pit copper mine']),
+ ('recursos',
+  'fosiles_combustibles',
+  '¿Cómo se formaron el petróleo y el carbón?',
+  'Los combustibles fósiles proceden de materia orgánica transformada durante largos períodos geológicos.',
+  'Su formación requiere condiciones específicas de enterramiento y evolución.',
+  'En ciertas cuencas sedimentarias, materia orgánica enterrada puede experimentar cambios por presión, temperatura y tiempo.',
+  'El carbón y los hidrocarburos tienen historias de formación distintas; su combustión transfiere carbono geológico a la '
+  'atmósfera.',
+  'La extracción y uso deben evaluarse considerando impactos ambientales y alternativas energéticas.',
+  'https://www.eia.gov/energyexplained/',
+  ['coal seam outcrop', 'oil drilling rig']),
+ ('recursos',
+  'geotermia',
+  '¿Podemos obtener electricidad del calor terrestre?',
+  'La geotermia aprovecha energía térmica del subsuelo.',
+  'Los recursos útiles dependen de temperatura, fluidos y condiciones geológicas.',
+  'Un sistema puede extraer fluido caliente mediante pozos para transferir calor o impulsar generación eléctrica según sus '
+  'características.',
+  'No todos los lugares con calor subterráneo son adecuados para cualquier tipo de central; la tecnología y el recurso deben ser '
+  'compatibles.',
+  'El monitoreo del reservorio y la reinyección pueden formar parte de una operación responsable.',
+  'https://www.energy.gov/hgeo/geothermal/geothermal-electricity-generation',
+  ['geothermal power plant', 'geothermal steam well']),
+ ('riesgo',
+  'ordenamiento',
+  '¿Puede la planificación urbana reducir un desastre?',
+  'El riesgo depende de amenazas, exposición y vulnerabilidad.',
+  'La planificación territorial puede reducir exposición y facilitar preparación.',
+  'Construir instalaciones esenciales en una zona susceptible a inundación puede aumentar consecuencias si no se consideran '
+  'medidas adecuadas.',
+  'Un mapa de amenaza no garantiza que cada punto tenga un daño determinado; la vulnerabilidad y los escenarios también '
+  'importan.',
+  'La gestión requiere mapas, normas, coordinación y participación de comunidades.',
+  'https://www.usgs.gov/mission-areas/natural-hazards',
+  ['floodplain urban aerial photograph', 'disaster evacuation route sign']),
+ ('ambiental',
+  'sistema_tierra',
+  '¿Por qué ningún fenómeno terrestre ocurre aislado?',
+  'La geosfera, hidrosfera, atmósfera y biosfera intercambian energía y materia.',
+  'Los cambios en una esfera pueden afectar las demás.',
+  'Una erupción puede modificar el terreno, liberar partículas al aire y afectar cursos de agua o comunidades biológicas.',
+  'Las interacciones pueden tener efectos locales o más amplios y operar a escalas temporales diferentes.',
+  'Estudiar el sistema integrado evita interpretar cada proceso como si fuera independiente.',
+  'https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-earth/',
+  ['volcanic eruption forest lake', 'Earth observation photograph']),
+ ('ambiental',
+  'ciclos_elementos',
+  '¿Cómo viajan los elementos entre aire, agua y seres vivos?',
+  'El carbono, nitrógeno y fósforo circulan entre distintos reservorios.',
+  'Los ciclos incluyen procesos biológicos, químicos y geológicos.',
+  'Las plantas incorporan carbono mediante fotosíntesis y los organismos devuelven parte al ambiente por respiración y '
+  'descomposición.',
+  'El fósforo circula principalmente mediante materiales y agua, mientras el nitrógeno tiene un gran reservorio atmosférico.',
+  'Las actividades humanas alteran flujos y pueden generar desequilibrios como eutrofización.',
+  'https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-earth/',
+  ['algal bloom lake', 'forest soil decomposition']),
+ ('ambiental',
+  'biodiversidad',
+  '¿Cómo afecta el clima a la distribución de especies?',
+  'Los cambios climáticos pueden modificar condiciones de vida y distribución de organismos.',
+  'Las respuestas dependen de movilidad, adaptación y otras presiones.',
+  'Una especie adaptada a condiciones frías puede encontrar menos hábitat adecuado cuando aumenta la temperatura en su región.',
+  'La fragmentación del paisaje puede impedir desplazamientos hacia zonas favorables; el clima no actúa de forma aislada.',
+  'La conservación considera conectividad, diversidad y presiones locales.',
+  'https://www.ipcc.ch/report/ar6/wg2/chapter/summary-for-policymakers/',
+  ['alpine vegetation treeline', 'coral bleaching reef']),
+ ('ambiental',
+  'huella_ecologica',
+  '¿Cómo medimos nuestra presión sobre la naturaleza?',
+  'La huella ecológica compara demanda humana sobre superficies biológicamente productivas con capacidad de regeneración.',
+  'Es un indicador parcial de sostenibilidad.',
+  'El consumo de alimentos, materiales y energía requiere recursos y puede generar residuos o emisiones que ocupan capacidad '
+  'ambiental.',
+  'Ningún indicador único representa toda la biodiversidad, toxicidad o disponibilidad hídrica; distintas métricas responden '
+  'preguntas distintas.',
+  'Comparar indicadores ayuda a identificar decisiones de consumo y producción con menor impacto.',
+  'https://footprintnetwork.org/our-work/ecological-footprint/',
+  ['urban waste landfill', 'recycling facility photograph']),
+ ('ambiental',
+  'teledeteccion',
+  '¿Cómo puede un satélite detectar cambios en la Tierra?',
+  'La teledetección registra radiación reflejada o emitida desde la superficie y atmósfera.',
+  'Los sistemas de información geográfica integran datos espaciales.',
+  'Un sensor puede observar repetidamente una región y registrar diferencias asociadas a vegetación, agua o temperatura '
+  'superficial.',
+  'La interpretación depende de resolución, longitud de onda y condiciones de observación; un color en una imagen procesada no '
+  'es una medición directa de todo.',
+  'Combinar observación remota con mediciones de campo permite contrastar resultados.',
+  'https://science.nasa.gov/mission/landsat/',
+  ['Earth observation satellite spacecraft', 'remote sensing field spectrometer']),
+ ('planetaria',
+  'estaciones',
+  '¿Por qué existen estaciones opuestas en ambos hemisferios?',
+  'La inclinación del eje terrestre modifica el ángulo de iluminación y duración del día durante la órbita.',
+  'Las estaciones no se explican principalmente por la distancia al Sol.',
+  'Cuando un hemisferio está inclinado hacia el Sol recibe días más largos y radiación con un ángulo generalmente más directo.',
+  'Al mismo tiempo el otro hemisferio recibe una iluminación distinta, por eso sus estaciones se invierten.',
+  'La rotación explica la alternancia diaria y la traslación con inclinación explica el ciclo estacional.',
+  'https://science.nasa.gov/solar-system/solar-system-facts/',
+  ['Earth solstice space photograph', 'polar summer midnight sun']),
+ ('planetaria',
+  'marte',
+  '¿Qué nos dicen las rocas de Marte sobre su pasado?',
+  'Marte conserva estructuras volcánicas, cráteres y evidencias de antiguos procesos relacionados con agua.',
+  'Su evolución geológica difiere de la terrestre.',
+  'Los vehículos exploradores examinan rocas y sedimentos para inferir ambientes antiguos a partir de texturas y composición.',
+  'Comparar planetas permite distinguir mecanismos compartidos de historias particulares, sin asumir que todos evolucionaron '
+  'como la Tierra.',
+  'Las observaciones orbitales y de superficie se complementan.',
+  'https://science.nasa.gov/solar-system/solar-system-facts/',
+  ['Mars rover rock photograph', 'Mars surface geology']),
+ ('planetaria',
+  'venus',
+  '¿Por qué Venus es tan distinto de la Tierra?',
+  'Venus es un planeta rocoso con una atmósfera muy densa rica en dióxido de carbono.',
+  'Su superficie presenta temperaturas extremas relacionadas con su efecto invernadero.',
+  'Las nubes dificultan la observación óptica de la superficie desde el espacio, por lo que se utilizan instrumentos de radar '
+  'para estudiar su relieve.',
+  'El parecido en tamaño con la Tierra no implica condiciones ambientales similares; la evolución atmosférica es decisiva.',
+  'La geología comparada investiga cómo interactúan interior, superficie y atmósfera.',
+  'https://science.nasa.gov/solar-system/solar-system-facts/',
+  ['Venus cloud photograph', 'Venus radar surface observation']),
+ ('planetaria',
+  'mercurio',
+  '¿Por qué Mercurio conserva tantos cráteres?',
+  'Mercurio posee una superficie rocosa muy craterizada y una exosfera tenue.',
+  'No tiene una atmósfera densa que produzca erosión como la terrestre.',
+  'Las imágenes de sondas revelan cráteres superpuestos y grandes cuencas que registran distintos episodios de impactos.',
+  'También existen estructuras asociadas a contracción y actividad geológica pasada; los impactos no explican todo el relieve.',
+  'Comparar superficies planetarias permite investigar edades relativas y procesos internos.',
+  'https://science.nasa.gov/solar-system/solar-system-facts/',
+  ['Mercury MESSENGER crater photograph', 'Mercury surface spacecraft image']),
+ ('planetaria',
+  'meteoritos',
+  '¿Cómo deja un impacto una cicatriz geológica?',
+  'Los impactos de cuerpos extraterrestres pueden formar cráteres y deformar rocas.',
+  'La erosión y sedimentación pueden ocultar estructuras antiguas.',
+  'Una estructura circular en el paisaje puede motivar una investigación, pero se necesitan evidencias adicionales para '
+  'atribuirla a un impacto.',
+  'Minerales deformados por choque y otros rasgos diagnósticos ayudan a distinguir impactos de estructuras volcánicas o '
+  'tectónicas.',
+  'El registro de impactos aporta información sobre la evolución planetaria.',
+  'https://science.nasa.gov/solar-system/solar-system-facts/',
+  ['Meteor Crater Arizona aerial photograph', 'impact breccia rock']),
+ ('ingenieria_sismica',
+  'aislamiento_base',
+  '¿Cómo puede un edificio moverse sin sufrir la misma sacudida?',
+  'El aislamiento sísmico modifica la transmisión del movimiento entre terreno y estructura.',
+  'No elimina todos los movimientos ni garantiza ausencia de daños.',
+  'Un sistema de aislamiento permite desplazamientos relativos controlados en una interfaz diseñada para responder a '
+  'determinados movimientos.',
+  'Su eficacia depende del diseño, el suelo, las características del sismo y los límites de desplazamiento disponibles.',
+  'La evaluación requiere ingeniería especializada y normas aplicables al lugar.',
+  'https://www.fema.gov/emergency-managers/risk-management/earthquake',
+  ['seismic base isolation bearing', 'earthquake isolator building']),
+ ('ingenieria_sismica',
+  'disipadores',
+  '¿Cómo absorbe energía un edificio durante un terremoto?',
+  'Los dispositivos de disipación pueden reducir parte de la respuesta estructural.',
+  'Existen mecanismos que disipan energía mediante deformación o movimiento relativo.',
+  'Un amortiguador instalado entre elementos estructurales puede oponerse a su movimiento relativo y convertir parte de la '
+  'energía mecánica en calor.',
+  'La eficacia depende de cómo se integra el dispositivo al sistema resistente; no basta con añadirlo sin analizar la '
+  'estructura.',
+  'Los ensayos y modelos permiten evaluar el desempeño esperado bajo distintos escenarios.',
+  'https://www.fema.gov/emergency-managers/risk-management/earthquake',
+  ['seismic damper building', 'viscous damper structural test']),
+ ('ingenieria_sismica',
+  'ductilidad',
+  '¿Por qué un edificio flexible no necesariamente es débil?',
+  'La ductilidad permite deformaciones inelásticas sin perder bruscamente capacidad resistente.',
+  'Debe distinguirse de la simple flexibilidad.',
+  'Un elemento estructural diseñado para deformarse de manera controlada puede disipar energía durante una sacudida intensa.',
+  'Una estructura demasiado flexible puede experimentar desplazamientos problemáticos, y una rígida puede desarrollar fuerzas '
+  'importantes; el equilibrio depende del diseño.',
+  'La ingeniería sísmica busca desempeño compatible con objetivos de seguridad y uso.',
+  'https://www.fema.gov/emergency-managers/risk-management/earthquake',
+  ['reinforced concrete seismic test', 'steel frame earthquake test']),
+ ('geotecnia',
+  'sondajes',
+  '¿Qué se investiga bajo el terreno antes de construir?',
+  'Los estudios geotécnicos caracterizan el subsuelo y el agua subterránea.',
+  'Las propiedades del suelo condicionan cimentaciones y comportamiento sísmico.',
+  'Una perforación permite recuperar muestras y registrar cambios entre estratos que no pueden verse directamente desde la '
+  'superficie.',
+  'Los ensayos de campo y laboratorio aportan información diferente; una sola muestra no representa necesariamente todo el '
+  'sitio.',
+  'El diseño debe considerar incertidumbres y variabilidad del terreno.',
+  'https://www.fhwa.dot.gov/engineering/geotech/foundations/',
+  ['geotechnical drilling rig', 'soil boring sample']),
+ ('geotecnia',
+  'cimentaciones',
+  '¿Por qué no todos los edificios usan los mismos cimientos?',
+  'Las cimentaciones transmiten cargas al terreno.',
+  'Su elección depende de cargas, resistencia, deformabilidad y condiciones del subsuelo.',
+  'Una estructura puede utilizar cimentaciones superficiales cuando el terreno adecuado está cerca de la superficie, o '
+  'soluciones profundas en otras condiciones.',
+  'La capacidad resistente no es el único criterio; los asentamientos diferenciales pueden afectar el desempeño de la '
+  'construcción.',
+  'Los estudios geotécnicos y estructurales deben coordinarse para seleccionar una solución.',
+  'https://www.fhwa.dot.gov/engineering/geotech/foundations/',
+  ['pile foundation construction', 'building foundation excavation']),
+ ('geotecnia',
+  'taludes',
+  '¿Por qué una ladera puede perder estabilidad?',
+  'La estabilidad de un talud depende del equilibrio entre fuerzas movilizadoras y resistencia.',
+  'El agua, la geometría y las sacudidas pueden influir en ese equilibrio.',
+  'Una lluvia prolongada puede modificar presiones de agua en el suelo y reducir la resistencia efectiva en ciertos materiales.',
+  'No todas las laderas responden igual a una lluvia o sismo; influyen estratos, discontinuidades y drenaje.',
+  'La evaluación geotécnica permite seleccionar medidas de monitoreo y mitigación apropiadas.',
+  'https://www.fhwa.dot.gov/engineering/geotech/foundations/',
+  ['slope stabilization retaining wall', 'landslide geotechnical investigation'])]
+
+_NEW_KEYS=set()
+for _domain,_key,_hook,_fact,_lesson,_example,_reveal,_application,_source,_queries in _NEW_TOPICS:
+    if _key in SUBJECTS: raise RuntimeError('Tema duplicado: '+_key)
+    _NEW_KEYS.add(_key)
+    SUBJECTS[_key]=_key.replace('_',' ')
+    FACT_BANK.append((_domain,_key,_fact,_lesson,_source,_queries))
+    RETENTION_EDITORIAL[_key]=(_hook,'curiosidad',_example,_reveal,_application)
+    # Requiere términos temáticos juntos; descarta palabras de formato fotográfico.
+    _ignore={'photograph','photo','image','sample','specimen','research','field','station','instrument','aerial','surface','closeup'}
+    PHOTO_RULES[_key]=[(_q,tuple(w for w in re.findall('[a-z0-9]+',norm(_q)) if w not in _ignore)) for _q in _queries]
+
+# Cada grupo contiene capítulos que pueden complementar el fenómeno principal.
+# El orden prioriza conexiones de la misma disciplina.
+_V9_GROUPS=(
+ 'interior_tierra campo_magnetico placas_movimiento subduccion ondas_p ondas_s sismometros profundidad rocas_deformadas levantamiento',
+ 'ciclo_rocas minerales estratigrafia datacion_radiometrica fosiles extinciones geomorfologia rocas_deformadas levantamiento valle_rift yacimientos',
+ 'erupciones lava_magma ceniza_volcanica geotermia ciclo_rocas minerales subduccion fosas_dorsales deslizamientos placas_movimiento',
+ 'ciclo_agua acuiferos rios_deltas glaciares escasez_agua hidroenergia erosion horizontes desertificacion permafrost',
+ 'corrientes mareas oleaje acidificacion salinidad fosas_dorsales surgencia enso rios_deltas velocidad_tsunami origen_tsunami',
+ 'capas_atmosfera circulacion ciclones tornados tormentas aviacion_tiempo enso aerosoles ozono oleaje ceniza_volcanica',
+ 'enso invernadero ozono aerosoles paleoclima isla_calor circulacion glaciares permafrost biodiversidad corrientes',
+ 'horizontes erosion desertificacion permafrost fertilidad ciclo_agua acuiferos geomorfologia ciclos_elementos escasez_agua',
+ 'yacimientos fosiles_combustibles geotermia hidroenergia ciclo_rocas minerales estratigrafia acuiferos huella_ecologica teledeteccion',
+ 'ordenamiento aislamiento_base disipadores ductilidad sondajes cimentaciones taludes licuefaccion resonancia_suelo peligro_riesgo deslizamientos alerta_temprana',
+ 'sistema_tierra ciclos_elementos biodiversidad huella_ecologica teledeteccion invernadero fertilidad acidificacion ciclo_agua erosion',
+ 'estaciones marte venus mercurio meteoritos sismos_luna interior_tierra campo_magnetico datacion_radiometrica ciclo_rocas',
+)
+_V9_GROUPS=tuple(tuple(g.split()) for g in _V9_GROUPS)
+_v81_related_keys=_related_keys
+
+def _related_keys(key):
+    if key not in _NEW_KEYS: return _v81_related_keys(key)
+    groups=[g for g in _V9_GROUPS if key in g]
+    domain=_fact_for(key)[0]
+    primary=max(groups,key=lambda g:sum(_fact_for(k)[0]==domain for k in g))
+    # Mantener los complementos del mismo campo primero; otros solo como contexto.
+    ordered=[*primary,*[k for g in groups for k in g]]
+    ordered=list(dict.fromkeys(k for k in ordered if k!=key))
+    return sorted(ordered,key=lambda k:_fact_for(k)[0]!=domain)
+
+# No confundir fotografías de otros cuerpos celestes con fenómenos terrestres.
+def photo_relevant(item,ep):
+    title=norm(item.get('title'))
+    # Evitar coincidencias parciales: "graph" no es "photograph".
+    if not title or re.search(r'\b(?:diagrams?|illustrations?|maps?|graphs?|logos?|posters?|drawings?|screenshots?|vectors?|charts?)\b', title): return False
+    if any(t in title for t in ('diagram','schematic','simulation','animation','illustration','map of','graph of','rendering','model of','infographic','artist impression','artist concept')): return False
+    text=re.sub(r'[_-]+',' ',norm(' '.join(str(item.get(k) or '') for k in ('title','description','tags'))))
+    key=ep['topic_key']
+    celestial={'sismos_luna':r'apollo|lunar|moon|lroc|alsep|lems','marte':r'mars|martian','venus':r'venus|venusian','mercurio':r'mercury|messenger'}
+    for k,pattern in celestial.items():
+        if k!=key and re.search(r'\b(?:'+pattern+r')\b',text): return False
+    if key not in _NEW_KEYS:
+        return any(groups and all(any(norm(word) in text for word in g.split('|')) for g in groups) for _,groups in _photo_rules(key))
+    return any(groups and all(any(re.search(r'(?<![a-z0-9])'+re.escape(norm(word))+r'(?![a-z0-9])',text) for word in g.split('|')) for g in groups) for _,groups in _photo_rules(key))
+
+# Rotación editorial: las antiguas subcategorías sísmicas forman una familia.
+def _family(domain):
+    return 'sismologia' if domain in ('tectonica','fallas','ondas','medicion','tsunamis') else domain
+
+_v81_choose_topic=choose_topic
+def choose_topic(history,requested='',excluded_topics=None,state=None,limit=None):
+    if requested: return _v81_choose_topic(history,requested,excluded_topics,state,limit)
+    ids,used,_=_retention_used(history,state or {})
+    families={_family(f[0]) for f in FACT_BANK if f[1] not in used}
+    counts={f:0 for f in families}; lookup={f[1]:_family(f[0]) for f in FACT_BANK}
+    for key in used:
+        if lookup.get(key) in counts: counts[lookup[key]]+=1
+    domains=list(dict.fromkeys(f[0] for f in FACT_BANK)); RNG.shuffle(domains)
+    domains.sort(key=lambda d:counts.get(_family(d),10**9))
+    for domain in domains:
+        try: return _v81_choose_topic(history,domain,excluded_topics,state,limit)
+        except RuntimeError as exc:
+            if 'SIN_TEMAS_NUEVOS' not in str(exc): raise
+    raise RuntimeError('SIN_TEMAS_NUEVOS: ampliar el banco editorial')
+
+def episode_hashtags(ep):
+    tags={'geologia':'Geologia','geofisica':'Geofisica','vulcanologia':'Vulcanologia','hidrologia':'Hidrologia','oceanografia':'Oceanografia','meteorologia':'Meteorologia','climatologia':'Climatologia','suelos':'Edafologia','recursos':'RecursosNaturales','riesgo':'RiesgosNaturales','ambiental':'CienciasAmbientales','planetaria':'CienciasPlanetarias','ingenieria_sismica':'IngenieriaSismica','geotecnia':'Geotecnia','tsunamis':'Tsunamis'}
+    return '#Sismonauta #CienciaDeLaTierra #DivulgacionCientifica #'+tags.get(ep['domain'],'Sismologia')
+
+
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V8.1 — microdocumentales 4–5 minutos')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9 — microdocumentales 4–5 minutos')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
     if a.retention_csv: os.environ['SISMONAUTA_RETENTION_CSV']=a.retention_csv
     if a.test_discovery: test_discovery(); return 0
     if a.list:
-        for f in FACT_BANK: log(f[1],RETENTION_EDITORIAL[f[1]][0])
+        for f in FACT_BANK: log(f[0],f[1],RETENTION_EDITORIAL[f[1]][0])
         return 0
     if a.metrics_csv: metrics(a.metrics_csv); return 0
     if a.auto_publish and (not a.publish or a.episode_json): raise RuntimeError('Publicación automática requiere --publish y banco editorial')
