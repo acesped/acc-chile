@@ -2381,6 +2381,16 @@
       "angle": "investigacion",
       "time": "2026-12-14T19:01:53.583290+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-c467daf88e18",
+      "topic": "tectonica:divergencia:mito",
+      "topic_key": "divergencia",
+      "title": "¿Qué solemos confundir sobre la separación de placas?",
+      "style": "descubrimiento",
+      "angle": "mito",
+      "time": "2026-12-15T03:01:19.157790+00:00",
+      "status": "publicado"
     }
   ]
 }
