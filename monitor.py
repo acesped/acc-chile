@@ -126,3 +126,823 @@ def openverse(query):
 def valid_image_url(url):
     try:
         p=urllib.parse.urlparse(url); return p.scheme=='https' and bool(p.hostname) and not p.username and not p.password and p.port in (None,443) and all(ipaddress.ip_address(x[4][0]).is_global for x in socket.getaddrinfo(p.hostname,443,type=socket.SOCK_STREAM))
+    except Exception: return False
+def photo_download(item,dest):
+    url=item.get('url')
+    try:
+        for _ in range(5):
+            if not valid_image_url(url): return False
+            with HTTP.get(url,timeout=(8,25),stream=True,allow_redirects=False) as r:
+                if r.status_code in (301,302,303,307,308): url=urllib.parse.urljoin(url,r.headers.get('Location','')); continue
+                r.raise_for_status()
+                if not any(t in r.headers.get('Content-Type','').lower() for t in ('image/jpeg','image/png','image/webp')): return False
+                data=bytearray()
+                for chunk in r.iter_content(65536):
+                    data.extend(chunk)
+                    if len(data)>12000000: return False
+                with Image.open(io.BytesIO(data)) as im: ImageOps.exif_transpose(im).convert('RGB').save(dest,'JPEG',quality=92)
+                return visual_photo_audit(dest)
+    except Exception as e: log('Imagen descartada:',safe_error(e))
+    return False
+def get_photos(ep,folder,local_dir=None):
+    found=[]; credits=[]; seen=set(); folder.mkdir(parents=True,exist_ok=True)
+    if local_dir:
+        for p in sorted(Path(local_dir).iterdir()):
+            if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and visual_photo_audit(p): found.append(p); credits.append(dict(source=str(p),license='Autorización manual requerida',provider='Local'))
+            if len(found)>=3: break
+    else:
+        for q in dict.fromkeys(ep['queries']):
+            for provider in (commons,openverse):
+                try:
+                    for x in provider(q):
+                        if not x.get('url') or x['url'] in seen or not photo_relevant(x,ep): continue
+                        seen.add(x['url']); p=folder/f'foto_{len(found)+1}.jpg'
+                        if photo_download(x,p): found.append(p); credits.append({k:v for k,v in x.items() if k!='url'}); log('FOTO:',x['title'])
+                        if len(found)>=3: return found,credits
+                except Exception as e: log('Proveedor:',safe_error(e))
+    if not found: raise RuntimeError('No se encontraron fotografías auténticas con licencia CC0/PD o locales válidas')
+    return found,credits
+def wrap(draw,text,ft,width):
+    lines=[]; current=''
+    for word in str(text).split():
+        p=(current+' '+word).strip()
+        if draw.textlength(p,font=ft)<=width: current=p
+        else:
+            if current: lines.append(current)
+            current=word
+    if current: lines.append(current)
+    return lines
+def soundtrack(path,secs=45,sr=22050):
+    import array
+    buf=array.array('h'); notes=(130.81,164.81,196,261.63)
+    for i in range(math.ceil(secs*sr)):
+        t=i/sr; fade=max(0,min(1,t/1.3,(secs-t)/2)); note=notes[int(t*2)%4]; pad=.36*math.sin(2*math.pi*130.81*t)+.22*math.sin(2*math.pi*196*t)+.13*math.sin(2*math.pi*261.63*t); pulse=.15*math.sin(2*math.pi*note*t)*(.5+.5*math.cos(4*math.pi*t)); buf.append(int(32767*(pad+pulse)*.55*fade))
+    with wave.open(str(path),'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(buf.tobytes())
+
+YOUTUBE_API='https://www.googleapis.com/youtube/v3'; YOUTUBE_UPLOAD='https://www.googleapis.com/upload/youtube/v3/videos'
+class YouTubeUploadLimit(RuntimeError): pass
+def youtube_is_upload_limit(status_code,response_text):
+    return status_code in (400,403,429) and ('uploadlimitexceeded' in response_text.lower() or 'exceeded the number of videos they may upload' in response_text.lower())
+def youtube_cooldown_active(state):
+    try: return datetime.fromisoformat(state.get('youtube_upload_retry_after','').replace('Z','+00:00'))>datetime.now(timezone.utc)
+    except (ValueError,TypeError): return False
+def youtube_check_error(r,context):
+    if youtube_is_upload_limit(r.status_code,r.text): raise YouTubeUploadLimit('YouTube: límite de carga')
+    raise RuntimeError(f'YouTube {context} HTTP {r.status_code}: '+safe_error(r.text))
+def yt_token():
+    r=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30); r.raise_for_status(); return r.json()['access_token']
+def yt_verify_channel(token):
+    r=requests.get(YOUTUBE_API+'/channels',headers={'Authorization':'Bearer '+token},params={'part':'snippet','mine':'true','maxResults':10},timeout=40); r.raise_for_status()
+    if not any(x['id']==os.environ['YT_CHANNEL_ID'] for x in r.json().get('items',[])): raise RuntimeError('YouTube: canal incorrecto')
+def yt_privacy():
+    p=os.getenv('YT_PRIVACY','private').lower()
+    if p not in ('public','private','unlisted'): raise RuntimeError('YT_PRIVACY inválido')
+    return p
+def yt_wide_video(vertical,dest):
+    vf='[0:v]split=2[back][front];[back]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=30:10,eq=brightness=-0.16[bg];[front]scale=-2:720[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[out]'
+    ffmpeg(['-filter_complex_threads','1','-i',vertical,'-filter_complex',vf,'-map','[out]','-map','0:a:0','-c:v','libx264','-preset','veryfast','-crf','23','-c:a','aac','-movflags','+faststart',dest]); return dest
+def yt_upload(movie,title,description,token,kind):
+    size=movie.stat().st_size; headers={'Authorization':'Bearer '+token}
+    metadata={'snippet':{'title':clean(title)[:100],'description':(description+'\n\n'+('#Shorts' if kind=='short' else '#Sismonauta'))[:5000],'categoryId':'27','defaultLanguage':'es','tags':['Sismonauta','Sismos','Sismología','Geología','Ciencia']},'status':{'privacyStatus':yt_privacy(),'selfDeclaredMadeForKids':False}}
+    r=requests.post(YOUTUBE_UPLOAD,params={'uploadType':'resumable','part':'snippet,status'},headers={**headers,'X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(size)},json=metadata,timeout=45,allow_redirects=False)
+    if not r.ok: youtube_check_error(r,'inicio')
+    session=r.headers.get('Location',''); parsed=urllib.parse.urlparse(session)
+    if parsed.scheme!='https' or parsed.hostname not in ('www.googleapis.com','youtube.googleapis.com'): raise RuntimeError('URL de sesión inesperada')
+    offset=0; retries=0
+    with movie.open('rb') as fh:
+        while offset<size:
+            fh.seek(offset); data=fh.read(min(8*1024*1024,size-offset)); end=offset+len(data)-1
+            try:
+                r=requests.put(session,headers={**headers,'Content-Type':'video/mp4','Content-Length':str(len(data)),'Content-Range':f'bytes {offset}-{end}/{size}'},data=data,timeout=180,allow_redirects=False)
+                if r.status_code in (200,201):
+                    vid=str(r.json().get('id',''))
+                    if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
+                    raise RuntimeError('YouTube sin ID válido')
+                if r.status_code==308:
+                    m=re.fullmatch(r'bytes=0-(\d+)',r.headers.get('Range','')); new=int(m[1])+1 if m else 0
+                    if offset<new<=size: offset=new; retries=0; continue
+                elif r.status_code not in (429,500,502,503,504): youtube_check_error(r,'carga')
+            except (requests.Timeout,requests.ConnectionError): pass
+            retries+=1
+            if retries>7: raise RuntimeError('YouTube: subida inconclusa, revisar canal')
+            time.sleep(min(2**retries,30))
+            p=requests.put(session,headers={**headers,'Content-Length':'0','Content-Range':f'bytes */{size}'},timeout=40,allow_redirects=False)
+            if p.status_code in (200,201):
+                vid=str(p.json().get('id',''))
+                if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
+            if p.status_code==308:
+                m=re.fullmatch(r'bytes=0-(\d+)',p.headers.get('Range','')); offset=int(m[1])+1 if m else 0
+            else: youtube_check_error(p,'consulta de sesión')
+    raise RuntimeError('YouTube: sin confirmación')
+class Github:
+    def __init__(self):
+        self.repo=os.environ['GITHUB_REPOSITORY']; self.branch=os.getenv('GITHUB_REF_NAME','main'); self.base='https://api.github.com/repos/'+self.repo; self.s=requests.Session(); self.s.headers.update({'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
+    def api(self,method,path,**kwargs):
+        r=self.s.request(method,self.base+path,timeout=90,**kwargs); r.raise_for_status(); return r.json()
+    def read(self,path):
+        r=self.s.get(self.base+'/contents/'+urllib.parse.quote(path,safe='/'),params={'ref':self.branch},timeout=60)
+        if r.status_code==404: return None,None
+        r.raise_for_status(); j=r.json()
+        if j.get('encoding')=='base64': return base64.b64decode(j['content']),j['sha']
+        r=self.s.get(self.base+'/contents/'+urllib.parse.quote(path,safe='/'),params={'ref':self.branch},headers={'Accept':'application/vnd.github.raw+json'},timeout=90); r.raise_for_status(); return r.content,j['sha']
+    def write(self,path,data,sha=None):
+        p={'message':'SISMONAUTA SISMOS: '+path,'content':base64.b64encode(data).decode(),'branch':self.branch}
+        if sha: p['sha']=sha
+        return self.api('PUT','/contents/'+urllib.parse.quote(path,safe='/'),json=p)
+    def assert_public(self):
+        if self.api('GET','').get('private'): raise RuntimeError('Repositorio debe ser público para multimedia')
+def ig(method,endpoint,token,fields):
+    url=f'{GRAPH_URL}/{GRAPH_VERSION}/{endpoint}'; fields={**fields,'access_token':token}; r=requests.get(url,params=fields,timeout=45) if method=='GET' else requests.post(url,data=fields,timeout=65); data=r.json()
+    if not r.ok or data.get('error'): raise RuntimeError('Instagram: '+safe_error(data))
+    return data
+def verify_instagram_account():
+    token=os.environ['INSTAGRAM_TOKEN']; user=os.environ['INSTAGRAM_USER_ID']; me=ig('GET','me',token,{'fields':'id,username'})
+    if os.getenv('IG_EXPECTED_USERNAME',ACCOUNT).strip().lstrip('@').lower()!=ACCOUNT or str(me.get('id'))!=user or str(me.get('username','')).lower()!=ACCOUNT: raise RuntimeError('Cuenta Instagram incorrecta')
+def ig_publish(user,token,url,caption,media_type='REELS'):
+    data={'media_type':media_type,'video_url':url}
+    if media_type=='REELS': data.update(caption=caption,share_to_feed='true')
+    cid=ig('POST',user+'/media',token,data)['id']
+    for _ in range(30):
+        time.sleep(10); status=ig('GET',cid,token,{'fields':'status_code,status'}).get('status_code')
+        if status=='FINISHED': break
+        if status in ('ERROR','EXPIRED'): raise RuntimeError('Instagram procesamiento fallido')
+    else: raise RuntimeError('Instagram procesamiento incierto')
+    return str(ig('POST',user+'/media_publish',token,{'creation_id':cid})['id'])
+def fb_api(method,endpoint,token,params=None):
+    r=requests.request(method,f'https://graph.facebook.com/{GRAPH_VERSION}/{endpoint}',params={'access_token':token,**(params or {})},timeout=90); data=r.json()
+    if not r.ok or data.get('error'): raise RuntimeError('Facebook: '+safe_error(data))
+    return data
+def verify_facebook_page():
+    page=os.environ['FACEBOOK_PAGE_ID']; token=os.environ['FACEBOOK_PAGE_TOKEN']; info=fb_api('GET',page,token,{'fields':'id,name,username'}); expected=os.getenv('FACEBOOK_EXPECTED_USERNAME',ACCOUNT).strip().lstrip('@').lower()
+    if not page.isdigit() or str(info.get('id'))!=page or (info.get('username') and info['username'].lower()!=expected) or expected!=ACCOUNT: raise RuntimeError('Fanpage incorrecta')
+    return page,token
+def fb_upload_reels_session(page,token,movie,endpoint):
+    s=fb_api('POST',f'{page}/{endpoint}',token,{'upload_phase':'start'}); vid=str(s.get('video_id','')); url=s.get('upload_url','')
+    if not vid.isdigit() or urllib.parse.urlparse(url).hostname!='rupload.facebook.com' or not url.startswith('https://'): raise RuntimeError('Sesión Facebook inválida')
+    with movie.open('rb') as fh: r=requests.post(url,headers={'Authorization':'OAuth '+token,'offset':'0','file_size':str(movie.stat().st_size),'Content-Type':'application/octet-stream'},data=fh,timeout=300,allow_redirects=False)
+    if not r.ok or r.json().get('success') is not True: raise RuntimeError('Facebook: carga no confirmada')
+    return vid
+def fb_publish_reel(page,token,movie,caption,title):
+    vid=fb_upload_reels_session(page,token,movie,'video_reels'); r=fb_api('POST',page+'/video_reels',token,{'upload_phase':'finish','video_id':vid,'video_state':'PUBLISHED','description':caption[:5000],'title':title[:200]})
+    if r.get('success') is not True: raise RuntimeError('Facebook: finalización incierta')
+    return vid
+def fb_publish_story(page,token,movie):
+    vid=fb_upload_reels_session(page,token,movie,'video_stories'); r=fb_api('POST',page+'/video_stories',token,{'upload_phase':'finish','video_id':vid,'video_state':'PUBLISHED'})
+    if r.get('success') is not True: raise RuntimeError('Facebook Story: finalización incierta')
+    return vid
+
+def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True):
+    if not auto and approval!=ep['episode_id']: raise RuntimeError('Se requiere --approved-id')
+    if auto and not ep.get('base_verified'): raise RuntimeError('Sin base editorial')
+    if not ep.get('image_credits') or not all(license_accepted(c.get('license')) for c in ep['image_credits']): raise RuntimeError('Sin licencia CC0/PD')
+    verify_instagram_account(); user=os.environ['INSTAGRAM_USER_ID']; token=os.environ['INSTAGRAM_TOKEN']; fb=verify_facebook_page() if facebook else None
+    gh=Github(); gh.assert_public(); raw,sha=gh.read(STATE_PATH); state=json.loads(raw) if raw else {'schema':1,'episodes':{}}; items=state.setdefault('episodes',{}); eid=ep['episode_id']; row=items.setdefault(eid,{})
+    if row.get('topic') not in (None,ep['id']): raise RuntimeError('Colisión de episodio')
+    _,used,_=_retention_used({'items':[]},{'episodes':{k:v for k,v in items.items() if k!=eid}})
+    if ep['topic_key'] in used: raise RuntimeError('Tema ya publicado')
+    row.update(topic=ep['id'],topic_key=ep['topic_key'],title=ep['title'],hook_style=ep.get('hook_style',''),duration_seconds=ep.get('duration_seconds'),editorial_version=RETENTION_VERSION)
+    dest=['reel']+(['story'] if story else [])+(['facebook_reel']+(['facebook_story'] if story else []) if facebook else [])
+    receipt_path=Path(out_dir or movie.parent)/'publicacion_confirmada.json'; receipt={'account':ACCOUNT,'episode_id':eid}; caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
+    if len(caption)>2200: raise RuntimeError('Descripción demasiado larga')
+    def save(which,status,mid=None):
+        nonlocal sha
+        row[which]=status; row['updated_at']=utcnow()
+        if mid: row[which+'_id']=str(mid)
+        sha=gh.write(STATE_PATH,json.dumps(state,ensure_ascii=False,indent=2).encode(),sha)['content']['sha']
+        if status=='publicado':
+            receipt[which+'_id']=str(mid); receipt[which+'_published']=True; receipt['confirmed_at']=utcnow(); write_json(receipt_path,receipt)
+    for d in dest:
+        if row.get(d) not in (None,'publicado'): raise RuntimeError(d+': estado incierto, revisar antes de reintentar')
+        if row.get(d)=='publicado':
+            if not str(row.get(d+'_id','')).isdigit(): raise RuntimeError(d+': publicado sin ID')
+            receipt[d+'_id']=row[d+'_id']; receipt[d+'_published']=True
+    write_json(receipt_path,receipt)
+    url=None
+    if any(row.get(d)!='publicado' for d in dest if d in ('reel','story')):
+        data=movie.read_bytes(); digest=hashlib.sha256(data).hexdigest()[:16]; remote=f'groundshake_sismos_media/{eid}-{digest}.mp4'; old,_=gh.read(remote)
+        if old is None: commit=gh.write(remote,data)['commit']['sha']
+        else:
+            if old!=data: raise RuntimeError('Colisión MP4')
+            commit=gh.api('GET','/commits/'+urllib.parse.quote(gh.branch,safe=''))['sha']
+        url=f'https://raw.githubusercontent.com/{gh.repo}/{commit}/{remote}'; r=requests.get(url,timeout=90); r.raise_for_status()
+        if hashlib.sha256(r.content).digest()!=hashlib.sha256(data).digest(): raise RuntimeError('URL MP4 incorrecta')
+    for d in dest:
+        if row.get(d)=='publicado': continue
+        save(d,'enviando')
+        try:
+            if d in ('reel','story'): mid=ig_publish(user,token,url,caption if d=='reel' else '', 'REELS' if d=='reel' else 'STORIES')
+            elif d=='facebook_reel': mid=fb_publish_reel(*fb,movie,caption,ep['title'])
+            else: mid=fb_publish_story(*fb,movie)
+        except BaseException: save(d,'incierto'); raise
+        save(d,'publicado',mid); log(d,'CONFIRMADO:',mid)
+    if youtube:
+        try:
+            names=('youtube_short','youtube_video')
+            if youtube_cooldown_active(state): raise RuntimeError('YouTube aplazado hasta '+state['youtube_upload_retry_after'])
+            if any(row.get(d) not in (None,'publicado','aplazado') for d in names): raise RuntimeError('YouTube: estado incierto; revisar Studio')
+            if any(row.get(d)!='publicado' for d in names):
+                yt=yt_token(); yt_verify_channel(yt); yt_privacy()
+                for d in names:
+                    if row.get(d)=='publicado': continue
+                    target=movie if d=='youtube_short' else yt_wide_video(movie,Path(out_dir or movie.parent)/(eid+'_youtube_16x9.mp4'))
+                    save(d,'enviando')
+                    try: mid=yt_upload(target,ep['title'],caption,yt,'short' if d=='youtube_short' else 'video')
+                    except YouTubeUploadLimit:
+                        state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=24)).isoformat(); save(d,'aplazado'); raise
+                    except BaseException: save(d,'incierto'); raise
+                    save(d,'publicado',mid); receipt[d+'_uploaded']=True; receipt[d+'_url']='https://www.youtube.com/watch?v='+mid; write_json(receipt_path,receipt)
+        except Exception as e: receipt['youtube_warning']=safe_error(e); write_json(receipt_path,receipt); log('YouTube omitido:',safe_error(e))
+
+
+# === SISMONAUTA RETENCIÓN V7 ===
+# El motor original de publicación, historial y licencias permanece intacto.
+W,H,FPS=1080,1920,30
+TARGET_WATCH=33.0
+TARGET_R7=.70
+RETENTION_VERSION='7.0'
+# Preguntas específicas y desarrollos editoriales, no permutaciones de títulos.
+# Los textos se sustentan en el banco original; las fuentes de base no equivalen
+# a una comprobación de cada afirmación en tiempo real.
+# Formato: (gancho, mecanismo, ejemplo/contraste, segunda revelación, aplicación)
+RETENTION_EDITORIAL={
+ 'placas_movimiento': ('¿Por qué la Tierra nunca deja de moverse?', 'curiosidad',
+  'Imagina un mapa del mundo que cambia tan despacio que una vida humana apenas permite apreciar el proceso. Los continentes forman parte de placas que se desplazan unas respecto de otras.',
+  'Ese movimiento no es uniforme en todos los bordes: las placas pueden acercarse, separarse o deslizarse lateralmente.',
+  'Por eso un mapa de terremotos ayuda a reconocer los límites activos de las placas, aunque también existen sismos lejos de esos límites.'),
+ 'subduccion': ('¿Por qué tiembla tanto la costa de Chile?', 'identificacion',
+  'Imagina dos placas que convergen. Frente a gran parte de Chile, la placa de Nazca se introduce bajo la placa Sudamericana. El contacto no se desliza siempre de manera suave.',
+  'En algunas zonas se acumula deformación y, cuando parte del contacto se rompe y se desplaza, puede producirse un terremoto.',
+  'El fenómeno explica parte de la amenaza sísmica chilena. No permite conocer la fecha del próximo gran evento.'),
+ 'transformantes': ('¿Qué pasa cuando dos placas se rozan lateralmente?', 'curiosidad',
+  'Piensa en dos bloques que se empujan en sentidos opuestos a lo largo de una línea de contacto. Aunque se muevan lateralmente, el roce puede impedir que el movimiento sea continuo.',
+  'Una falla transformante no necesita que una placa se hunda bajo otra. El desplazamiento lateral puede producir terremotos.',
+  'La falla de San Andrés permite reconocer este tipo de límite. Su geometría es distinta de la zona de subducción chilena.'),
+ 'divergencia': ('¿Puede la corteza terrestre separarse lentamente?', 'curiosidad',
+  'Imagina tirar de los extremos de una capa de material. Al estirarla, pueden aparecer fracturas y sectores que descienden. Algo comparable ocurre en regiones donde se separan placas.',
+  'La separación no significa que aparezca de inmediato un océano: la evolución geológica ocurre a escalas de tiempo muy largas.',
+  'Las fallas y los valles de extensión son pistas que permiten reconstruir ese proceso.'),
+ 'colision_continental': ('¿Cómo puede una colisión levantar una cordillera?', 'curiosidad',
+  'Cuando dos regiones continentales convergen, las rocas pueden comprimirse, plegarse y desplazarse unas sobre otras. Imagina una alfombra que se arruga al empujarla desde ambos extremos.',
+  'La comparación es solo visual: las rocas se deforman de formas distintas según las condiciones de presión y temperatura.',
+  'Una cordillera guarda parte de esa historia, pero su relieve también cambia por la erosión.'),
+ 'falla_normal': ('¿Por qué puede bajar un bloque de terreno?', 'curiosidad',
+  'Imagina dos bloques separados por una superficie inclinada. Si la corteza se estira, el bloque situado sobre esa superficie puede descender respecto del otro.',
+  'El nombre de la falla describe el sentido relativo del movimiento, no la gravedad de un terremoto.',
+  'Un desnivel visible en el paisaje puede ofrecer una pista, pero hacen falta más evidencias para identificar su origen.'),
+ 'falla_inversa': ('¿Puede un terremoto levantar parte del terreno?', 'curiosidad',
+  'Imagina dos bloques de roca sometidos a compresión. Si se desplazan a lo largo de una falla inclinada, uno puede subir respecto del otro.',
+  'Es el movimiento relativo contrario al de una falla normal. En regiones de convergencia, este mecanismo puede participar en la deformación de la corteza.',
+  'La dirección de ese desplazamiento ayuda a los científicos a comprender cómo se liberan esfuerzos en la Tierra.'),
+ 'ruptura_superficie': ('¿Puede haber un gran sismo sin grietas visibles?', 'mito',
+  'Al escuchar la palabra terremoto, muchas personas imaginan una enorme abertura en el suelo. Sin embargo, la ruptura de una falla puede ocurrir completamente bajo la superficie.',
+  'Las ondas sísmicas pueden viajar desde esa ruptura hasta lugares donde no existe ninguna grieta visible.',
+  'Por eso la ausencia de una abertura en el terreno no demuestra que el sismo haya sido pequeño ni que no haya provocado daños.'),
+ 'escarpes': ('¿Puede una ladera guardar huellas de antiguos sismos?', 'curiosidad',
+  'Observa mentalmente una superficie de terreno que presenta un escalón. Si una falla ha desplazado ambos lados, ese desnivel podría conservar parte de la deformación acumulada.',
+  'Pero un escalón también puede tener otros orígenes. La forma del relieve no basta para identificar por sí sola una falla activa.',
+  'Los geólogos combinan observaciones del terreno con estudios de las rocas y otros datos para interpretar esas huellas.'),
+ 'grietas': ('¿Toda grieta después de un sismo es una falla?', 'mito',
+  'Imagina que después de una sacudida encuentras una grieta en un camino. Podría deberse a una ruptura, pero también a la deformación de sedimentos o a un deslizamiento.',
+  'Una fotografía aislada no permite distinguir siempre esos mecanismos. Importa cómo se distribuyen las grietas y qué materiales hay debajo.',
+  'No conviene identificar una falla activa únicamente por el aspecto de una abertura. Es una observación que necesita contexto.'),
+ 'ondas_p': ('¿Por qué algunas ondas llegan antes que otras?', 'curiosidad',
+  'Piensa en un resorte que comprimes y sueltas: la perturbación puede avanzar mientras las partículas oscilan. Las ondas primarias tienen un movimiento de compresión y expansión.',
+  'Los sensores sísmicos suelen registrar esas ondas antes de otras señales. Esa diferencia de llegada aporta información sobre el terremoto.',
+  'No significa que el temblor esté terminando cuando aparece la primera señal: todavía pueden llegar otras ondas.'),
+ 'ondas_s': ('¿Cómo sabemos que el interior terrestre contiene líquido?', 'curiosidad',
+  'No podemos observar directamente todas las capas profundas de la Tierra. Pero los terremotos producen señales que atraviesan materiales y llegan a instrumentos alejados.',
+  'Las ondas secundarias necesitan materiales con resistencia al corte; no se propagan como ondas de corte en un líquido.',
+  'Al estudiar las zonas donde aparecen o desaparecen esas señales, junto con otras evidencias, los científicos investigan la estructura interna del planeta.'),
+ 'ondas_superficiales': ('¿Por qué el suelo puede seguir oscilando tras la primera sacudida?', 'identificacion',
+  'Un terremoto genera distintas clases de ondas. Algunas atraviesan el interior de la Tierra y otras se propagan cerca de su superficie.',
+  'Las ondas superficiales pueden producir movimientos complejos y contribuir a que las sacudidas continúen después de la llegada de otras señales.',
+  'Lo que siente una persona depende de la combinación de ondas, de la distancia y de las características del terreno.'),
+ 'atenuacion': ('¿Puede sentirse más un sismo lejano que uno cercano?', 'curiosidad',
+  'Compara dos lugares que reciben ondas sísmicas a través de materiales diferentes. La distancia es importante, pero no explica por sí sola todo el movimiento observado.',
+  'Las ondas cambian al propagarse y el terreno local puede modificar su amplitud y su frecuencia.',
+  'Por eso conviene comparar la intensidad observada en cada lugar, en vez de decidir cuál terremoto fue más fuerte solo por lo que sintió una persona.'),
+ 'resonancia_suelo': ('¿Por qué dos barrios sienten distinto el mismo terremoto?', 'identificacion',
+  'Imagina dos edificios similares, uno sobre roca y otro sobre sedimentos. Aunque reciban ondas del mismo terremoto, el suelo puede modificar el movimiento que llega a cada estructura.',
+  'Ese efecto depende de las propiedades y la geometría del terreno y de las frecuencias de las ondas. No todos los sedimentos se comportan igual.',
+  'Por eso conocer el subsuelo es importante al estudiar la amenaza sísmica de una ciudad.'),
+ 'magnitud_intensidad': ('¿Un terremoto mayor siempre se siente más fuerte?', 'mito',
+  'Imagina un terremoto registrado por instrumentos y personas que viven a distintas distancias. El evento tiene una magnitud estimada, pero cada persona puede experimentar una sacudida diferente.',
+  'La profundidad, la distancia y el suelo influyen en lo que ocurre en cada lugar. Incluso el tipo de construcción modifica los efectos observados.',
+  'Cuando compares dos reportes, revisa si hablan del tamaño del terremoto o de sus efectos locales: son conceptos distintos.'),
+ 'profundidad': ('¿Importa lo profundo que comienza un terremoto?', 'curiosidad',
+  'Imagina dos terremotos de tamaño similar: uno se origina cerca de la superficie y el otro a mayor profundidad. Las ondas deben recorrer trayectorias distintas antes de llegar a las personas.',
+  'La profundidad ayuda a interpretar el movimiento esperado, pero no puede explicar por sí sola todos los efectos de un terremoto.',
+  'Al leer un reporte sísmico, considera también la magnitud, la distancia y las características del lugar donde se sintió.'),
+ 'sismometros': ('¿Cómo se detecta un sismo que nadie siente?', 'curiosidad',
+  'Aunque una persona no perciba una vibración, un instrumento sensible puede registrar movimientos muy pequeños del terreno. Esas señales se transforman en datos que pueden analizarse.',
+  'Una red de instrumentos permite comparar los registros de diferentes ubicaciones y estudiar la llegada de las ondas.',
+  'Por eso los catálogos sísmicos incluyen eventos que pasan inadvertidos para las personas. Sentir un sismo no es lo mismo que detectarlo.'),
+ 'epicentro': ('¿El epicentro es donde realmente empieza un terremoto?', 'mito',
+  'Imagina un punto situado dentro de la Tierra. Si trazas una línea vertical hacia la superficie, obtienes la ubicación que llamamos epicentro.',
+  'El punto donde se inicia la ruptura se denomina foco o hipocentro. Son dos referencias distintas para describir el mismo evento.',
+  'Un mapa con el epicentro no muestra toda la falla que se rompió ni determina por sí solo dónde se sintieron los mayores efectos.'),
+ 'replicas': ('¿Por qué la Tierra sigue temblando después de un terremoto?', 'identificacion',
+  'Cuando una falla se desplaza, cambia la distribución de esfuerzos en las rocas de la región. El terreno no necesariamente alcanza una nueva situación estable de inmediato.',
+  'Pueden producirse más terremotos cerca de la zona afectada. Algunos serán perceptibles y otros solo quedarán registrados por instrumentos.',
+  'Una secuencia de réplicas no permite anunciar la hora exacta de otro sismo. Después de un evento importante, sigue las indicaciones oficiales.'),
+ 'peligro_riesgo': ('¿Por qué dos ciudades expuestas pueden sufrir daños distintos?', 'curiosidad',
+  'Imagina dos comunidades sometidas a una sacudida comparable. Una cuenta con construcciones resistentes y la otra tiene estructuras vulnerables. Sus consecuencias pueden ser muy diferentes.',
+  'El peligro describe el fenómeno que puede ocurrir; el riesgo considera además qué personas y bienes están expuestos y cómo podrían resultar afectados.',
+  'Reducir la vulnerabilidad y prepararse puede disminuir el riesgo, aunque no podamos detener los terremotos.'),
+ 'alerta_temprana': ('¿Puede llegar una alerta antes de que sientas el sismo?', 'curiosidad',
+  'Un terremoto puede comenzar lejos de ti y ser detectado por sensores cercanos a la ruptura. Los sistemas de alerta intentan comunicar información antes de que lleguen sacudidas importantes.',
+  'La ventaja depende de la distancia, del procesamiento y de la rapidez de las comunicaciones. Cerca del origen puede no haber tiempo de aviso.',
+  'La alerta temprana no anticipa la fecha de un futuro terremoto. Detecta uno que ya se inició.'),
+ 'prediccion': ('¿Es posible saber exactamente cuándo será el próximo terremoto?', 'mito',
+  'Los científicos estudian fallas, deformación, registros históricos y patrones sísmicos para evaluar la amenaza. Esa información ayuda a entender dónde podrían ocurrir eventos en el futuro.',
+  'Pero estimar probabilidades a lo largo de un periodo no equivale a identificar el día, el lugar y la magnitud exactos del próximo gran sismo.',
+  'Desconfía de anuncios que prometen fechas precisas sin evidencia validada. La preparación no necesita una predicción exacta.'),
+ 'deslizamientos': ('¿Por qué una montaña puede deslizarse durante un sismo?', 'curiosidad',
+  'Piensa en una ladera que ya está sometida al efecto de la gravedad. La estabilidad depende de su pendiente, de los materiales y de otras condiciones locales.',
+  'Una sacudida intensa puede alterar ese equilibrio y desencadenar el movimiento de rocas o sedimentos cuesta abajo.',
+  'Los daños de un terremoto no se limitan a los edificios. Los caminos y las comunidades cercanas a laderas también pueden verse afectados.'),
+ 'origen_tsunami': ('¿Todo terremoto submarino puede provocar un tsunami?', 'mito',
+  'Imagina una columna de agua sobre el fondo oceánico. Si una parte importante de ese fondo se desplaza rápidamente, puede transferir movimiento al agua que tiene encima.',
+  'Un terremoto submarino no siempre produce ese desplazamiento de forma suficiente. Su profundidad y su mecanismo son factores importantes.',
+  'Por eso un reporte de sismo bajo el mar no basta para determinar si existe amenaza de tsunami. Consulta los avisos oficiales.'),
+ 'primera_ola': ('¿La primera ola de un tsunami es la más grande?', 'mito',
+  'Imagina una serie de ondas avanzando hacia la costa. Al llegar a aguas menos profundas, su comportamiento cambia y la forma del litoral influye en sus efectos.',
+  'Las olas pueden llegar separadas por intervalos. Una llegada inicial relativamente pequeña no garantiza que las siguientes sean menores.',
+  'Si existe una evacuación por tsunami, no regreses a la zona de amenaza hasta que las autoridades indiquen que es seguro.'),
+ 'retroceso_mar': ('¿Puede llegar un tsunami sin que el mar se retire?', 'mito',
+  'Muchas personas conocen imágenes de costas donde el agua retrocede antes de un tsunami. Ese cambio puede ser una señal natural muy importante, pero no es un requisito.',
+  'Según las condiciones y la fase de la onda que llegue primero, el nivel del mar puede subir en lugar de bajar.',
+  'No esperes observar un retiro del mar para evacuar cuando existan señales naturales de peligro o una orden oficial.'),
+ 'inundacion': ('¿Un tsunami siempre parece una gigantesca ola rompiendo?', 'mito',
+  'Las películas suelen representar una pared enorme de agua. En la realidad, un tsunami también puede manifestarse como un ascenso rápido del nivel del mar y una inundación que avanza.',
+  'El peligro incluye corrientes intensas y objetos arrastrados por el agua. Su aspecto no permite medir de manera fiable el riesgo.',
+  'No te acerques a la costa para observar el fenómeno. Respeta las zonas de evacuación y las instrucciones oficiales.'),
+ 'estuarios': ('¿Puede un tsunami avanzar río arriba?', 'curiosidad',
+  'Un río que desemboca en el mar tiene una conexión directa con el océano. Si una onda de tsunami alcanza esa desembocadura, parte de la perturbación puede entrar por el cauce.',
+  'La geometría y la profundidad del río influyen en la propagación del agua. La amenaza no tiene por qué limitarse a la playa.',
+  'Por eso es importante conocer los mapas de evacuación costera, especialmente en áreas próximas a ríos y estuarios.'),
+ 'rocas_deformadas': ('¿Cómo puede una roca contar la historia de la Tierra?', 'curiosidad',
+  'Imagina capas de roca que alguna vez tuvieron una disposición distinta y que hoy aparecen plegadas o desplazadas. Esa geometría puede conservar evidencias de deformaciones pasadas.',
+  'Las rocas responden de manera diferente según las condiciones físicas y los materiales. Algunas se fracturan y otras pueden deformarse de forma gradual.',
+  'Los geólogos estudian esas estructuras para reconstruir procesos que ocurrieron mucho antes de que existieran instrumentos de medición.'),
+ 'levantamiento': ('¿Por qué una montaña puede seguir cambiando de altura?', 'curiosidad',
+  'Una montaña parece inmóvil cuando la observamos durante unos minutos. Pero a escala geológica, el levantamiento de la corteza y la erosión pueden modificar su altura y su forma.',
+  'El movimiento tectónico puede elevar sectores de la superficie, mientras el agua y otros procesos transportan material hacia zonas más bajas.',
+  'El relieve que vemos hoy es el resultado de procesos que actúan durante largos periodos, no una fotografía permanente del planeta.'),
+ 'valle_rift': ('¿Qué revela un valle donde la corteza se estira?', 'curiosidad',
+  'Imagina una región de la corteza que se extiende. Al producirse fracturas y desplazamientos a lo largo de fallas, algunos bloques pueden descender respecto de los demás.',
+  'La acumulación de esos movimientos contribuye a formar valles alargados. No significa que todo valle tenga un origen tectónico.',
+  'Su forma, las fallas y las rocas que lo rodean ayudan a los científicos a identificar si la extensión participó en su formación.'),
+ 'energia_magnitud': ('¿Cuántos sismos de magnitud 5 equivalen a uno de 8?', 'comparacion',
+  'La respuesta energética sorprende: aproximadamente treinta y dos mil. La escala de magnitud es logarítmica, no una simple escala de números consecutivos.',
+  'Un salto de una unidad multiplica la energía por cerca de treinta y dos. Tres unidades representan aproximadamente treinta y dos mil veces más energía, usando la relación aproximada de magnitud y energía.',
+  'Equivalencia energética no significa que miles de sismos pequeños impidan uno grande. Importa también dónde y cómo ocurre el deslizamiento.'),
+}
+ENERGY_SOURCE='https://sos.noaa.gov/catalog/datasets/earthquake-magnitude-perspective/'
+if 'energia_magnitud' not in SUBJECTS:
+    SUBJECTS['energia_magnitud']='la energía de los terremotos'
+    FACT_BANK.append(('medicion','energia_magnitud','Un incremento de una unidad de magnitud representa aproximadamente 32 veces más energía sísmica.','Una comparación energética no permite predecir cuándo ocurrirá un gran terremoto.',ENERGY_SOURCE,['earthquake seismometer','earthquake surface rupture']))
+
+# Hechos adicionales con referencias específicas de USGS y NOAA.
+_EXTRA_FACTS=[
+ ('riesgo','licuefaccion','la licuefacción','¿Cómo puede el suelo comportarse como un líquido?','curiosidad',
+  'Durante ciertas sacudidas, sedimentos sueltos saturados de agua pueden perder resistencia.',
+  'La licuefacción puede provocar asentamientos y desplazamientos del terreno.',
+  'Imagina arena húmeda cuyos granos soportan el peso de una estructura. Durante una sacudida, la presión del agua entre los granos puede aumentar y reducir el contacto efectivo entre ellos.',
+  'El terreno puede dejar de soportar cargas como antes, aunque sus partículas sigan siendo sólidas. No es que las rocas se derritan.',
+  'Por eso los estudios del subsuelo y del agua subterránea son importantes antes de construir en terrenos susceptibles.',
+  'https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes',['earthquake liquefaction','Niigata earthquake tilted buildings']),
+ ('tsunamis','velocidad_tsunami','la velocidad de un tsunami','¿Puede un tsunami viajar tan rápido como un avión?','comparacion',
+  'En aguas oceánicas profundas un tsunami puede superar los ochocientos kilómetros por hora.',
+  'La velocidad disminuye cuando llega a zonas menos profundas.',
+  'En mar abierto una onda de tsunami puede tener una longitud enorme y una altura relativamente pequeña. Un barco podría atravesarla sin notar un cambio espectacular en la superficie.',
+  'Al acercarse a la costa, la profundidad disminuye y las características de la onda cambian. Su velocidad en mar abierto no describe directamente el peligro en tierra.',
+  'El aspecto tranquilo del océano no garantiza seguridad. Ante una amenaza, sigue los avisos y rutas oficiales de evacuación.',
+  'https://noaa.gov/jetstream/tsunamis/tsunami-propagation',['ocean open sea ship','Pacific coast']),
+ ('medicion','sismos_profundos','los terremotos profundos','¿Puede comenzar un terremoto a 700 kilómetros de profundidad?','comparacion',
+  'Los terremotos registrados pueden originarse hasta unos setecientos kilómetros bajo la superficie.',
+  'Se clasifican según su profundidad en superficiales, intermedios y profundos.',
+  'Imagina un origen sísmico situado a cientos de kilómetros bajo tus pies. Aunque no podemos observarlo directamente, las ondas que genera llegan a estaciones situadas en la superficie.',
+  'Las diferencias entre las señales registradas permiten estimar la ubicación y la profundidad del evento.',
+  'La profundidad complementa la magnitud al interpretar un reporte. Dos terremotos de tamaño semejante pueden tener efectos muy distintos.',
+  'https://www.usgs.gov/programs/earthquake-hazards/determining-depth-earthquake',['seismometer','Andes mountains']),
+ ('medicion','enjambre_sismico','los enjambres sísmicos','¿Qué diferencia un enjambre sísmico de las réplicas?','curiosidad',
+  'Un enjambre reúne muchos sismos en una zona sin un evento principal claramente dominante.',
+  'Una secuencia de réplicas se organiza alrededor de un terremoto principal.',
+  'Imagina dos gráficos de sismos a lo largo del tiempo. En uno destaca un evento grande seguido por otros menores. En el otro, aparecen numerosos eventos sin que uno destaque claramente.',
+  'El segundo patrón puede corresponder a un enjambre. Estudiar sus características ayuda a investigar los procesos que ocurren en la región.',
+  'La existencia de un enjambre no permite por sí sola anunciar la fecha o magnitud de otro terremoto.',
+  'https://www.usgs.gov/news/what-earthquake-swarm',['seismometer','Yellowstone landscape']),
+ ('medicion','presismos','los sismos precursores','¿Sabemos de antemano si un temblor es precursor?','mito',
+  'Un sismo se identifica como precursor cuando después ocurre un terremoto mayor relacionado.',
+  'Antes del evento posterior no podemos clasificarlo con certeza como precursor.',
+  'Imagina que una estación registra un temblor pequeño. Podría ser parte de la actividad habitual o pertenecer a una secuencia que todavía no ha terminado.',
+  'Solo al conocer la evolución posterior es posible reconocer que algunos eventos precedieron a uno mayor. El nombre describe una relación retrospectiva.',
+  'Un temblor pequeño no constituye por sí solo una predicción fiable. Conviene estar preparado de manera permanente.',
+  'https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes',['seismometer','San Andreas Fault']),
+ ('geologia','sismos_luna','los sismos lunares','¿También tiembla la Luna?','curiosidad',
+  'Los instrumentos científicos han detectado movimientos sísmicos en la Luna.',
+  'Los registros sísmicos permiten investigar su interior.',
+  'Aunque no haya océanos ni ciudades en la superficie lunar, es posible instalar instrumentos capaces de registrar vibraciones del terreno. Las misiones espaciales han permitido estudiar esas señales.',
+  'El fenómeno muestra que la sismología no está limitada a la Tierra. Las propiedades de las ondas ofrecen pistas sobre materiales que no podemos observar directamente.',
+  'Comprender el interior de otros cuerpos celestes permite comparar su estructura con la de nuestro planeta.',
+  'https://www.usgs.gov/programs/earthquake-hazards/cool-earthquake-facts',['Apollo lunar surface seismometer','Moon surface Apollo']),
+]
+for _domain,_key,_subject,_hook,_style,_fact,_lesson,_example,_reveal,_application,_source,_queries in _EXTRA_FACTS:
+    if _key not in SUBJECTS:
+        SUBJECTS[_key]=_subject
+        FACT_BANK.append((_domain,_key,_fact,_lesson,_source,_queries))
+        RETENTION_EDITORIAL[_key]=(_hook,_style,_example,_reveal,_application)
+
+def load_editorial_bank(path):
+    if not path: return
+    data=json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    if not isinstance(data,list): raise ValueError('El banco debe ser una lista JSON')
+    for row in data:
+        required=('domain','topic_key','subject','hook','hook_style','fact','lesson','example','reveal','application','source')
+        if not isinstance(row,dict) or not all(isinstance(row.get(k),str) and row[k].strip() for k in required) or row.get('reviewed') is not True:
+            raise ValueError('Cada tema requiere campos completos y reviewed=true tras revisión humana')
+        key=row['topic_key']; hook=row['hook']; queries=row.get('queries')
+        if not re.fullmatch(r'[a-z0-9_]+',key) or key in SUBJECTS or not hook.startswith('¿') or not hook.endswith('?') or len(hook.split())>16 or not row['source'].startswith('https://') or not isinstance(queries,list) or not queries or not all(isinstance(q,str) and q.strip() for q in queries):
+            raise ValueError('Tema adicional inválido: '+key)
+        SUBJECTS[key]=row['subject']; FACT_BANK.append((row['domain'],key,row['fact'],row['lesson'],row['source'],queries))
+        RETENTION_EDITORIAL[key]=(hook,row['hook_style'],row['example'],row['reveal'],row['application'])
+
+# Preservar las referencias originales para los mecanismos de publicación.
+_v6_photo_relevant=photo_relevant
+_v6_make_candidate=make_candidate
+
+LEGACY_TOPIC_MAP={'alerta':'alerta_temprana','colision':'colision_continental','falla':'ruptura_superficie','magnitud':'magnitud_intensidad','ondas':'ondas_p','placas':'placas_movimiento','rift':'valle_rift','ruptura':'ruptura_superficie','sismografo':'sismometros','transformante':'transformantes','tsunami_inundacion':'inundacion','tsunami_oleadas':'primera_ola','tsunami_retroceso':'retroceso_mar','tsunami_rios':'estuarios','tsunamis':'origen_tsunami'}
+
+def _retention_used(history,state):
+    ids,keys,titles=history_signatures(state,history)
+    used=set()
+    for row in history.get('items',[]):
+        if isinstance(row,dict) and row.get('status') in ('publicado','enviando','incierto'):
+            keys.add(str(row.get('topic_key') or row.get('topic') or ''))
+    for eid,row in (state.get('episodes') or {}).items():
+        if eid in ids and isinstance(row,dict): keys.add(str(row.get('topic_key') or row.get('topic') or ''))
+    for key in keys:
+        pieces=key.split(':')
+        root=pieces[1] if len(pieces)>1 else key
+        used.add(LEGACY_TOPIC_MAP.get(root,root))
+    return ids,used,titles
+
+def choose_topic(history,requested='',excluded_topics=None,state=None,limit=None):
+    ids,used,titles=_retention_used(history,state or {}); excluded=set(excluded_topics or ())
+    candidates=[]
+    for fact in FACT_BANK:
+        key=fact[1]
+        if key not in RETENTION_EDITORIAL or key in used: continue
+        hook,style,*_=RETENTION_EDITORIAL[key]
+        ep=_v6_make_candidate(fact,ANGLES[0],style)
+        # Conserva el ID histórico de la combinación mecanismo/tema.
+        ep.update(title=hook,hook=hook,hook_style=style,style=style,editorial_version=RETENTION_VERSION,
+                  discovery='curated_retention',review_note='Banco editorial revisado en código; no verificación web en tiempo real.')
+        if ep['id'] in excluded or ep['episode_id'] in ids: continue
+        if requested and requested not in (ep['id'],key,fact[0]): continue
+        if any(similarity(hook,t)>.86 for t in titles): continue
+        candidates.append(ep)
+    if not candidates:
+        raise RuntimeError('SIN_TEMAS_NUEVOS: ampliar el banco de hechos; no repetir el mismo contenido con otro título')
+    # Preferencia experimental: explotar el estilo con mejores tiempos solo si
+    # existen cinco muestras por estilo en al menos dos estilos. 30% exploración.
+    scores=_retention_style_scores(os.getenv('SISMONAUTA_RETENTION_CSV',''))
+    eligible=[e for e in candidates if e['hook_style'] in scores]
+    if len(scores)>=2 and eligible and RNG.random()>.30:
+        best=max(scores[e['hook_style']] for e in eligible)
+        return RNG.choice([e for e in eligible if scores[e['hook_style']]==best])
+    return RNG.choice(candidates)
+
+def _sentence(s):
+    return clean(s).rstrip(' .')+'.'
+
+def build_storyboard(ep):
+    key=ep.get('topic_key','')
+    if key not in RETENTION_EDITORIAL:
+        raise RuntimeError('Tema sin desarrollo de retención revisado: '+str(key))
+    hook,style,example,reveal,application=RETENTION_EDITORIAL[key]
+    approved=next(f for f in FACT_BANK if f[1]==key)
+    ep.update(fact=approved[2],lesson=approved[3],source=approved[4],queries=approved[5],domain=approved[0])
+    # El título mostrado y el que se escucha deben coincidir desde el fotograma 0.
+    ep.update(title=hook,hook=hook,hook_style=style)
+    q=ep.get('queries') or ['geological landscape']
+    if key=='energia_magnitud':
+        # Se entrega la respuesta de inmediato; el desarrollo explica el dato.
+        items=[('pregunta',hook),('revelacion',example),('explicacion',reveal),('cierre',application),('cta','¿Conocías esta diferencia de energía?')]
+    else:
+        items=[('pregunta',hook),('revelacion',_sentence(ep['fact'])),('ejemplo',example),('segundo_gancho',reveal),('explicacion',_sentence(ep['lesson'])),('cierre',application),('cta','¿Qué otra duda sobre este fenómeno tienes?')]
+    # Evitar duplicación exacta de oraciones; se conserva la respuesta al gancho.
+    seen=set(); result=[]
+    for i,(stage,narration) in enumerate(items):
+        if norm(narration) in seen: continue
+        seen.add(norm(narration))
+        result.append(dict(stage=stage,narration=narration,overlay=hook.upper() if i==0 else narration,query=q[(max(0,i-1))%len(q)]))
+    return result
+
+def generate_angle(topic_data,history,use_ai=True):
+    ep=dict(topic_data); scenes=build_storyboard(ep)
+    ep['script']=' '.join(s['narration'] for s in scenes); ep['visuals']=[s['overlay'] for s in scenes]
+    return ep
+
+def episode_caption_base(ep):
+    return (f"{ep['title']}\n\n{ep['fact']}\n\n{ep['lesson']}\n\n"
+            f"Fuente científica: {ep['source']}\n\n¿Qué otra duda sobre este fenómeno tienes?")
+
+# Imágenes ilustrativas, sin pretender que representen un evento real particular.
+def photo_relevant(item,ep):
+    if not _v6_photo_relevant(item,ep): return False
+    text=norm(' '.join(str(item.get(k) or '') for k in ('title','description','tags')))
+    query=norm(item.get('search_query',''))
+    # Exigir coincidencia con al menos un término temático del buscador.
+    ignore={'landscape','mountain','mountains','rocky','terrain','natural','geological','photo','image','coast','ocean','forest','hills','valley','rock','rocks','beach'}
+    terms=[x for x in re.findall(r'[a-z]{4,}',query) if x not in ignore]
+    return not terms or any(x in text for x in terms)
+
+def _v7_font(size,bold=True):
+    # Pillow recibe un tamaño real incluso cuando no existen fuentes del sistema.
+    choices=['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf','C:/Windows/Fonts/arialbd.ttf','/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if bold else ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','C:/Windows/Fonts/arial.ttf','/System/Library/Fonts/Supplemental/Arial.ttf']
+    for path in choices:
+        if Path(path).exists(): return ImageFont.truetype(path,size)
+    try: return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',size)
+    except OSError: raise RuntimeError('Instala DejaVu Sans o Arial para producir portadas legibles')
+
+def _v7_text_center(draw,text,ft,y,fill='white',center=480,stroke=0):
+    bb=draw.textbbox((0,0),text,font=ft,stroke_width=stroke)
+    draw.text((center-(bb[2]+bb[0])/2,y-bb[1]),text,font=ft,fill=fill,stroke_width=stroke,stroke_fill='#081018')
+
+def _v7_fit(draw,text,maxsize,width,maxlines,maxheight):
+    for size in range(maxsize,29,-2):
+        ft=_v7_font(size); lines=wrap(draw,text,ft,width); step=round(size*1.27)
+        if len(lines)<=maxlines and len(lines)*step<=maxheight and all(draw.textlength(line,font=ft)<=width for line in lines): return ft,lines,step
+    raise RuntimeError('Texto fuera del área segura: '+text[:80])
+
+def _v7_background(photo,dest,variant):
+    with Image.open(photo) as raw:
+        im=ImageOps.fit(ImageOps.exif_transpose(raw).convert('RGB'),(W,H),method=Image.Resampling.LANCZOS,centering=[(.5,.5),(.35,.47),(.65,.55)][variant%3])
+    im=ImageEnhance.Contrast(im).enhance(1.08)
+    # Fotografía nítida. El contraste del texto se resuelve con cajas locales.
+    im.save(dest,'JPEG',quality=92)
+
+def _v7_layer(dest,question='',subtitle='',stage='',number=''):
+    im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
+    # Área conservadora: margen derecho 200 px e inferior 430 px para interfaz.
+    cx=480; left=72; right=888
+    d.rounded_rectangle((left,215,420,286),radius=18,fill=(7,17,29,215))
+    d.text((left+22,232),'SISMONAUTA',font=_v7_font(35),fill='#FFFFFF')
+    d.line((left,304,left+165,304),fill='#FFD43B',width=8)
+    if question:
+        ft,lines,step=_v7_fit(d,question.upper(),112,760,6,760)
+        top=950-len(lines)*step//2
+        d.rounded_rectangle((left-15,top-62,right+15,top+len(lines)*step+52),radius=30,fill=(6,13,22,218))
+        for i,line in enumerate(lines):
+            _v7_text_center(d,line,ft,top+i*step,'#FFD43B' if i==len(lines)-1 else 'white',cx,2)
+        _v7_text_center(d,'CIENCIA Y SISMOLOGÍA',_v7_font(32),top+len(lines)*step+72,'white',cx,2)
+    elif subtitle:
+        ft,lines,step=_v7_fit(d,subtitle.upper(),78,760,3,290)
+        top=1295-len(lines)*step//2
+        d.rounded_rectangle((left-12,top-40,right+12,top+len(lines)*step+36),radius=24,fill=(6,13,22,230))
+        for i,line in enumerate(lines): _v7_text_center(d,line,ft,top+i*step,'#FFD43B' if stage=='segundo_gancho' else 'white',cx,1)
+        if number:
+            nf,nl,ns=_v7_fit(d,number,150,760,2,350)
+            d.rounded_rectangle((left,650,right,650+len(nl)*ns+76),radius=26,fill=(6,13,22,215))
+            for i,line in enumerate(nl): _v7_text_center(d,line,nf,688+i*ns,'#FFD43B',cx,2)
+    _v7_text_center(d,'Imagen ilustrativa',_v7_font(25,False),1455,'white',cx,2)
+    im.save(dest,'PNG'); return im
+
+async def _v7_speak(text,out):
+    import edge_tts
+    # WordBoundary real; versiones antiguas pueden no aceptar el parámetro.
+    try: tts=edge_tts.Communicate(text,voice=VOICE,rate=os.getenv('SISMONAUTA_VOICE_RATE','+5%'),boundary='WordBoundary')
+    except TypeError: tts=edge_tts.Communicate(text,voice=VOICE,rate=os.getenv('SISMONAUTA_VOICE_RATE','+5%'))
+    events=[]
+    with out.open('wb') as fh:
+        async for item in tts.stream():
+            if item['type']=='audio': fh.write(item['data'])
+            elif item['type']=='WordBoundary':
+                events.append((float(item['offset'])/10_000_000, float(item['duration'])/10_000_000,clean(item['text'])))
+    if not out.exists() or out.stat().st_size<1000: raise RuntimeError('No se generó la voz')
+    return events
+
+def _v7_subtitle_groups(narration,events,duration):
+    # 3–6 palabras aproximadamente; tiempo de palabras si Edge TTS lo entrega.
+    # Si no hay metadatos, el reparto es aproximado, sin presentarlo como exacto.
+    words=narration.split()
+    if not words: return [(0,duration,'')]
+    if events and all(e[2] for e in events):
+        groups=[]; current=[]; start=0.0
+        for index,(offset,length,text) in enumerate(events):
+            if current and (len(current)>=6 or (len(current)>=3 and (offset-start>=2.7 or current[-1].endswith(('.',',','?','!',';',':'))))):
+                if offset>start: groups.append((start,offset,' '.join(current)))
+                start=offset; current=[]
+            current.append(text)
+        if current: groups.append((start,duration,' '.join(current)))
+        if groups and all(0<=a<b<=duration+.01 for a,b,_ in groups): return groups
+    groups=[]; step=5
+    for i in range(0,len(words),step):
+        groups.append((duration*i/len(words),duration*min(i+step,len(words))/len(words),' '.join(words[i:i+step])))
+    return groups
+
+def _v7_clip(bg,layer,dest,frames,variant):
+    # zoompan solo sobre la foto: tipografía fija, nítida, sin temblores.
+    # El primer fotograma es ya la portada completa; no se usa fade-in.
+    z='1+0.00065*on' if variant%2==0 else '1.06-0.0004*on'
+    vf=(f"[0:v]scale=2160:3840,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps={FPS},setsar=1[bg];"
+        '[1:v]format=rgba[fg];[bg][fg]overlay=0:0:format=auto,format=yuv420p[out]')
+    ffmpeg(['-filter_complex_threads','1','-loop','1','-framerate',FPS,'-i',bg,'-loop','1','-framerate',FPS,'-i',layer,'-filter_complex',vf,'-map','[out]','-frames:v',frames,'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','4M','-bufsize','8M','-pix_fmt','yuv420p','-r',FPS,dest])
+
+def render(ep,out,photo_dir=None,voice=True):
+    if not shutil.which('ffmpeg'): raise RuntimeError('FFmpeg no instalado')
+    folder=out/ep['episode_id']; folder.mkdir(parents=True,exist_ok=True)
+    scenes=build_storyboard(ep); ep['storyboard']=scenes; ep['script']=' '.join(s['narration'] for s in scenes); ep['visuals']=[s['overlay'] for s in scenes]
+    photos,credits=get_photos(ep,folder,photo_dir)
+    if not photo_dir and not all(license_accepted(c.get('license','')) for c in credits): raise RuntimeError('Fotografías sin licencia CC0/PD validada')
+    ep['image_credits']=credits; durations=[]; voices=[]; clips=[]; timing=[]; cover=out/(ep['episode_id']+'_portada.jpg')
+    from mutagen.mp3 import MP3
+    for i,scene in enumerate(scenes):
+        narration=scene['narration']; events=[]
+        if voice:
+            audio=folder/f'voz_escena_{i:02d}.mp3'; events=asyncio.run(_v7_speak(narration,audio)); seconds=float(MP3(str(audio)).info.length); voices.append(audio)
+            # No añadir silencios para superar artificialmente 33 segundos.
+            duration=max(.5,seconds+.10)
+        else: duration=max(.8,len(narration.split())/2.65)
+        frames=max(1,math.ceil(duration*FPS)); duration=frames/FPS; durations.append(duration)
+        groups=[(0,duration,narration)] if i==0 else _v7_subtitle_groups(narration,events,duration)
+        scene['duration']=duration; scene['subtitle_timing']='word_boundary' if events else 'estimated'
+        # Cambios de encuadre con cada bloque; alternar fotos para no congelar la escena.
+        start_frame=0
+        for j,(a,b,phrase) in enumerate(groups):
+            end_frame=frames if j==len(groups)-1 else min(frames,round(b*FPS))
+            if end_frame<=start_frame: continue
+            k=len(clips); bg=folder/f'v7_bg_{k:03d}.jpg'; layer=folder/f'v7_layer_{k:03d}.png'; clip=folder/f'v7_clip_{k:03d}.mp4'
+            photo=photos[(i+j//2)%len(photos)]
+            _v7_background(photo,bg,i+j)
+            number=''
+            if ep['topic_key']=='energia_magnitud' and scene['stage']=='revelacion': number='≈ 32.000×'
+            overlay=_v7_layer(layer,question=ep['hook'] if i==0 else '',subtitle=phrase,stage=scene['stage'],number=number)
+            if i==0 and j==0:
+                with Image.open(bg) as base: Image.alpha_composite(base.convert('RGBA'),overlay).convert('RGB').save(cover,'JPEG',quality=95)
+            _v7_clip(bg,layer,clip,end_frame-start_frame,k)
+            clips.append(clip); timing.append({'scene':i,'start':round(start_frame/FPS,3),'end':round(end_frame/FPS,3),'text':phrase}); start_frame=end_frame
+        if start_frame!=frames: raise RuntimeError('Desfase de fotogramas en escena '+str(i))
+    total=sum(durations); ep['duration_seconds']=round(total,2)
+    if not 45<=total<=65: log('AVISO EDITORIAL: duración',round(total,1),'s; no se rellenará artificialmente')
+    # Demuxer concat, rutas relativas de nombres controlados.
+    manifest=folder/'v7_concat.txt'; manifest.write_text(''.join("file '"+p.name+"'\n" for p in clips),encoding='utf-8')
+    music=folder/'musica.wav'; soundtrack(music,total+1)
+    inputs=['-f','concat','-safe','1','-i',manifest,'-i',music]
+    for audio in voices: inputs+=['-i',audio]
+    filters=[]
+    if voice:
+        for i,d in enumerate(durations): filters.append(f'[{i+2}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono,apad,atrim=duration={d:.6f},asetpts=PTS-STARTPTS[a{i}]')
+        filters.append(''.join(f'[a{i}]' for i in range(len(voices)))+f'concat=n={len(voices)}:v=0:a=1[narr]')
+        filters.append('[1:a]aresample=44100,volume=0.10[mus];[narr]volume=1.0[nar];[nar][mus]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[a]')
+    else: filters.append('[1:a]volume=0.25[a]')
+    movie=out/(ep['episode_id']+'.mp4')
+    ffmpeg([*inputs,'-filter_complex',';'.join(filters),'-map','0:v:0','-map','[a]','-t',f'{total:.6f}','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',movie])
+    write_json(folder/'storyboard.json',scenes); write_json(folder/'creditos.json',credits)
+    write_json(folder/'duraciones_escenas.json',{'segundos':durations,'total':total,'subtitulos':timing,'fotografias_distintas':len(photos),'version':RETENTION_VERSION})
+    # Comprobar existencia y extraer el verdadero fotograma inicial como portada.
+    if not movie.exists() or movie.stat().st_size<10000: raise RuntimeError('MP4 no válido')
+    ffmpeg(['-i',movie,'-frames:v','1','-q:v','2',cover])
+    log('VIDEO:',movie,'PORTADA REAL:',cover,'DURACIÓN:',round(total,2),'s')
+    # La portada JPG es también el fotograma inicial del reel, no una promesa de
+    # portada seleccionada por Facebook. La API original no cambia.
+    return movie,cover,credits
+
+# CSV opcional, sin asumir que todas las métricas estén disponibles en Meta.
+def _retention_rows(csv_path):
+    import csv
+    if not csv_path: return []
+    rows=[]
+    with open(csv_path,encoding='utf-8-sig',newline='') as fh:
+        for row in csv.DictReader(fh):
+            def num(*names):
+                for name in names:
+                    val=row.get(name)
+                    if val is not None and str(val).strip()!='':
+                        v=float(str(val).strip().replace(',','.'))
+                        if not math.isfinite(v) or v<0: raise ValueError('Métrica negativa o no finita: '+name)
+                        return v
+                return None
+            plays=num('plays'); watch=num('avg_watch_seconds','average_watch_time_seconds'); length=num('duration_seconds')
+            out={'episode_id':row.get('episode_id',''),'hook_style':row.get('hook_style',''),'plays':plays,'avg_watch_seconds':watch,'duration_seconds':length}
+            for seconds in (3,7,33):
+                views=num(f'views_{seconds}s')
+                if views is not None and plays is not None and views>plays: raise ValueError('Métricas inconsistentes: views > plays')
+                out[f'r{seconds}']=views/plays if views is not None and plays else None
+            out['avg_fraction']=watch/length if watch is not None and length else None
+            rows.append(out)
+    return rows
+
+def _retention_style_scores(path):
+    if not path: return {}
+    groups={}
+    try:
+        for row in _retention_rows(path):
+            # Solo duraciones comparables y una muestra mínima de reproducciones.
+            if row['hook_style'] and row['plays'] is not None and row['plays']>=100 and row['avg_watch_seconds'] is not None and row['duration_seconds'] is not None and 40<=row['duration_seconds']<=65:
+                groups.setdefault(row['hook_style'],{})[row['episode_id']]=row['avg_watch_seconds']
+    except (OSError,ValueError) as exc:
+        log('Métricas no utilizadas:',safe_error(exc)); return {}
+    import statistics
+    return {k:statistics.median(v.values()) for k,v in groups.items() if len(v)>=5}
+
+def metrics(csv_path):
+    rows=_retention_rows(csv_path)
+    def percent(v): return 'N/D' if v is None else f'{v:.1%}'
+    for row in rows:
+        watch=row['avg_watch_seconds']; verdict='N/D' if watch is None else ('ALCANZADO' if watch>=TARGET_WATCH else 'NO ALCANZADO')
+        log(f"{row['episode_id']}: R3={percent(row['r3'])} | R7={percent(row['r7'])} | R33={percent(row['r33'])} | promedio={watch if watch is not None else 'N/D'} s | fracción media={percent(row['avg_fraction'])} | objetivo 33 s: {verdict}")
+    log('Estilos con muestra suficiente (mediana segundos):',_retention_style_scores(csv_path))
+    log('R33 no equivale al tiempo promedio. N/D indica datos ausentes; 33 s es objetivo editorial, no garantía de monetización.')
+
+def test_discovery():
+    # La prueba anterior contaba combinaciones del mismo hecho como novedades.
+    # Esta valida hechos editoriales distintos, compatibilidad y antiduplicados.
+    ids=set(); history={'items':[]}; state={'episodes':{}}
+    for fact in FACT_BANK:
+        if fact[1] not in RETENTION_EDITORIAL: continue
+        ep=choose_topic(history,fact[1],state=state); scenes=build_storyboard(ep)
+        assert ep['episode_id'] not in ids
+        assert scenes[0]['overlay']==ep['title'].upper() and scenes[0]['narration']==ep['title']
+        assert ep['title'].startswith('¿') and ep['title'].endswith('?')
+        assert len(ep['title'].split())<=16
+        assert ep['source'].startswith('https://') and ep['base_verified']
+        assert scenes[1]['stage']=='revelacion'
+        assert len(set(s['narration'] for s in scenes))==len(scenes)
+        ids.add(ep['episode_id']); history['items'].append({'episode_id':ep['episode_id'],'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'status':'publicado'})
+        try: choose_topic(history,fact[1],state=state)
+        except RuntimeError: pass
+        else: raise AssertionError('Tema repetido')
+    assert len(ids)==len(RETENTION_EDITORIAL)
+    for key in LEGACY_IDS:
+        original='sismos-'+hashlib.sha1((key+STYLES[0]+'¿Sabías esto?').encode()).hexdigest()[:12]
+        assert legacy_topic_for_episode(original)==key
+    sample_error=json.dumps({'error':{'code':400,'message':'The user has exceeded the number of videos they may upload.', 'errors':[{'reason':'uploadLimitExceeded'}]}})
+    assert youtube_is_upload_limit(400,sample_error) and not youtube_is_upload_limit(401,'invalid credentials')
+    state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=2)).isoformat(); assert youtube_cooldown_active(state)
+    log('PRUEBAS V7 APROBADAS:',len(ids),'temas sustantivos; portadas, historial y límites YouTube')
+# === FIN SISMONAUTA RETENCIÓN V7 ===
+
+
+def main():
+    p=argparse.ArgumentParser(description='SISMONAUTA V7')
+    for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank','')]: p.add_argument('--'+name,default=default)
+    for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
+    a=p.parse_args(); load_editorial_bank(a.editorial_bank)
+    if a.retention_csv: os.environ['SISMONAUTA_RETENTION_CSV']=a.retention_csv
+    if a.test_discovery: test_discovery(); return 0
+    if a.list:
+        for f in FACT_BANK: log(f[1],RETENTION_EDITORIAL[f[1]][0])
+        return 0
+    if a.metrics_csv: metrics(a.metrics_csv); return 0
+    if a.auto_publish and (not a.publish or a.episode_json): raise RuntimeError('Publicación automática requiere --publish y banco editorial')
+    if a.publish and (a.no_voice or a.photo_dir): raise RuntimeError('--no-voice y --photo-dir solo para vistas previas')
+    out=Path(a.out); out.mkdir(parents=True,exist_ok=True); hp=out/'historial_sismos.json'; history=read_json(hp,{'items':[]}); state={'episodes':{}}; gh=None
+    if a.publish or (os.getenv('GH_TOKEN') and os.getenv('GITHUB_REPOSITORY')):
+        try:
+            gh=Github(); raw,_=gh.read(EDITORIAL_PATH)
+            if raw:
+                remote=json.loads(raw); merged={x['episode_id']:x for x in history.get('items',[]) if x.get('episode_id')}; merged.update({x['episode_id']:x for x in remote.get('items',[]) if x.get('episode_id')}); history={'items':list(merged.values())}
+            raw,_=gh.read(STATE_PATH)
+            if raw: state=json.loads(raw)
+        except Exception as e:
+            if a.publish: raise
+            log('Historial remoto no disponible:',safe_error(e))
+    if a.publish:
+        verify_instagram_account()
+        if not a.no_facebook: verify_facebook_page()
+    excluded=set()
+    for _ in range(max(1,int(os.getenv('DISCOVERY_MAX_ATTEMPTS','15')))):
+        if a.episode_json:
+            ep=read_json(a.episode_json,None)
+            if not isinstance(ep,dict) or not re.fullmatch(r'sismos-[a-f0-9]{12}',str(ep.get('episode_id',''))) or not ep.get('id') or ep.get('topic_key') not in RETENTION_EDITORIAL: raise RuntimeError('JSON de episodio inválido')
+            expected=next(f for f in FACT_BANK if f[1]==ep['topic_key']); canonical=make_candidate(expected,ANGLES[0],ep.get('style',''))
+            if ep['episode_id']!=canonical['episode_id'] or ep['id']!=canonical['id']: raise RuntimeError('Identidad de episodio no coincide con banco')
+        else:
+            try: ep=choose_topic(history,a.topic,excluded,state)
+            except RuntimeError as e:
+                log(str(e)); write_json(out/'estado_ejecucion.json',{'status':'no_new_topics','published':False}); return 0
+        eid=ep['episode_id']; log('EPISODIO:',eid,ep['title'])
+        if a.publish and not a.auto_publish and a.approved_id!=eid: raise RuntimeError('Se requiere --approved-id '+eid)
+        try: movie,cover,credits=render(ep,out,a.photo_dir or None,not a.no_voice); break
+        except RuntimeError as e:
+            if a.topic or a.episode_json or a.photo_dir or 'No se encontraron fotografías' not in str(e): raise
+            excluded.add(ep['id']); log('Reintento visual:',safe_error(e))
+    else:
+        write_json(out/'estado_ejecucion.json',{'status':'skipped_no_valid_images','published':False}); return 0
+    write_json(out/(eid+'_guion.json'),ep)
+    record={'episode_id':eid,'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'style':ep.get('style',''),'angle':ep.get('angle',''),'hook_style':ep.get('hook_style',''),'duration_seconds':ep.get('duration_seconds'),'editorial_version':RETENTION_VERSION,'time':utcnow(),'status':'preparado' if a.publish else 'vista_previa'}
+    history['items']=[x for x in history['items'] if x.get('episode_id')!=eid or x.get('status') in BLOCKED]
+    if not any(x.get('episode_id')==eid for x in history['items']): history['items'].append(record)
+    write_json(hp,history)
+    if a.publish:
+        publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube)
+        for x in history['items']:
+            if x.get('episode_id')==eid: x.update(record,status='publicado')
+        write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':'publicado'}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
+    write_json(out/'estado_ejecucion.json',{'status':'published' if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':a.publish,'photos':len(credits),'checked_at':utcnow()}); log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)'); return 0
+if __name__=='__main__':
+    try: sys.exit(main())
+    except Exception as exc: log('ERROR:',safe_error(exc)); sys.exit(1)
