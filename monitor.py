@@ -1,128 +1,128 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Actualizador local de monitor.py (SISMONAUTA). No publica ni usa credenciales.
-Uso: python actualizar_sismonauta.py monitor.py --output monitor_v7.py
-El resultado es un único script Python independiente del actualizador.
-"""
+"""SISMONAUTA V7 — producción y publicación. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+from __future__ import annotations
+import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, time, unicodedata, urllib.parse, wave
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
-import argparse
-import ast
-import sys
+import requests
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
+BRAND='SISMONAUTA'; ACCOUNT='sismonauta'; STATE_PATH='groundshake/state.json'; EDITORIAL_PATH='dataviral/sismos_editorial.json'
+GRAPH_VERSION=os.getenv('IG_GRAPH_VERSION','v25.0'); GRAPH_URL=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
+VOICE=os.getenv('DV_VOICE','es-CL-CatalinaNeural'); HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'SismonautaScience/7.1 educational Wikimedia Commons','Accept':'application/json'}); RNG=random.SystemRandom()
+def norm(s): return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').lower()) if not unicodedata.combining(c))
+def clean(s): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]*>',' ',str(s or '')))).strip()
+def log(*s): print(*s,flush=True)
+def utcnow(): return datetime.now(timezone.utc).isoformat()
+def read_json(path,default):
+    try: return json.loads(Path(path).read_text(encoding='utf-8'))
+    except FileNotFoundError: return default
 
-UPGRADE = r'''
-# === SISMONAUTA RETENCIÓN V7 ===
-# El motor original de publicación, historial y licencias permanece intacto.
-W,H,FPS=1080,1920,30
-TARGET_WATCH=33.0
-TARGET_R7=.70
-RETENTION_VERSION='7.0'
-# Preguntas específicas y desarrollos editoriales, no permutaciones de títulos.
-# Los textos se sustentan en el banco original; las fuentes de base no equivalen
-# a una comprobación de cada afirmación en tiempo real.
-# Formato: (gancho, mecanismo, ejemplo/contraste, segunda revelación, aplicación)
-RETENTION_EDITORIAL={
- 'placas_movimiento': ('¿Por qué la Tierra nunca deja de moverse?', 'curiosidad',
-  'Imagina un mapa del mundo que cambia tan despacio que una vida humana apenas permite apreciar el proceso. Los continentes forman parte de placas que se desplazan unas respecto de otras.',
-  'Ese movimiento no es uniforme en todos los bordes: las placas pueden acercarse, separarse o deslizarse lateralmente.',
-  'Por eso un mapa de terremotos ayuda a reconocer los límites activos de las placas, aunque también existen sismos lejos de esos límites.'),
- 'subduccion': ('¿Por qué tiembla tanto la costa de Chile?', 'identificacion',
-  'Imagina dos placas que convergen. Frente a gran parte de Chile, la placa de Nazca se introduce bajo la placa Sudamericana. El contacto no se desliza siempre de manera suave.',
-  'En algunas zonas se acumula deformación y, cuando parte del contacto se rompe y se desplaza, puede producirse un terremoto.',
-  'El fenómeno explica parte de la amenaza sísmica chilena. No permite conocer la fecha del próximo gran evento.'),
- 'transformantes': ('¿Qué pasa cuando dos placas se rozan lateralmente?', 'curiosidad',
-  'Piensa en dos bloques que se empujan en sentidos opuestos a lo largo de una línea de contacto. Aunque se muevan lateralmente, el roce puede impedir que el movimiento sea continuo.',
-  'Una falla transformante no necesita que una placa se hunda bajo otra. El desplazamiento lateral puede producir terremotos.',
-  'La falla de San Andrés permite reconocer este tipo de límite. Su geometría es distinta de la zona de subducción chilena.'),
- 'divergencia': ('¿Puede la corteza terrestre separarse lentamente?', 'curiosidad',
-  'Imagina tirar de los extremos de una capa de material. Al estirarla, pueden aparecer fracturas y sectores que descienden. Algo comparable ocurre en regiones donde se separan placas.',
-  'La separación no significa que aparezca de inmediato un océano: la evolución geológica ocurre a escalas de tiempo muy largas.',
-  'Las fallas y los valles de extensión son pistas que permiten reconstruir ese proceso.'),
- 'colision_continental': ('¿Cómo puede una colisión levantar una cordillera?', 'curiosidad',
-  'Cuando dos regiones continentales convergen, las rocas pueden comprimirse, plegarse y desplazarse unas sobre otras. Imagina una alfombra que se arruga al empujarla desde ambos extremos.',
-  'La comparación es solo visual: las rocas se deforman de formas distintas según las condiciones de presión y temperatura.',
-  'Una cordillera guarda parte de esa historia, pero su relieve también cambia por la erosión.'),
- 'falla_normal': ('¿Por qué puede bajar un bloque de terreno?', 'curiosidad',
-  'Imagina dos bloques separados por una superficie inclinada. Si la corteza se estira, el bloque situado sobre esa superficie puede descender respecto del otro.',
-  'El nombre de la falla describe el sentido relativo del movimiento, no la gravedad de un terremoto.',
-  'Un desnivel visible en el paisaje puede ofrecer una pista, pero hacen falta más evidencias para identificar su origen.'),
- 'falla_inversa': ('¿Puede un terremoto levantar parte del terreno?', 'curiosidad',
-  'Imagina dos bloques de roca sometidos a compresión. Si se desplazan a lo largo de una falla inclinada, uno puede subir respecto del otro.',
-  'Es el movimiento relativo contrario al de una falla normal. En regiones de convergencia, este mecanismo puede participar en la deformación de la corteza.',
-  'La dirección de ese desplazamiento ayuda a los científicos a comprender cómo se liberan esfuerzos en la Tierra.'),
- 'ruptura_superficie': ('¿Puede haber un gran sismo sin grietas visibles?', 'mito',
-  'Al escuchar la palabra terremoto, muchas personas imaginan una enorme abertura en el suelo. Sin embargo, la ruptura de una falla puede ocurrir completamente bajo la superficie.',
-  'Las ondas sísmicas pueden viajar desde esa ruptura hasta lugares donde no existe ninguna grieta visible.',
-  'Por eso la ausencia de una abertura en el terreno no demuestra que el sismo haya sido pequeño ni que no haya provocado daños.'),
- 'escarpes': ('¿Puede una ladera guardar huellas de antiguos sismos?', 'curiosidad',
-  'Observa mentalmente una superficie de terreno que presenta un escalón. Si una falla ha desplazado ambos lados, ese desnivel podría conservar parte de la deformación acumulada.',
-  'Pero un escalón también puede tener otros orígenes. La forma del relieve no basta para identificar por sí sola una falla activa.',
-  'Los geólogos combinan observaciones del terreno con estudios de las rocas y otros datos para interpretar esas huellas.'),
- 'grietas': ('¿Toda grieta después de un sismo es una falla?', 'mito',
-  'Imagina que después de una sacudida encuentras una grieta en un camino. Podría deberse a una ruptura, pero también a la deformación de sedimentos o a un deslizamiento.',
-  'Una fotografía aislada no permite distinguir siempre esos mecanismos. Importa cómo se distribuyen las grietas y qué materiales hay debajo.',
-  'No conviene identificar una falla activa únicamente por el aspecto de una abertura. Es una observación que necesita contexto.'),
- 'ondas_p': ('¿Por qué algunas ondas llegan antes que otras?', 'curiosidad',
-  'Piensa en un resorte que comprimes y sueltas: la perturbación puede avanzar mientras las partículas oscilan. Las ondas primarias tienen un movimiento de compresión y expansión.',
-  'Los sensores sísmicos suelen registrar esas ondas antes de otras señales. Esa diferencia de llegada aporta información sobre el terremoto.',
-  'No significa que el temblor esté terminando cuando aparece la primera señal: todavía pueden llegar otras ondas.'),
- 'ondas_s': ('¿Cómo sabemos que el interior terrestre contiene líquido?', 'curiosidad',
-  'No podemos observar directamente todas las capas profundas de la Tierra. Pero los terremotos producen señales que atraviesan materiales y llegan a instrumentos alejados.',
-  'Las ondas secundarias necesitan materiales con resistencia al corte; no se propagan como ondas de corte en un líquido.',
-  'Al estudiar las zonas donde aparecen o desaparecen esas señales, junto con otras evidencias, los científicos investigan la estructura interna del planeta.'),
- 'ondas_superficiales': ('¿Por qué el suelo puede seguir oscilando tras la primera sacudida?', 'identificacion',
-  'Un terremoto genera distintas clases de ondas. Algunas atraviesan el interior de la Tierra y otras se propagan cerca de su superficie.',
-  'Las ondas superficiales pueden producir movimientos complejos y contribuir a que las sacudidas continúen después de la llegada de otras señales.',
-  'Lo que siente una persona depende de la combinación de ondas, de la distancia y de las características del terreno.'),
- 'atenuacion': ('¿Puede sentirse más un sismo lejano que uno cercano?', 'curiosidad',
-  'Compara dos lugares que reciben ondas sísmicas a través de materiales diferentes. La distancia es importante, pero no explica por sí sola todo el movimiento observado.',
-  'Las ondas cambian al propagarse y el terreno local puede modificar su amplitud y su frecuencia.',
-  'Por eso conviene comparar la intensidad observada en cada lugar, en vez de decidir cuál terremoto fue más fuerte solo por lo que sintió una persona.'),
- 'resonancia_suelo': ('¿Por qué dos barrios sienten distinto el mismo terremoto?', 'identificacion',
-  'Imagina dos edificios similares, uno sobre roca y otro sobre sedimentos. Aunque reciban ondas del mismo terremoto, el suelo puede modificar el movimiento que llega a cada estructura.',
-  'Ese efecto depende de las propiedades y la geometría del terreno y de las frecuencias de las ondas. No todos los sedimentos se comportan igual.',
-  'Por eso conocer el subsuelo es importante al estudiar la amenaza sísmica de una ciudad.'),
- 'magnitud_intensidad': ('¿Un terremoto mayor siempre se siente más fuerte?', 'mito',
-  'Imagina un terremoto registrado por instrumentos y personas que viven a distintas distancias. El evento tiene una magnitud estimada, pero cada persona puede experimentar una sacudida diferente.',
-  'La profundidad, la distancia y el suelo influyen en lo que ocurre en cada lugar. Incluso el tipo de construcción modifica los efectos observados.',
-  'Cuando compares dos reportes, revisa si hablan del tamaño del terremoto o de sus efectos locales: son conceptos distintos.'),
- 'profundidad': ('¿Importa lo profundo que comienza un terremoto?', 'curiosidad',
-  'Imagina dos terremotos de tamaño similar: uno se origina cerca de la superficie y el otro a mayor profundidad. Las ondas deben recorrer trayectorias distintas antes de llegar a las personas.',
-  'La profundidad ayuda a interpretar el movimiento esperado, pero no puede explicar por sí sola todos los efectos de un terremoto.',
-  'Al leer un reporte sísmico, considera también la magnitud, la distancia y las características del lugar donde se sintió.'),
- 'sismometros': ('¿Cómo se detecta un sismo que nadie siente?', 'curiosidad',
-  'Aunque una persona no perciba una vibración, un instrumento sensible puede registrar movimientos muy pequeños del terreno. Esas señales se transforman en datos que pueden analizarse.',
-  'Una red de instrumentos permite comparar los registros de diferentes ubicaciones y estudiar la llegada de las ondas.',
-  'Por eso los catálogos sísmicos incluyen eventos que pasan inadvertidos para las personas. Sentir un sismo no es lo mismo que detectarlo.'),
- 'epicentro': ('¿El epicentro es donde realmente empieza un terremoto?', 'mito',
-  'Imagina un punto situado dentro de la Tierra. Si trazas una línea vertical hacia la superficie, obtienes la ubicación que llamamos epicentro.',
-  'El punto donde se inicia la ruptura se denomina foco o hipocentro. Son dos referencias distintas para describir el mismo evento.',
-  'Un mapa con el epicentro no muestra toda la falla que se rompió ni determina por sí solo dónde se sintieron los mayores efectos.'),
- 'replicas': ('¿Por qué la Tierra sigue temblando después de un terremoto?', 'identificacion',
-  'Cuando una falla se desplaza, cambia la distribución de esfuerzos en las rocas de la región. El terreno no necesariamente alcanza una nueva situación estable de inmediato.',
-  'Pueden producirse más terremotos cerca de la zona afectada. Algunos serán perceptibles y otros solo quedarán registrados por instrumentos.',
-  'Una secuencia de réplicas no permite anunciar la hora exacta de otro sismo. Después de un evento importante, sigue las indicaciones oficiales.'),
- 'peligro_riesgo': ('¿Por qué dos ciudades expuestas pueden sufrir daños distintos?', 'curiosidad',
-  'Imagina dos comunidades sometidas a una sacudida comparable. Una cuenta con construcciones resistentes y la otra tiene estructuras vulnerables. Sus consecuencias pueden ser muy diferentes.',
-  'El peligro describe el fenómeno que puede ocurrir; el riesgo considera además qué personas y bienes están expuestos y cómo podrían resultar afectados.',
-  'Reducir la vulnerabilidad y prepararse puede disminuir el riesgo, aunque no podamos detener los terremotos.'),
- 'alerta_temprana': ('¿Puede llegar una alerta antes de que sientas el sismo?', 'curiosidad',
-  'Un terremoto puede comenzar lejos de ti y ser detectado por sensores cercanos a la ruptura. Los sistemas de alerta intentan comunicar información antes de que lleguen sacudidas importantes.',
-  'La ventaja depende de la distancia, del procesamiento y de la rapidez de las comunicaciones. Cerca del origen puede no haber tiempo de aviso.',
-  'La alerta temprana no anticipa la fecha de un futuro terremoto. Detecta uno que ya se inició.'),
- 'prediccion': ('¿Es posible saber exactamente cuándo será el próximo terremoto?', 'mito',
-  'Los científicos estudian fallas, deformación, registros históricos y patrones sísmicos para evaluar la amenaza. Esa información ayuda a entender dónde podrían ocurrir eventos en el futuro.',
-  'Pero estimar probabilidades a lo largo de un periodo no equivale a identificar el día, el lugar y la magnitud exactos del próximo gran sismo.',
-  'Desconfía de anuncios que prometen fechas precisas sin evidencia validada. La preparación no necesita una predicción exacta.'),
- 'deslizamientos': ('¿Por qué una montaña puede deslizarse durante un sismo?', 'curiosidad',
-  'Piensa en una ladera que ya está sometida al efecto de la gravedad. La estabilidad depende de su pendiente, de los materiales y de otras condiciones locales.',
-  'Una sacudida intensa puede alterar ese equilibrio y desencadenar el movimiento de rocas o sedimentos cuesta abajo.',
-  'Los daños de un terremoto no se limitan a los edificios. Los caminos y las comunidades cercanas a laderas también pueden verse afectados.'),
- 'origen_tsunami': ('¿Todo terremoto submarino puede provocar un tsunami?', 'mito',
-  'Imagina una columna de agua sobre el fondo oceánico. Si una parte importante de ese fondo se desplaza rápidamente, puede transferir movimiento al agua que tiene encima.',
-  'Un terremoto submarino no siempre produce ese desplazamiento de forma suficiente. Su profundidad y su mecanismo son factores importantes.',
-  'Por eso un reporte de sismo bajo el mar no basta para determinar si existe amenaza de tsunami. Consulta los avisos oficiales.'),
- 'primera_ola': ('¿La primera ola de un tsunami es la más grande?', 'mito',
-  'Imagina una serie de ondas avanzando hacia la costa. Al llegar a aguas menos profundas, su comportamiento cambia y la forma del litoral influye en sus efectos.',
-  'Las olas pueden llegar separadas por intervalos. Una llegada inicial relativamente pequeña no garantiza que las siguientes sean menores.',
-  'Si existe una evacuación por tsunami, no regreses a la zona de amenaza hasta que las autoridades indiquen que es seguro.'),
- 'retroceso_mar': ('¿Puede llegar un tsunami sin que el mar se retire?', 'mito',
+def write_json(path,obj):
+    p=Path(path); p.parent.mkdir(parents=True,exist_ok=True); q=p.with_suffix(p.suffix+'.tmp'); q.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8'); q.replace(p)
+def safe_error(e):
+    s=str(e)
+    for k in ('GH_TOKEN','INSTAGRAM_TOKEN','FACEBOOK_PAGE_TOKEN','GEMINI_API_KEY','OPENROUTER_API_KEY','GROQ_API_KEY','YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN'):
+        if os.getenv(k): s=s.replace(os.environ[k],'***')
+    return s[:350]
+def ffmpeg(args):
+    r=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*map(str,args)],capture_output=True,text=True)
+    if r.returncode: raise RuntimeError('FFmpeg: '+r.stderr[-1300:])
+USGS='https://www.usgs.gov/programs/earthquake-hazards'; BGS='https://www.bgs.ac.uk/discovering-geology/earth-hazards/earthquakes/what-causes-earthquakes/'; NOAA='https://www.weather.gov/safety/tsunami-about'
+FACT_BANK=[
+('tectonica','placas_movimiento','Las placas tectónicas se mueven lentamente a lo largo del tiempo.','Sus límites concentran gran parte de la actividad sísmica.',USGS,['tectonic plates mountains','rift valley landscape']),
+('tectonica','subduccion','En una zona de subducción, una placa se introduce por debajo de otra.','Algunas de estas zonas pueden generar grandes terremotos y tsunamis.',USGS,['Andes mountains coast','Pacific coast mountains']),
+('tectonica','transformantes','En los límites transformantes, las placas se desplazan lateralmente.','La falla de San Andrés es un ejemplo de este movimiento.',USGS,['San Andreas Fault']),
+('tectonica','divergencia','En los límites divergentes, las placas se separan.','La extensión puede formar valles de rift y fallas normales.',USGS,['East African Rift valley']),
+('tectonica','colision_continental','La colisión entre placas continentales puede elevar y deformar las rocas.','Estos procesos contribuyen a formar grandes cordilleras.',BGS,['Himalaya mountains']),
+('fallas','falla_normal','En una falla normal, un bloque desciende respecto del otro bajo extensión.','El relieve puede mostrar escarpes relacionados con ese movimiento.',BGS,['normal fault scarp']),
+('fallas','falla_inversa','En una falla inversa, un bloque asciende respecto del otro por compresión.','Las fallas inversas son importantes en regiones de convergencia.',BGS,['thrust fault landscape']),
+('fallas','ruptura_superficie','No todos los terremotos producen una ruptura visible en la superficie.','El desplazamiento de una falla puede permanecer bajo tierra.',USGS,['earthquake surface rupture']),
+('fallas','escarpes','Un escarpe de falla puede quedar marcado en el paisaje.','La forma del terreno puede revelar desplazamientos acumulados.',USGS,['fault scarp landscape']),
+('fallas','grietas','Las grietas superficiales pueden resultar de deformación o deslizamientos.','Una grieta por sí sola no describe toda la geometría de una falla.',USGS,['ground fissure landscape']),
+('ondas','ondas_p','Las ondas P pueden propagarse por sólidos y líquidos.','Suelen ser las primeras señales detectadas por sensores sísmicos.',USGS,['seismometer']),
+('ondas','ondas_s','Las ondas S no se propagan a través de líquidos.','Su comportamiento ayuda a investigar la estructura interna terrestre.',USGS,['mountain rock strata']),
+('ondas','ondas_superficiales','Las ondas superficiales viajan a lo largo de la superficie terrestre.','Pueden contribuir de forma importante al movimiento del suelo.',USGS,['earthquake landscape']),
+('ondas','atenuacion','El movimiento sísmico suele cambiar con la distancia al origen.','El tipo de suelo y la trayectoria también influyen en las sacudidas.',USGS,['valley landscape']),
+('ondas','resonancia_suelo','Los suelos y sedimentos pueden modificar las sacudidas sísmicas.','Los efectos del terreno varían de un lugar a otro.',USGS,['sedimentary basin valley']),
+('medicion','magnitud_intensidad','La magnitud describe el tamaño de un terremoto, mientras que la intensidad describe sus efectos en un lugar.','Un mismo sismo puede sentirse de forma distinta según la ubicación.',USGS,['city mountains panorama']),
+('medicion','profundidad','Los terremotos pueden originarse a diferentes profundidades.','La profundidad es un dato importante para interpretar sus efectos.',USGS,['geological rock layers']),
+('medicion','sismometros','Los sismómetros registran el movimiento del suelo.','Sus mediciones permiten estudiar ondas y localizar terremotos.',USGS,['seismometer']),
+('medicion','epicentro','El epicentro es el punto de la superficie situado sobre el foco del terremoto.','No debe confundirse con el origen a profundidad.',USGS,['mountain terrain']),
+('medicion','replicas','Después de un terremoto pueden ocurrir réplicas en la región afectada.','La actividad sísmica no necesariamente termina con el evento principal.',USGS,['earthquake landscape']),
+('riesgo','peligro_riesgo','La amenaza sísmica y el riesgo no significan lo mismo.','El riesgo depende también de la exposición y la vulnerabilidad.',USGS,['city mountains panorama']),
+('riesgo','alerta_temprana','La alerta temprana detecta un terremoto cuando ya comenzó.','No predice la fecha exacta de un sismo futuro.',USGS,['seismic monitoring station']),
+('riesgo','prediccion','No existe un método científicamente validado para predecir con exactitud fecha, lugar y magnitud de un gran terremoto.','Las evaluaciones probabilísticas no son predicciones exactas.','https://www.usgs.gov/faqs/can-you-predict-earthquakes',['San Andreas Fault']),
+('riesgo','deslizamientos','Las sacudidas intensas pueden desencadenar deslizamientos en laderas.','Los efectos de un terremoto pueden extenderse más allá de las estructuras.',USGS,['landslide mountain']),
+('tsunamis','origen_tsunami','Algunos terremotos submarinos pueden desplazar el fondo marino y generar tsunamis.','No todos los terremotos bajo el océano producen un tsunami.',NOAA,['ocean coast']),
+('tsunamis','primera_ola','La primera ola de un tsunami no tiene por qué ser la mayor.','Pueden llegar varias oleadas y el peligro continuar durante horas.',NOAA,['ocean waves coastline']),
+('tsunamis','retroceso_mar','Algunos tsunamis producen un retiro inusual del mar antes de la llegada del agua.','Ese retiro no ocurre en todos los tsunamis y es una señal natural de peligro.',NOAA,['sea beach']),
+('tsunamis','inundacion','Un tsunami puede llegar como una inundación rápida y no como una enorme ola que rompe.','Las corrientes y la inundación pueden ser muy peligrosas.',NOAA,['ocean shoreline']),
+('tsunamis','estuarios','Las ondas de tsunami pueden avanzar por ríos y estuarios conectados al mar.','La inundación puede extenderse tierra adentro.',NOAA,['river estuary coast']),
+('geologia','rocas_deformadas','Las rocas pueden conservar evidencias de esfuerzos y deformaciones tectónicas.','El paisaje geológico permite reconstruir procesos pasados.',BGS,['folded rock layers']),
+('geologia','levantamiento','El movimiento tectónico puede elevar sectores de la corteza terrestre.','Las montañas registran largos procesos de deformación.',BGS,['Andes mountains']),
+('geologia','valle_rift','Un valle de rift puede originarse donde la corteza se estira y fractura.','La separación tectónica deja huellas visibles en el relieve.',USGS,['East African Rift'])]
+SUBJECTS={f[1]:f[1].replace('_',' ') for f in FACT_BANK}
+ANGLES=[('mecanismo','¿Cómo funciona {subject}?','')]
+STYLES=('descubrimiento','microdocumental','mito_realidad','mapa_explicado','pregunta_respuesta')
+LEGACY_IDS=set('alerta colision deslizamientos falla falla_inversa falla_normal grietas magnitud ondas placas prediccion profundidad replicas rift ruptura sismografo subduccion terremoto transformante tsunami_inundacion tsunami_oleadas tsunami_retroceso tsunami_rios tsunamis valdivia'.split())
+DESTINATIONS=('reel','story','facebook_reel','facebook_story','facebook_feed','youtube_short','youtube_video')
+BLOCKED=('publicado','enviando','incierto','aplazado')
+def make_candidate(fact,angle,style):
+    domain,key,statement,lesson,source,queries=fact; aid,template,bridge=angle; cid=f'{domain}:{key}:{aid}'
+    return dict(id=cid,topic_key=key,category='Divulgación sísmica',domain=domain,title=template.format(subject=SUBJECTS[key]),fact=statement,lesson=lesson,source=source,queries=queries,angle=aid,style=style,bridge=bridge,episode_id='sismos-'+hashlib.sha1(cid.encode()).hexdigest()[:12],created_at=utcnow(),base_verified=True,verified=False)
+def legacy_topic_for_episode(eid):
+    for key in LEGACY_IDS:
+        for style in STYLES:
+            for angle in ('¿Sabías esto?','La explicación científica','Lo que muestran los datos','La diferencia importante','La pregunta que importa','Un detalle sorprendente','Lo que no debemos confundir','Lo esencial en segundos'):
+                if 'sismos-'+hashlib.sha1((key+style+angle).encode()).hexdigest()[:12]==eid: return key
+    return None
+def history_signatures(state,history):
+    ids=set(); keys=set(); titles=[]
+    rows=[(r.get('episode_id'),r) for r in history.get('items',[]) if isinstance(r,dict) and r.get('status') in BLOCKED]
+    rows += [(eid,r) for eid,r in state.get('episodes',{}).items() if isinstance(r,dict) and any(r.get(k) in BLOCKED for k in DESTINATIONS)]
+    for eid,r in rows:
+        if eid: ids.add(eid)
+        for k in ('topic','topic_key'):
+            if r.get(k): keys.add(r[k])
+        old=legacy_topic_for_episode(eid)
+        if old: keys.add(old)
+        if r.get('title'): titles.append(r['title'])
+    return ids,keys,titles
+def similarity(a,b):
+    aa=set(re.findall(r'[a-z0-9]{4,}',norm(a))); bb=set(re.findall(r'[a-z0-9]{4,}',norm(b))); return len(aa&bb)/max(1,len(aa|bb))
+def episode_hashtags(ep):
+    return '#Sismonauta #Sismos #Sismologia #Geofisica #CienciaDeLaTierra #DivulgacionCientifica'+(' #Tsunamis' if ep['domain']=='tsunamis' else '')
+def license_accepted(value):
+    v=re.sub(r'[^a-z0-9]','',norm(value)); return v.startswith(('cc0','publicdomain','pdm','pdold','pdus','pdself'))
+def photo_relevant(item,ep):
+    title=norm(item.get('title')); return bool(title) and not any(x in title for x in ('diagram','illustration','map','graph','logo','poster','drawing','screenshot','vector','chart'))
+def visual_photo_audit(path):
+    try:
+        with Image.open(path) as raw:
+            im=ImageOps.exif_transpose(raw).convert('RGB'); return im.width>=500 and im.height>=350 and ImageStat.Stat(ImageOps.contain(im,(320,320)).convert('L')).stddev[0]>=2
+    except Exception: return False
+def commons(query):
+    continuation={}
+    for _ in range(3):
+        r=HTTP.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','formatversion':2,'generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':40,'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','iiurlwidth':1600,**continuation},timeout=(10,35)); r.raise_for_status(); data=r.json()
+        for page in data.get('query',{}).get('pages',[]):
+            info=(page.get('imageinfo') or [{}])[0]; meta=info.get('extmetadata',{})
+            def val(k): return clean(meta.get(k,{}).get('value',''))
+            if not license_accepted(val('LicenseShortName')) or info.get('mime') not in ('image/jpeg','image/png','image/webp'): continue
+            yield dict(url=info.get('thumburl') or info.get('url'),source=info.get('descriptionurl',''),license=val('LicenseShortName'),title=page.get('title',''),description=val('ImageDescription'),creator=val('Artist'),provider='Wikimedia',search_query=query)
+        continuation=data.get('continue');
+        if not continuation: break
+_OPENVERSE_UNAVAILABLE_UNTIL=0
+def openverse(query):
+    global _OPENVERSE_UNAVAILABLE_UNTIL
+    if os.getenv('ENABLE_OPENVERSE','true').lower() not in ('true','1','yes') or time.monotonic()<_OPENVERSE_UNAVAILABLE_UNTIL: return
+    r=HTTP.get('https://api.openverse.org/v1/images/',params={'q':query,'license':'cc0,pdm','page_size':30},timeout=(8,20))
+    if r.status_code in (401,403,429): _OPENVERSE_UNAVAILABLE_UNTIL=time.monotonic()+600; return
+    r.raise_for_status()
+    for x in r.json().get('results',[]):
+        if license_accepted(x.get('license')) and not x.get('mature'):
+            yield dict(url=x.get('url') or x.get('thumbnail'),source=x.get('foreign_landing_url',''),license=x['license'],title=x.get('title',''),description=x.get('description',''),creator=x.get('creator',''),provider='Openverse',search_query=query)
+def valid_image_url(url):
+    try:
+        p=urllib.parse.urlparse(url); return p.scheme=='https' and bool(p.hostname) and not p.username and not p.password and p.port in (None,443) and all(ipaddress.ip_address(x[4][0]).is_global for x in socket.getaddrinfo(p.hostname,443,type=socket.SOCK_STREAM))
