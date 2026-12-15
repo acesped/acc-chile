@@ -4203,6 +4203,16 @@
       "youtube_short_id": "V0_fZHaLquU",
       "youtube_video": "publicado",
       "youtube_video_id": "NHdSmxhe9W8"
+    },
+    "sismos-22fb438cea21": {
+      "topic": "tsunamis:velocidad_tsunami:mecanismo",
+      "topic_key": "velocidad_tsunami",
+      "title": "¿Puede un tsunami viajar tan rápido como un avión?",
+      "hook_style": "comparacion",
+      "duration_seconds": 46.67,
+      "editorial_version": "7.0",
+      "reel": "enviando",
+      "updated_at": "2026-12-15T12:37:47.604826+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
