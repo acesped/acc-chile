@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V8 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V8.1 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -102,10 +102,40 @@ def visual_photo_audit(path):
         with Image.open(path) as raw:
             im=ImageOps.exif_transpose(raw).convert('RGB'); return im.width>=500 and im.height>=350 and ImageStat.Stat(ImageOps.contain(im,(320,320)).convert('L')).stddev[0]>=2
     except Exception: return False
+_WIKI_RETRY_UNTIL=0.0
+_WIKI_LAST_REQUEST=0.0
+
+def _is_wiki(url):
+    host=(urllib.parse.urlparse(url).hostname or '').lower()
+    return host=='wikimedia.org' or host.endswith('.wikimedia.org')
+
+def _wiki_get(url,**kwargs):
+    global _WIKI_RETRY_UNTIL,_WIKI_LAST_REQUEST
+    if not _is_wiki(url): return HTTP.get(url,**kwargs)
+    now=time.monotonic()
+    if now<_WIKI_RETRY_UNTIL: return None
+    time.sleep(max(0,1.2-(now-_WIKI_LAST_REQUEST)))
+    _WIKI_LAST_REQUEST=time.monotonic()
+    r=HTTP.get(url,**kwargs)
+    if r.status_code in (429,503):
+        from email.utils import parsedate_to_datetime
+        retry=r.headers.get('Retry-After','')
+        try: delay=float(retry)
+        except (ValueError,TypeError):
+            try: delay=(parsedate_to_datetime(retry)-datetime.now(timezone.utc)).total_seconds()
+            except Exception: delay=120
+        if not math.isfinite(delay): delay=120
+        _WIKI_RETRY_UNTIL=time.monotonic()+max(60,delay)
+        log('WIKIMEDIA: pausa por HTTP',r.status_code,'durante',round(max(60,delay)),'s; se prueban otras fuentes autorizadas')
+        r.close(); return None
+    return r
+
 def commons(query):
     continuation={}
     for _ in range(3):
-        r=HTTP.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','formatversion':2,'generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':40,'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','iiurlwidth':1600,**continuation},timeout=(10,35)); r.raise_for_status(); data=r.json()
+        r=_wiki_get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','formatversion':2,'generator':'search','gsrsearch':query,'gsrnamespace':6,'gsrlimit':40,'prop':'imageinfo','iiprop':'url|extmetadata|size|mime','iiurlwidth':1600,**continuation},timeout=(10,35))
+        if r is None: return
+        r.raise_for_status(); data=r.json()
         for page in data.get('query',{}).get('pages',[]):
             info=(page.get('imageinfo') or [{}])[0]; meta=info.get('extmetadata',{})
             def val(k): return clean(meta.get(k,{}).get('value',''))
@@ -132,7 +162,9 @@ def photo_download(item,dest):
     try:
         for _ in range(5):
             if not valid_image_url(url): return False
-            with HTTP.get(url,timeout=(8,25),stream=True,allow_redirects=False) as r:
+            response=_wiki_get(url,timeout=(8,25),stream=True,allow_redirects=False)
+            if response is None: return False
+            with response as r:
                 if r.status_code in (301,302,303,307,308): url=urllib.parse.urljoin(url,r.headers.get('Location','')); continue
                 r.raise_for_status()
                 if not any(t in r.headers.get('Content-Type','').lower() for t in ('image/jpeg','image/png','image/webp')): return False
@@ -220,7 +252,9 @@ class Github:
     def __init__(self):
         self.repo=os.environ['GITHUB_REPOSITORY']; self.branch=os.getenv('GITHUB_REF_NAME','main'); self.base='https://api.github.com/repos/'+self.repo; self.s=requests.Session(); self.s.headers.update({'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
     def api(self,method,path,**kwargs):
-        r=self.s.request(method,self.base+path,timeout=90,**kwargs); r.raise_for_status(); return r.json()
+        r=self.s.request(method,self.base+path,timeout=90,**kwargs)
+        if not r.ok: raise RuntimeError(f'GitHub HTTP {r.status_code}: '+safe_error(r.text))
+        return r.json()
     def read(self,path):
         r=self.s.get(self.base+'/contents/'+urllib.parse.quote(path,safe='/'),params={'ref':self.branch},timeout=60)
         if r.status_code==404: return None,None
@@ -273,6 +307,23 @@ def fb_publish_story(page,token,movie):
     if r.get('success') is not True: raise RuntimeError('Facebook Story: finalización incierta')
     return vid
 
+IG_HOST_MAX_BYTES=35_000_000
+
+def _instagram_transport(target,dest):
+    duration=_duration(target)
+    if target.stat().st_size<=IG_HOST_MAX_BYTES:
+        return target
+    # Copy only for public URL transport; preserve the original MP4.
+    # Use bitrate budget + validate actual file size, never truncate the video.
+    for fraction in (.88,.68,.49):
+        bitrate=max(180,int((IG_HOST_MAX_BYTES*8/1000/duration)*fraction)-112)
+        ffmpeg(['-i',target,'-map','0:v:0','-map','0:a:0','-vf','scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1','-c:v','libx264','-preset','fast','-threads','2','-b:v',f'{bitrate}k','-maxrate',f'{bitrate}k','-bufsize',f'{bitrate*2}k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',dest])
+        if dest.stat().st_size<=IG_HOST_MAX_BYTES and abs(_duration(dest)-duration)<.5:
+            log('INSTAGRAM: copia de transporte',dest.stat().st_size,'bytes; original',target.stat().st_size,'bytes')
+            return dest
+    dest.unlink(missing_ok=True)
+    raise RuntimeError('Instagram: no se logró comprimir el MP4 dentro del presupuesto sin alterar duración')
+
 def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True):
     if not auto and approval!=ep['episode_id']: raise RuntimeError('Se requiere --approved-id')
     if auto and not ep.get('base_verified'): raise RuntimeError('Sin base editorial')
@@ -297,7 +348,8 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         if status=='publicado':
             receipt[which+'_id']=str(mid); receipt[which+'_published']=True; receipt['confirmed_at']=utcnow(); write_json(receipt_path,receipt)
     for d in dest:
-        if row.get(d) not in (None,'publicado'): raise RuntimeError(d+': estado incierto, revisar antes de reintentar')
+        if row.get(d) not in (None,'publicado'):
+            receipt[d+'_warning']='Estado anterior '+str(row.get(d))+': revisar antes de reintentar'; continue
         if row.get(d)=='publicado':
             if not str(row.get(d+'_id','')).isdigit(): raise RuntimeError(d+': publicado sin ID')
             receipt[d+'_id']=row[d+'_id']; receipt[d+'_published']=True
@@ -313,22 +365,37 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         if hashlib.sha256(r.content).digest()!=hashlib.sha256(data).digest(): raise RuntimeError('URL MP4 incorrecta')
         return url
     for d in dest:
-        if row.get(d)=='publicado': continue
+        if row.get(d) is not None: continue
         if d in ('story','facebook_story') and story_movie is None:
             try: story_movie=_make_excerpt(ep,movie,59,Path(out_dir or movie.parent)/(eid+'_story.mp4'))
             except Exception as e:
                 receipt[d+'_warning']='Versión Story no creada: '+safe_error(e); write_json(receipt_path,receipt); log(receipt[d+'_warning']); continue
-        url=host(movie if d=='reel' else story_movie,d) if d in ('reel','story') else None
+        url=None
+        if d in ('reel','story'):
+            try:
+                target=movie if d=='reel' else story_movie
+                transport=_instagram_transport(target,Path(out_dir or movie.parent)/(eid+'_'+d+'_ig_transport.mp4'))
+                log('GITHUB: alojando',transport.name,transport.stat().st_size,'bytes')
+                url=host(transport,d)
+            except Exception as e:
+                receipt[d+'_warning']='Alojamiento no confirmado; no se inició publicación Instagram: '+safe_error(e)
+                write_json(receipt_path,receipt); log(receipt[d+'_warning']); continue
         save(d,'enviando')
         try:
             if d in ('reel','story'): mid=ig_publish(user,token,url,caption if d=='reel' else '', 'REELS' if d=='reel' else 'STORIES')
             elif d=='facebook_feed': mid=fb_publish_long(*fb,movie,caption,ep['title'],movie.parent/(eid+'_portada.jpg'))
             else: mid=fb_publish_story(*fb,story_movie)
+        except Exception as e:
+            save(d,'incierto'); receipt[d+'_warning']=safe_error(e); write_json(receipt_path,receipt); log(d,'INCIERTO:',safe_error(e)); continue
         except BaseException: save(d,'incierto'); raise
         save(d,'publicado',mid); log(d,'CONFIRMADO:',mid)
     if youtube:
         try:
             names=('youtube_video','youtube_short')
+            for d in names:
+                if row.get(d)=='publicado' and row.get(d+'_id'):
+                    receipt[d+'_id']=row[d+'_id']; receipt[d+'_published']=True; receipt[d+'_uploaded']=True
+            write_json(receipt_path,receipt)
             if youtube_cooldown_active(state): raise RuntimeError('YouTube aplazado hasta '+state['youtube_upload_retry_after'])
             if any(row.get(d) not in (None,'publicado','aplazado') for d in names): raise RuntimeError('YouTube: estado incierto; revisar Studio')
             if any(row.get(d)!='publicado' for d in names):
@@ -343,6 +410,12 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
                     except BaseException: save(d,'incierto'); raise
                     save(d,'publicado',mid); receipt[d+'_uploaded']=True; receipt[d+'_url']='https://www.youtube.com/watch?v='+mid; write_json(receipt_path,receipt)
         except Exception as e: receipt['youtube_warning']=safe_error(e); write_json(receipt_path,receipt); log('YouTube omitido:',safe_error(e))
+    requested=dest+(['youtube_video','youtube_short'] if youtube else [])
+    receipt['pending_destinations']=[d for d in requested if row.get(d)!='publicado']
+    receipt['confirmed_destinations']=[d for d in requested if row.get(d)=='publicado']
+    receipt['status']='partial' if receipt['pending_destinations'] else 'published'
+    write_json(receipt_path,receipt)
+    return receipt
 
 
 # === SISMONAUTA RETENCIÓN V7 ===
@@ -814,12 +887,14 @@ def test_discovery():
     assert youtube_is_upload_limit(400,sample_error) and not youtube_is_upload_limit(401,'invalid credentials')
     state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=2)).isoformat(); assert youtube_cooldown_active(state)
     assert _cta_frame(True).size==(W,H) and _cta_frame(False).size==(W,H)
-    log('PRUEBAS V8 APROBADAS:',len(ids),'temas; guiones largos, filtros de imágenes, CTA, historial y límites YouTube')
+    assert not photo_relevant({'title':'Apollo lunar seismometer','description':'instrument'}, {'topic_key':'ondas_p'})
+    assert IG_HOST_MAX_BYTES==35_000_000
+    log('PRUEBAS V8.1 APROBADAS:',len(ids),'temas; guiones largos, filtros de imágenes, CTA, historial y límites YouTube')
 # === FIN SISMONAUTA RETENCIÓN V7 ===
 
 
 # === SISMONAUTA V8: MICRODOCUMENTALES 4–5 MINUTOS ===
-RETENTION_VERSION='8.0'
+RETENTION_VERSION='8.1'
 MIN_DURATION,MAX_DURATION=240.0,300.0
 TARGET_DURATION=270.0
 CTA_TEXT='Dale like y comparte para seguir aprendiendo ciencia con SISMONAUTA.'
@@ -950,6 +1025,7 @@ def _photo_rules(key):
 def photo_relevant(item,ep):
     if not _v6_photo_relevant(item,ep): return False
     text=re.sub(r'[_-]+',' ',norm(' '.join(str(item.get(k) or '') for k in ('title','description','tags'))))
+    if ep['topic_key']!='sismos_luna' and re.search(r'\b(apollo|lunar|moon|mars|lroc|alsep|lems)\b',text): return False
     if any(t in norm(item.get('title')) for t in ('diagram','schematic','simulation','animation','illustration','map of','graph of','rendering','model of','infographic')): return False
     return any(groups and all(any(norm(word) in text for word in g.split('|')) for g in groups) for _,groups in _photo_rules(ep['topic_key']))
 
@@ -958,7 +1034,7 @@ def get_photos(ep,folder,local_dir=None):
     """Un conjunto independiente por capítulo, sin paisajes genéricos de respaldo."""
     folder.mkdir(parents=True,exist_ok=True)
     keys=list(dict.fromkeys(s['topic_key'] for s in ep['storyboard'] if s['stage']!='cta'))
-    pools={}; credits=[]; cache={}; seen_hashes={}
+    pools={}; credits=[]; cache={}; seen_hashes={}; attempted=set()
     mandatory={s['topic_key'] for s in ep['storyboard'] if not s.get('optional')}
     words=sum(len(s['narration'].split()) for s in ep['storyboard'] if not s.get('optional'))
     for key in keys:
@@ -978,6 +1054,9 @@ def get_photos(ep,folder,local_dir=None):
                         for item in provider(query):
                             url=item.get('url')
                             if not url or url in cache or not license_accepted(item.get('license')) or not photo_relevant(item,target): continue
+                            canonical_url=urllib.parse.urlsplit(url)._replace(query=urllib.parse.urlencode([(k,v) for k,v in urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query) if not k.startswith('utm_')]),fragment='').geturl()
+                            if canonical_url in attempted: continue
+                            attempted.add(canonical_url)
                             p=folder/f'foto_{key}_{len(current)+1}.jpg'
                             if not photo_download(item,p): continue
                             digest=hashlib.sha256(p.read_bytes()).hexdigest()
@@ -1123,7 +1202,7 @@ def render(ep,out,photo_dir=None,voice=True):
     movie=out/(ep['episode_id']+'.mp4'); temp=out/(ep['episode_id']+'_temporal.mp4')
     ffmpeg([*inputs,'-filter_complex',';'.join(filters),'-map','0:v:0','-map','[a]','-t',f'{total:.6f}','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',temp])
     actual=_duration(temp); _check_long_duration(actual)
-    if temp.stat().st_size>=95_000_000: raise RuntimeError('MP4 supera margen de 95 MB para repositorio multimedia de GitHub')
+    log('MP4 PRINCIPAL:',temp.stat().st_size,'bytes; Instagram tendrá copia independiente')
     temp.replace(movie); ep['duration_seconds']=round(actual,3); ep['chapter_offsets']=chapter_offsets
     ffmpeg(['-i',movie,'-frames:v','1','-q:v','2',cover])
     write_json(folder/'storyboard.json',scenes); write_json(folder/'creditos.json',credits)
@@ -1166,8 +1245,8 @@ def fb_publish_long(page,token,movie,caption,title,cover=None):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V8 — microdocumentales 4–5 minutos')
-    for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank','')]: p.add_argument('--'+name,default=default)
+    p=argparse.ArgumentParser(description='SISMONAUTA V8.1 — microdocumentales 4–5 minutos')
+    for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
     if a.retention_csv: os.environ['SISMONAUTA_RETENTION_CSV']=a.retention_csv
@@ -1177,6 +1256,7 @@ def main():
         return 0
     if a.metrics_csv: metrics(a.metrics_csv); return 0
     if a.auto_publish and (not a.publish or a.episode_json): raise RuntimeError('Publicación automática requiere --publish y banco editorial')
+    if a.resume_episode and (not a.publish or a.auto_publish or a.episode_json or a.topic): raise RuntimeError('--resume-episode requiere --publish y --approved-id; no admite --auto-publish, --episode-json ni --topic')
     if a.publish and (a.no_voice or a.photo_dir): raise RuntimeError('--no-voice y --photo-dir solo para vistas previas')
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True); hp=out/'historial_sismos.json'; history=read_json(hp,{'items':[]}); state={'episodes':{}}; gh=None
     if a.publish or (os.getenv('GH_TOKEN') and os.getenv('GITHUB_REPOSITORY')):
@@ -1194,6 +1274,17 @@ def main():
         if not a.no_facebook: verify_facebook_page()
     excluded=set()
     for _ in range(max(1,int(os.getenv('DISCOVERY_MAX_ATTEMPTS','15')))):
+        if a.resume_episode:
+            eid=a.resume_episode
+            if not re.fullmatch(r'sismos-[a-f0-9]{12}',eid) or a.approved_id!=eid: raise RuntimeError('Reanudación requiere --approved-id idéntico al episodio')
+            ep=read_json(out/(eid+'_guion.json'),None); movie=out/(eid+'.mp4'); cover=out/(eid+'_portada.jpg')
+            row=state.get('episodes',{}).get(eid,{})
+            if not isinstance(ep,dict) or ep.get('episode_id')!=eid or not row or row.get('topic')!=ep.get('id') or row.get('topic_key')!=ep.get('topic_key'): raise RuntimeError('Reanudación: JSON y estado remoto no coinciden')
+            if not movie.is_file() or not cover.is_file() or not ep.get('chapter_offsets'): raise RuntimeError('Reanudación: faltan MP4, portada o capítulos originales')
+            credits=ep.get('image_credits',[]); _check_long_duration(_duration(movie))
+            if not credits or not all(license_accepted(c.get('license')) for c in credits): raise RuntimeError('Reanudación: licencias inválidas')
+            if ep.get('movie_sha256') and hashlib.sha256(movie.read_bytes()).hexdigest()!=ep['movie_sha256']: raise RuntimeError('Reanudación: MP4 distinto del original')
+            log('REANUDACIÓN SIN RENDER:',eid); break
         if a.episode_json:
             ep=read_json(a.episode_json,None)
             if not isinstance(ep,dict) or not re.fullmatch(r'sismos-[a-f0-9]{12}',str(ep.get('episode_id',''))) or not ep.get('id') or ep.get('topic_key') not in RETENTION_EDITORIAL: raise RuntimeError('JSON de episodio inválido')
@@ -1211,17 +1302,19 @@ def main():
             excluded.add(ep['id']); log('Reintento visual:',safe_error(e))
     else:
         write_json(out/'estado_ejecucion.json',{'status':'skipped_no_valid_images','published':False}); return 0
+    ep['movie_sha256']=hashlib.sha256(movie.read_bytes()).hexdigest()
     write_json(out/(eid+'_guion.json'),ep)
     record={'episode_id':eid,'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'style':ep.get('style',''),'angle':ep.get('angle',''),'hook_style':ep.get('hook_style',''),'duration_seconds':ep.get('duration_seconds'),'editorial_version':RETENTION_VERSION,'time':utcnow(),'status':'preparado' if a.publish else 'vista_previa'}
     history['items']=[x for x in history['items'] if x.get('episode_id')!=eid or x.get('status') in BLOCKED]
     if not any(x.get('episode_id')==eid for x in history['items']): history['items'].append(record)
     write_json(hp,history)
     if a.publish:
-        publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube)
+        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube)
+        status='publicado' if receipt['confirmed_destinations'] else 'preparado'
         for x in history['items']:
-            if x.get('episode_id')==eid: x.update(record,status='publicado')
-        write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':'publicado'}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
-    write_json(out/'estado_ejecucion.json',{'status':'published' if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':a.publish,'photos':len(credits),'checked_at':utcnow()}); log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)'); return 0
+            if x.get('episode_id')==eid: x.update(record,status=status)
+        write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
+    write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'pending_destinations':receipt['pending_destinations'] if a.publish else [],'photos':len(credits),'checked_at':utcnow()}); log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)'); return 1 if a.publish and any(not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
 if __name__=='__main__':
     try: sys.exit(main())
     except Exception as exc: log('ERROR:',safe_error(exc)); sys.exit(1)
