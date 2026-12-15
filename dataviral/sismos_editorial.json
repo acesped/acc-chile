@@ -2391,6 +2391,16 @@
       "angle": "mito",
       "time": "2026-12-15T03:01:19.157790+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-34ae8cc1f261",
+      "topic": "fallas:grietas:detalles",
+      "topic_key": "grietas",
+      "title": "¿Qué detalle suele pasar inadvertido sobre las grietas del terreno?",
+      "style": "mapa_explicado",
+      "angle": "detalles",
+      "time": "2026-12-15T11:01:23.971128+00:00",
+      "status": "publicado"
     }
   ]
 }
