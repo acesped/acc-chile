@@ -4244,6 +4244,16 @@
       "facebook_feed_id": "1872284250758847",
       "reel": "publicado",
       "reel_id": "18379762237245592"
+    },
+    "sismos-984f87af619c": {
+      "topic": "vulcanologia:ceniza_volcanica:mecanismo",
+      "topic_key": "ceniza_volcanica",
+      "title": "¿Por qué la ceniza volcánica afecta a los aviones?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.4",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-15T15:04:48.346291+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
