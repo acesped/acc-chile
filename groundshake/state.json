@@ -4231,6 +4231,16 @@
       "facebook_feed": "publicado",
       "updated_at": "2026-12-15T12:58:28.365159+00:00",
       "facebook_feed_id": "1644940180652412"
+    },
+    "sismos-4f63d31973d9": {
+      "topic": "geofisica:campo_magnetico:mecanismo",
+      "topic_key": "campo_magnetico",
+      "title": "¿Por qué la Tierra se comporta como un imán?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.767,
+      "editorial_version": "9.2",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-15T14:06:57.976413+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
