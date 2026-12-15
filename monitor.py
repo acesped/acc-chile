@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V7 — producción y publicación. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V8 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
-import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, time, unicodedata, urllib.parse, wave
+import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 BRAND='SISMONAUTA'; ACCOUNT='sismonauta'; STATE_PATH='groundshake/state.json'; EDITORIAL_PATH='dataviral/sismos_editorial.json'
 GRAPH_VERSION=os.getenv('IG_GRAPH_VERSION','v25.0'); GRAPH_URL=os.getenv('IG_GRAPH_BASE','https://graph.instagram.com').rstrip('/')
-VOICE=os.getenv('DV_VOICE','es-CL-CatalinaNeural'); HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'SismonautaScience/7.1 educational Wikimedia Commons','Accept':'application/json'}); RNG=random.SystemRandom()
+VOICE=os.getenv('DV_VOICE','es-CL-CatalinaNeural'); HTTP=requests.Session(); HTTP.headers.update({'User-Agent':'SismonautaScience/8.0 educational Wikimedia Commons','Accept':'application/json'}); RNG=random.SystemRandom()
 def norm(s): return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').lower()) if not unicodedata.combining(c))
 def clean(s): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]*>',' ',str(s or '')))).strip()
 def log(*s): print(*s,flush=True)
@@ -144,24 +144,6 @@ def photo_download(item,dest):
                 return visual_photo_audit(dest)
     except Exception as e: log('Imagen descartada:',safe_error(e))
     return False
-def get_photos(ep,folder,local_dir=None):
-    found=[]; credits=[]; seen=set(); folder.mkdir(parents=True,exist_ok=True)
-    if local_dir:
-        for p in sorted(Path(local_dir).iterdir()):
-            if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and visual_photo_audit(p): found.append(p); credits.append(dict(source=str(p),license='Autorización manual requerida',provider='Local'))
-            if len(found)>=3: break
-    else:
-        for q in dict.fromkeys(ep['queries']):
-            for provider in (commons,openverse):
-                try:
-                    for x in provider(q):
-                        if not x.get('url') or x['url'] in seen or not photo_relevant(x,ep): continue
-                        seen.add(x['url']); p=folder/f'foto_{len(found)+1}.jpg'
-                        if photo_download(x,p): found.append(p); credits.append({k:v for k,v in x.items() if k!='url'}); log('FOTO:',x['title'])
-                        if len(found)>=3: return found,credits
-                except Exception as e: log('Proveedor:',safe_error(e))
-    if not found: raise RuntimeError('No se encontraron fotografías auténticas con licencia CC0/PD o locales válidas')
-    return found,credits
 def wrap(draw,text,ft,width):
     lines=[]; current=''
     for word in str(text).split():
@@ -301,7 +283,10 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
     _,used,_=_retention_used({'items':[]},{'episodes':{k:v for k,v in items.items() if k!=eid}})
     if ep['topic_key'] in used: raise RuntimeError('Tema ya publicado')
     row.update(topic=ep['id'],topic_key=ep['topic_key'],title=ep['title'],hook_style=ep.get('hook_style',''),duration_seconds=ep.get('duration_seconds'),editorial_version=RETENTION_VERSION)
-    dest=['reel']+(['story'] if story else [])+(['facebook_reel']+(['facebook_story'] if story else []) if facebook else [])
+    _check_long_duration(_duration(movie))
+    dest=(['facebook_feed'] if facebook else [])+['reel']+(['story'] if story else [])+(['facebook_story'] if facebook and story else [])
+    if facebook and row.get('facebook_reel') in BLOCKED:
+        raise RuntimeError('Existe publicación Reel anterior para el episodio; revisar antes de publicar video largo')
     receipt_path=Path(out_dir or movie.parent)/'publicacion_confirmada.json'; receipt={'account':ACCOUNT,'episode_id':eid}; caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
     if len(caption)>2200: raise RuntimeError('Descripción demasiado larga')
     def save(which,status,mid=None):
@@ -317,34 +302,40 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
             if not str(row.get(d+'_id','')).isdigit(): raise RuntimeError(d+': publicado sin ID')
             receipt[d+'_id']=row[d+'_id']; receipt[d+'_published']=True
     write_json(receipt_path,receipt)
-    url=None
-    if any(row.get(d)!='publicado' for d in dest if d in ('reel','story')):
-        data=movie.read_bytes(); digest=hashlib.sha256(data).hexdigest()[:16]; remote=f'groundshake_sismos_media/{eid}-{digest}.mp4'; old,_=gh.read(remote)
+    story_movie=None
+    def host(target,d):
+        data=target.read_bytes(); digest=hashlib.sha256(data).hexdigest()[:16]; remote=f'groundshake_sismos_media/{eid}-{d}-{digest}.mp4'; old,_=gh.read(remote)
         if old is None: commit=gh.write(remote,data)['commit']['sha']
         else:
             if old!=data: raise RuntimeError('Colisión MP4')
             commit=gh.api('GET','/commits/'+urllib.parse.quote(gh.branch,safe=''))['sha']
         url=f'https://raw.githubusercontent.com/{gh.repo}/{commit}/{remote}'; r=requests.get(url,timeout=90); r.raise_for_status()
         if hashlib.sha256(r.content).digest()!=hashlib.sha256(data).digest(): raise RuntimeError('URL MP4 incorrecta')
+        return url
     for d in dest:
         if row.get(d)=='publicado': continue
+        if d in ('story','facebook_story') and story_movie is None:
+            try: story_movie=_make_excerpt(ep,movie,59,Path(out_dir or movie.parent)/(eid+'_story.mp4'))
+            except Exception as e:
+                receipt[d+'_warning']='Versión Story no creada: '+safe_error(e); write_json(receipt_path,receipt); log(receipt[d+'_warning']); continue
+        url=host(movie if d=='reel' else story_movie,d) if d in ('reel','story') else None
         save(d,'enviando')
         try:
             if d in ('reel','story'): mid=ig_publish(user,token,url,caption if d=='reel' else '', 'REELS' if d=='reel' else 'STORIES')
-            elif d=='facebook_reel': mid=fb_publish_reel(*fb,movie,caption,ep['title'])
-            else: mid=fb_publish_story(*fb,movie)
+            elif d=='facebook_feed': mid=fb_publish_long(*fb,movie,caption,ep['title'],movie.parent/(eid+'_portada.jpg'))
+            else: mid=fb_publish_story(*fb,story_movie)
         except BaseException: save(d,'incierto'); raise
         save(d,'publicado',mid); log(d,'CONFIRMADO:',mid)
     if youtube:
         try:
-            names=('youtube_short','youtube_video')
+            names=('youtube_video','youtube_short')
             if youtube_cooldown_active(state): raise RuntimeError('YouTube aplazado hasta '+state['youtube_upload_retry_after'])
             if any(row.get(d) not in (None,'publicado','aplazado') for d in names): raise RuntimeError('YouTube: estado incierto; revisar Studio')
             if any(row.get(d)!='publicado' for d in names):
                 yt=yt_token(); yt_verify_channel(yt); yt_privacy()
                 for d in names:
                     if row.get(d)=='publicado': continue
-                    target=movie if d=='youtube_short' else yt_wide_video(movie,Path(out_dir or movie.parent)/(eid+'_youtube_16x9.mp4'))
+                    target=_make_excerpt(ep,movie,179,Path(out_dir or movie.parent)/(eid+'_youtube_short.mp4')) if d=='youtube_short' else yt_wide_video(movie,Path(out_dir or movie.parent)/(eid+'_youtube_16x9.mp4'))
                     save(d,'enviando')
                     try: mid=yt_upload(target,ep['title'],caption,yt,'short' if d=='youtube_short' else 'video')
                     except YouTubeUploadLimit:
@@ -649,16 +640,6 @@ def episode_caption_base(ep):
     return (f"{ep['title']}\n\n{ep['fact']}\n\n{ep['lesson']}\n\n"
             f"Fuente científica: {ep['source']}\n\n¿Qué otra duda sobre este fenómeno tienes?")
 
-# Imágenes ilustrativas, sin pretender que representen un evento real particular.
-def photo_relevant(item,ep):
-    if not _v6_photo_relevant(item,ep): return False
-    text=norm(' '.join(str(item.get(k) or '') for k in ('title','description','tags')))
-    query=norm(item.get('search_query',''))
-    # Exigir coincidencia con al menos un término temático del buscador.
-    ignore={'landscape','mountain','mountains','rocky','terrain','natural','geological','photo','image','coast','ocean','forest','hills','valley','rock','rocks','beach'}
-    terms=[x for x in re.findall(r'[a-z]{4,}',query) if x not in ignore]
-    return not terms or any(x in text for x in terms)
-
 def _v7_font(size,bold=True):
     # Pillow recibe un tamaño real incluso cuando no existen fuentes del sistema.
     choices=['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf','C:/Windows/Fonts/arialbd.ttf','/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if bold else ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','C:/Windows/Fonts/arial.ttf','/System/Library/Fonts/Supplemental/Arial.ttf']
@@ -744,71 +725,13 @@ def _v7_subtitle_groups(narration,events,duration):
     return groups
 
 def _v7_clip(bg,layer,dest,frames,variant):
-    # zoompan solo sobre la foto: tipografía fija, nítida, sin temblores.
-    # El primer fotograma es ya la portada completa; no se usa fade-in.
-    z='1+0.00065*on' if variant%2==0 else '1.06-0.0004*on'
-    vf=(f"[0:v]scale=2160:3840,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps={FPS},setsar=1[bg];"
-        '[1:v]format=rgba[fg];[bg][fg]overlay=0:0:format=auto,format=yuv420p[out]')
-    ffmpeg(['-filter_complex_threads','1','-loop','1','-framerate',FPS,'-i',bg,'-loop','1','-framerate',FPS,'-i',layer,'-filter_complex',vf,'-map','[out]','-frames:v',frames,'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','4M','-bufsize','8M','-pix_fmt','yuv420p','-r',FPS,dest])
-
-def render(ep,out,photo_dir=None,voice=True):
-    if not shutil.which('ffmpeg'): raise RuntimeError('FFmpeg no instalado')
-    folder=out/ep['episode_id']; folder.mkdir(parents=True,exist_ok=True)
-    scenes=build_storyboard(ep); ep['storyboard']=scenes; ep['script']=' '.join(s['narration'] for s in scenes); ep['visuals']=[s['overlay'] for s in scenes]
-    photos,credits=get_photos(ep,folder,photo_dir)
-    if not photo_dir and not all(license_accepted(c.get('license','')) for c in credits): raise RuntimeError('Fotografías sin licencia CC0/PD validada')
-    ep['image_credits']=credits; durations=[]; voices=[]; clips=[]; timing=[]; cover=out/(ep['episode_id']+'_portada.jpg')
-    from mutagen.mp3 import MP3
-    for i,scene in enumerate(scenes):
-        narration=scene['narration']; events=[]
-        if voice:
-            audio=folder/f'voz_escena_{i:02d}.mp3'; events=asyncio.run(_v7_speak(narration,audio)); seconds=float(MP3(str(audio)).info.length); voices.append(audio)
-            # No añadir silencios para superar artificialmente 33 segundos.
-            duration=max(.5,seconds+.10)
-        else: duration=max(.8,len(narration.split())/2.65)
-        frames=max(1,math.ceil(duration*FPS)); duration=frames/FPS; durations.append(duration)
-        groups=[(0,duration,narration)] if i==0 else _v7_subtitle_groups(narration,events,duration)
-        scene['duration']=duration; scene['subtitle_timing']='word_boundary' if events else 'estimated'
-        # Cambios de encuadre con cada bloque; alternar fotos para no congelar la escena.
-        start_frame=0
-        for j,(a,b,phrase) in enumerate(groups):
-            end_frame=frames if j==len(groups)-1 else min(frames,round(b*FPS))
-            if end_frame<=start_frame: continue
-            k=len(clips); bg=folder/f'v7_bg_{k:03d}.jpg'; layer=folder/f'v7_layer_{k:03d}.png'; clip=folder/f'v7_clip_{k:03d}.mp4'
-            photo=photos[(i+j//2)%len(photos)]
-            _v7_background(photo,bg,i+j)
-            number=''
-            if ep['topic_key']=='energia_magnitud' and scene['stage']=='revelacion': number='≈ 32.000×'
-            overlay=_v7_layer(layer,question=ep['hook'] if i==0 else '',subtitle=phrase,stage=scene['stage'],number=number)
-            if i==0 and j==0:
-                with Image.open(bg) as base: Image.alpha_composite(base.convert('RGBA'),overlay).convert('RGB').save(cover,'JPEG',quality=95)
-            _v7_clip(bg,layer,clip,end_frame-start_frame,k)
-            clips.append(clip); timing.append({'scene':i,'start':round(start_frame/FPS,3),'end':round(end_frame/FPS,3),'text':phrase}); start_frame=end_frame
-        if start_frame!=frames: raise RuntimeError('Desfase de fotogramas en escena '+str(i))
-    total=sum(durations); ep['duration_seconds']=round(total,2)
-    if not 45<=total<=65: log('AVISO EDITORIAL: duración',round(total,1),'s; no se rellenará artificialmente')
-    # Demuxer concat, rutas relativas de nombres controlados.
-    manifest=folder/'v7_concat.txt'; manifest.write_text(''.join("file '"+p.name+"'\n" for p in clips),encoding='utf-8')
-    music=folder/'musica.wav'; soundtrack(music,total+1)
-    inputs=['-f','concat','-safe','1','-i',manifest,'-i',music]
-    for audio in voices: inputs+=['-i',audio]
-    filters=[]
-    if voice:
-        for i,d in enumerate(durations): filters.append(f'[{i+2}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono,apad,atrim=duration={d:.6f},asetpts=PTS-STARTPTS[a{i}]')
-        filters.append(''.join(f'[a{i}]' for i in range(len(voices)))+f'concat=n={len(voices)}:v=0:a=1[narr]')
-        filters.append('[1:a]aresample=44100,volume=0.10[mus];[narr]volume=1.0[nar];[nar][mus]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[a]')
-    else: filters.append('[1:a]volume=0.25[a]')
-    movie=out/(ep['episode_id']+'.mp4')
-    ffmpeg([*inputs,'-filter_complex',';'.join(filters),'-map','0:v:0','-map','[a]','-t',f'{total:.6f}','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',movie])
-    write_json(folder/'storyboard.json',scenes); write_json(folder/'creditos.json',credits)
-    write_json(folder/'duraciones_escenas.json',{'segundos':durations,'total':total,'subtitulos':timing,'fotografias_distintas':len(photos),'version':RETENTION_VERSION})
-    # Comprobar existencia y extraer el verdadero fotograma inicial como portada.
-    if not movie.exists() or movie.stat().st_size<10000: raise RuntimeError('MP4 no válido')
-    ffmpeg(['-i',movie,'-frames:v','1','-q:v','2',cover])
-    log('VIDEO:',movie,'PORTADA REAL:',cover,'DURACIÓN:',round(total,2),'s')
-    # La portada JPG es también el fotograma inicial del reel, no una promesa de
-    # portada seleccionada por Facebook. La API original no cambia.
-    return movie,cover,credits
+    # Un fotograma de entrada se convierte en N fotogramas de zoom; el texto
+    # permanece estático. Evita reescalar la fotografía 30 veces por segundo.
+    delta=.055/max(1,frames-1)
+    z=f'1+{delta:.9f}*on' if variant%2==0 else f'1.055-{delta:.9f}*on'
+    vf=(f"[0:v]scale={W*2}:{H*2},zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={W}x{H}:fps={FPS},setsar=1[bg];"
+        '[1:v]format=rgba[fg];[bg][fg]overlay=0:0:format=auto:eof_action=repeat,format=yuv420p[out]')
+    ffmpeg(['-filter_complex_threads','1','-framerate',FPS,'-i',bg,'-framerate',FPS,'-i',layer,'-filter_complex',vf,'-map','[out]','-frames:v',frames,'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','2M','-bufsize','4M','-pix_fmt','yuv420p','-r',FPS,dest])
 
 # CSV opcional, sin asumir que todas las métricas estén disponibles en Meta.
 def _retention_rows(csv_path):
@@ -870,6 +793,14 @@ def test_discovery():
         assert len(ep['title'].split())<=16
         assert ep['source'].startswith('https://') and ep['base_verified']
         assert scenes[1]['stage']=='revelacion'
+        assert scenes[-1]['stage']=='cta' and scenes[-1]['narration']==CTA_TEXT
+        assert 550<=sum(len(x['narration'].split()) for x in scenes)<=850
+        assert all(_photo_rules(x['topic_key']) for x in scenes)
+        assert not photo_relevant({'title':'Generic mountain landscape','description':'beautiful nature'},ep)
+        rules=_photo_rules(ep['topic_key']); example=' '.join(g.split('|')[0] for g in rules[0][1])
+        assert photo_relevant({'title':example,'description':'photograph'},ep),ep['topic_key']
+        prepared,_=_prepare_audio(scenes,Path('.'),False)
+        _check_long_duration(sum(x['duration'] for x in prepared))
         assert len(set(s['narration'] for s in scenes))==len(scenes)
         ids.add(ep['episode_id']); history['items'].append({'episode_id':ep['episode_id'],'topic':ep['id'],'topic_key':ep['topic_key'],'title':ep['title'],'status':'publicado'})
         try: choose_topic(history,fact[1],state=state)
@@ -882,12 +813,360 @@ def test_discovery():
     sample_error=json.dumps({'error':{'code':400,'message':'The user has exceeded the number of videos they may upload.', 'errors':[{'reason':'uploadLimitExceeded'}]}})
     assert youtube_is_upload_limit(400,sample_error) and not youtube_is_upload_limit(401,'invalid credentials')
     state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=2)).isoformat(); assert youtube_cooldown_active(state)
-    log('PRUEBAS V7 APROBADAS:',len(ids),'temas sustantivos; portadas, historial y límites YouTube')
+    assert _cta_frame(True).size==(W,H) and _cta_frame(False).size==(W,H)
+    log('PRUEBAS V8 APROBADAS:',len(ids),'temas; guiones largos, filtros de imágenes, CTA, historial y límites YouTube')
 # === FIN SISMONAUTA RETENCIÓN V7 ===
 
 
+# === SISMONAUTA V8: MICRODOCUMENTALES 4–5 MINUTOS ===
+RETENTION_VERSION='8.0'
+MIN_DURATION,MAX_DURATION=240.0,300.0
+TARGET_DURATION=270.0
+CTA_TEXT='Dale like y comparte para seguir aprendiendo ciencia con SISMONAUTA.'
+# Secciones complementarias, no nuevos hechos inventados ni títulos permutados.
+# Las comparaciones se limitan a los grupos científicos relacionados.
+RELATED_GROUPS=(
+ ('placas_movimiento','subduccion','transformantes','divergencia','colision_continental','falla_normal','falla_inversa','rocas_deformadas','levantamiento','valle_rift'),
+ ('falla_normal','falla_inversa','ruptura_superficie','escarpes','grietas','rocas_deformadas','levantamiento','valle_rift','deslizamientos'),
+ ('ondas_p','ondas_s','ondas_superficiales','atenuacion','resonancia_suelo','sismometros','alerta_temprana','magnitud_intensidad','profundidad','epicentro','sismos_profundos'),
+ ('magnitud_intensidad','energia_magnitud','profundidad','sismos_profundos','epicentro','sismometros','atenuacion','resonancia_suelo','peligro_riesgo','prediccion'),
+ ('replicas','enjambre_sismico','presismos','prediccion','alerta_temprana','sismometros','magnitud_intensidad','energia_magnitud','epicentro'),
+ ('peligro_riesgo','deslizamientos','licuefaccion','resonancia_suelo','magnitud_intensidad','atenuacion','ruptura_superficie','grietas','alerta_temprana'),
+ ('origen_tsunami','velocidad_tsunami','retroceso_mar','inundacion','primera_ola','estuarios','subduccion','peligro_riesgo'),
+ ('sismos_luna','sismometros','ondas_p','ondas_s','atenuacion','profundidad','epicentro','rocas_deformadas','sismos_profundos'),
+)
+# Cada tema tiene consultas específicas y conjuntos de palabras que deben aparecer
+# conjuntamente en el título/descripción de una fotografía. No basta con 'montaña'.
+# Algunos procesos invisibles usan fotos de instrumentos que los estudian.
+PHOTO_RULES={
+ 'placas_movimiento': [('Iceland Thingvellir tectonic rift',('thingvellir|þingvellir|tectonic','rift|fissure|fault')),('San Andreas Fault aerial',('san andreas','fault'))],
+ 'subduccion': [('Chile Andes Peru Chile trench coast geology',('chile|chilean|chili','andes|subduction|trench|earthquake|terremoto')),('Chile earthquake coastal uplift',('chile|chilean','earthquake|uplift|terremoto'))],
+ 'transformantes': [('San Andreas Fault aerial',('san andreas','fault')),('North Anatolian Fault surface rupture',('anatolian','fault|rupture'))],
+ 'divergencia': [('East African Rift valley',('african|africa|ethiopia|kenya','rift')),('Thingvellir rift Iceland',('thingvellir|þingvellir','rift|fissure|fault'))],
+ 'colision_continental': [('Himalaya mountain range',('himalaya|himalayas|himalayan',)),('Zagros folded mountains',('zagros','fold|mountain'))],
+ 'falla_normal': [('normal fault scarp geology',('normal fault',)),('extensional fault scarp',('extensional|extension','fault|scarp'))],
+ 'falla_inversa': [('thrust fault outcrop',('thrust fault|reverse fault|overthrust',)),('reverse fault geology outcrop',('reverse fault|thrust fault',))],
+ 'ruptura_superficie': [('earthquake surface rupture ground',('earthquake|seismic','rupture|fissure|fault offset')),('earthquake fault displacement road',('earthquake','fault|displacement|offset'))],
+ 'escarpes': [('fault scarp photograph',('fault scarp|fault escarpment',)),('earthquake scarp ground',('earthquake','scarp'))],
+ 'grietas': [('earthquake ground fissures cracks',('earthquake|seismic','crack|fissure|rupture')),('liquefaction ground cracks earthquake',('liquefaction','crack|fissure'))],
+ 'ondas_p': [('seismometer seismic station',('seismometer|seismograph|seismic station',))],
+ 'ondas_s': [('seismometer seismic instrument',('seismometer|seismograph|seismic instrument',))],
+ 'ondas_superficiales': [('earthquake damaged buildings',('earthquake','damage|collapse|building')),('seismometer seismic station',('seismometer|seismograph',))],
+ 'atenuacion': [('seismic monitoring station seismometer',('seismometer|seismograph|seismic station',)),('earthquake damage city',('earthquake','damage|building'))],
+ 'resonancia_suelo': [('Mexico City earthquake damaged building',('mexico city|ciudad de mexico','earthquake|sismo|terremoto')),('earthquake soft soil sediment damage',('earthquake','sediment|soil|liquefaction'))],
+ 'magnitud_intensidad': [('earthquake damage building',('earthquake','damage|building|collapse')),('seismometer',('seismometer|seismograph',))],
+ 'profundidad': [('seismometer seismic station',('seismometer|seismograph|seismic station',))],
+ 'sismometros': [('seismometer seismic instrument',('seismometer|seismograph|seismic instrument',))],
+ 'epicentro': [('seismometer seismic monitoring station',('seismometer|seismograph|seismic station',))],
+ 'replicas': [('earthquake aftershock damaged buildings',('aftershock',)),('seismometer seismic station',('seismometer|seismograph|seismic station',))],
+ 'peligro_riesgo': [('earthquake damaged buildings city',('earthquake','damage|collapse|building')),('earthquake resistant building seismic isolation',('seismic isolation|earthquake resistant|base isolation',))],
+ 'alerta_temprana': [('earthquake early warning seismic station',('early warning|shakealert|seismic station|seismometer',))],
+ 'prediccion': [('seismometer earthquake monitoring station',('seismometer|seismograph|seismic station',))],
+ 'deslizamientos': [('earthquake triggered landslide',('earthquake|seismic','landslide|rockslide')),('landslide slope rock',('landslide|rockslide',))],
+ 'origen_tsunami': [('tsunami coastal inundation earthquake',('tsunami','coast|inundation|earthquake|flood|damage')),('tsunami aftermath aerial',('tsunami','damage|aftermath|inundation'))],
+ 'primera_ola': [('tsunami wave coastal inundation',('tsunami','wave|inundation|flood|coast'))],
+ 'retroceso_mar': [('tsunami receding sea shoreline',('tsunami','reced|retreat|drawdown|withdraw')),('tsunami coastline damage',('tsunami','coast|damage|inundation'))],
+ 'inundacion': [('tsunami inundation flooded coastal town',('tsunami','inundation|flood|damage'))],
+ 'estuarios': [('tsunami river estuary inundation',('tsunami','river|estuary|estuar|cauce')),('river estuary aerial photograph',('estuary|estuar|river mouth',))],
+ 'rocas_deformadas': [('folded rock strata outcrop geology',('folded|folding|fold','rock|strata|outcrop|geolog'))],
+ 'levantamiento': [('earthquake coastal uplift Chile',('earthquake|tectonic','uplift|raised beach')),('Andes mountain range',('andes|andean','mountain|cordillera'))],
+ 'valle_rift': [('East African Rift valley',('african|africa|ethiopia|kenya','rift')),('Thingvellir rift Iceland',('thingvellir|þingvellir','rift|fissure|fault'))],
+ 'energia_magnitud': [('seismometer earthquake instrument',('seismometer|seismograph',)),('earthquake surface rupture',('earthquake','rupture|fault'))],
+ 'licuefaccion': [('earthquake liquefaction sand boils',('liquefaction','earthquake|sand|soil|building')),('Niigata earthquake tilted apartments',('niigata','earthquake|liquefaction'))],
+ 'velocidad_tsunami': [('tsunami ocean wave propagation photograph',('tsunami','wave|coast|ocean')),('DART tsunami buoy ocean',('tsunami|dart','buoy'))],
+ 'sismos_profundos': [('seismometer seismic station',('seismometer|seismograph|seismic station',))],
+ 'enjambre_sismico': [('seismometer seismic monitoring station',('seismometer|seismograph|seismic station',))],
+ 'presismos': [('seismometer earthquake monitoring station',('seismometer|seismograph|seismic station',))],
+ 'sismos_luna': [('Apollo lunar surface seismometer',('apollo|lunar|moon','seismometer|seismic experiment|alsep')),('Apollo lunar surface photograph',('apollo','lunar surface|moon surface'))],
+}
+
+def _fact_for(key):
+    return next(f for f in FACT_BANK if f[1]==key)
+
+def _related_keys(key):
+    # Escoge el grupo más específico de un tema (especialmente la Luna).
+    groups=[g for g in RELATED_GROUPS if key in g]
+    if key=='sismos_luna': group=RELATED_GROUPS[-1]
+    elif key in ('replicas','enjambre_sismico','presismos','prediccion'): group=RELATED_GROUPS[4]
+    elif key in ('peligro_riesgo','deslizamientos','licuefaccion'): group=RELATED_GROUPS[5]
+    elif key in ('subduccion','placas_movimiento','transformantes','divergencia','colision_continental'): group=RELATED_GROUPS[0]
+    elif key in ('rocas_deformadas','levantamiento','valle_rift','falla_normal','falla_inversa','ruptura_superficie','escarpes','grietas'): group=RELATED_GROUPS[1]
+    elif key in ('magnitud_intensidad','energia_magnitud','profundidad','sismos_profundos','epicentro'): group=RELATED_GROUPS[3]
+    elif groups: group=groups[0]
+    else: group=tuple(f[1] for f in FACT_BANK if f[0]==_fact_for(key)[0])
+    rest=[x for x in group if x!=key and x in RETENTION_EDITORIAL]
+    # Varía la secuencia a partir de cada tema, sin un orden aleatorio que cambie IDs.
+    if key in group and rest:
+        pos=group.index(key); rest=[x for x in (*group[pos+1:],*group[:pos]) if x in rest]
+    return rest
+
+_v7_storyboard=build_storyboard
+
+def build_storyboard(ep,all_related=False):
+    _v7_storyboard(ep)
+    key=ep['topic_key']; primary=_fact_for(key); hook,_,example,reveal,application=RETENTION_EDITORIAL[key]
+    result=[]; used=set()
+    def add(stage,key,text,optional=False):
+        text=clean(text)
+        if not text or norm(text) in used: return
+        used.add(norm(text)); f=_fact_for(key)
+        result.append(dict(stage=stage,topic_key=key,narration=text,overlay=hook.upper() if stage=='pregunta' else text,query=f[5][0],source=f[4],optional=optional))
+    add('pregunta',key,hook)
+    if key=='energia_magnitud':
+        add('revelacion',key,example); add('explicacion',key,reveal)
+    else:
+        add('revelacion',key,_sentence(primary[2])); add('ejemplo',key,example)
+        add('segundo_gancho',key,reveal); add('explicacion',key,_sentence(primary[3]))
+    # El contenido complementario amplía la pregunta principal con contrastes.
+    # No se cuentan estos capítulos como nuevos episodios independientes.
+    for related in _related_keys(key):
+        f=_fact_for(related); question,_,ex,rev,app=RETENTION_EDITORIAL[related]
+        prefix='Volvamos por un momento a la Tierra, para comparar cómo se estudian sus vibraciones.' if key=='sismos_luna' and related==_related_keys(key)[0] else ''
+        text=' '.join(x for x in dict.fromkeys([prefix,question,_sentence(f[2]),ex,rev,_sentence(f[3]),app]) if x)
+        add('capitulo',related,text,True)
+        if not all_related and sum(len(s['narration'].split()) for s in result)>=650: break
+    add('cierre',key,application)
+    add('cta',key,CTA_TEXT)
+    # Previsión solo; la duración real se comprueba con el audio antes del render.
+    count=sum(len(s['narration'].split()) for s in result)
+    if count<550 or (not all_related and count>850):
+        raise RuntimeError(f'Guion largo insuficiente o excesivo: {count} palabras; ampliar banco relacionado para {key}')
+    return result
+
+
+def episode_caption_base(ep):
+    sources=list(dict.fromkeys(s['source'] for s in ep.get('storyboard',[]) if s.get('source')))
+    if not sources: sources=[ep['source']]
+    return (f"{ep['title']}\n\n{ep['fact']}\n\n{ep['lesson']}\n\nFuentes científicas:\n"+'\n'.join(sources)+"\n\nDale like y comparte si te resultó útil.")
+
+
+def _photo_rules(key):
+    if key in PHOTO_RULES: return PHOTO_RULES[key]
+    # Banco externo: términos específicos explícitos, no una coincidencia vacía.
+    f=_fact_for(key); ignore={'photo','image','landscape','mountain','mountains','geological','geology','rock','rocks','ocean','coast','terrain','valley','natural','earth','earthquake','seismic'}
+    return [(q,tuple(x for x in re.findall('[a-z0-9]{4,}',norm(q)) if x not in ignore)) for q in f[5] if any(x not in ignore for x in re.findall('[a-z0-9]{4,}',norm(q)))]
+
+
+def photo_relevant(item,ep):
+    if not _v6_photo_relevant(item,ep): return False
+    text=re.sub(r'[_-]+',' ',norm(' '.join(str(item.get(k) or '') for k in ('title','description','tags'))))
+    if any(t in norm(item.get('title')) for t in ('diagram','schematic','simulation','animation','illustration','map of','graph of','rendering','model of','infographic')): return False
+    return any(groups and all(any(norm(word) in text for word in g.split('|')) for g in groups) for _,groups in _photo_rules(ep['topic_key']))
+
+
+def get_photos(ep,folder,local_dir=None):
+    """Un conjunto independiente por capítulo, sin paisajes genéricos de respaldo."""
+    folder.mkdir(parents=True,exist_ok=True)
+    keys=list(dict.fromkeys(s['topic_key'] for s in ep['storyboard'] if s['stage']!='cta'))
+    pools={}; credits=[]; cache={}; seen_hashes={}
+    mandatory={s['topic_key'] for s in ep['storyboard'] if not s.get('optional')}
+    words=sum(len(s['narration'].split()) for s in ep['storyboard'] if not s.get('optional'))
+    for key in keys:
+        if key not in mandatory and words>=675: break
+        current=[]; target={'topic_key':key}; local=Path(local_dir)/key if local_dir else None
+        if local_dir:
+            for p in sorted(local.iterdir()) if local.is_dir() else []:
+                if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and visual_photo_audit(p):
+                    current.append(p); credits.append(dict(source=str(p),title=p.name,license='Autorización manual requerida',provider='Local',topic_key=key))
+                if len(current)>=3: break
+        else:
+            for query,_ in _photo_rules(key):
+                if len(current)>=2: break
+                for provider in (commons,openverse):
+                    if len(current)>=2: break
+                    try:
+                        for item in provider(query):
+                            url=item.get('url')
+                            if not url or url in cache or not license_accepted(item.get('license')) or not photo_relevant(item,target): continue
+                            p=folder/f'foto_{key}_{len(current)+1}.jpg'
+                            if not photo_download(item,p): continue
+                            digest=hashlib.sha256(p.read_bytes()).hexdigest()
+                            if digest in seen_hashes:
+                                p.unlink(missing_ok=True); continue
+                            seen_hashes[digest]=p; cache[url]=(item,p); current.append(p)
+                            credits.append({**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':p.name})
+                            log('FOTO TEMÁTICA:',key,item.get('title',''))
+                            if len(current)>=2: break
+                    except Exception as e: log('Proveedor visual:',key,provider.__name__,safe_error(e))
+            # Una foto ya descargada puede reutilizarse solo si también supera las reglas del capítulo.
+            for item,p in cache.values():
+                if len(current)>=2: break
+                if p not in current and photo_relevant(item,target):
+                    current.append(p); credits.append({**{k:v for k,v in item.items() if k!='url'},'topic_key':key,'file':p.name})
+                if len(current)>=2: break
+        if not current:
+            if key in mandatory: raise RuntimeError('No se encontraron fotografías pertinentes para '+key+' (no se usará un paisaje genérico)')
+            log('CAPÍTULO OPCIONAL OMITIDO: sin fotografía pertinente para',key); continue
+        pools[key]=current
+        words+=sum(len(s['narration'].split()) for s in ep['storyboard'] if s.get('optional') and s['topic_key']==key)
+    if words<550: raise RuntimeError('No se encontraron fotografías pertinentes para suficientes capítulos: '+str(words)+' palabras de contenido')
+    return pools,credits
+
+
+def draw_like_icon(draw,cx,cy,scale=1.0,fill=(255,255,255,255)):
+    # Geometría original del pulgar de SISMONAUTA (V6), escalada a Full HD.
+    s=scale; alpha=fill[3] if len(fill)==4 else 255; r=132*s
+    draw.ellipse((cx-r,cy-r,cx+r,cy+r),fill=(24,119,242,alpha))
+    draw.rounded_rectangle((cx-88*s,cy-3*s,cx-54*s,cy+69*s),radius=8*s,fill=(255,255,255,alpha))
+    pts=[(-46,1),(-24,-14),(13,-14),(26,-23),(47,-20),(58,-11),(58,1),(54,13),(52,21),(50,34),(47,42),(45,55),(31,68),(-45,68),(-39,4),(-20,-15),(-9,-38),(2,-74),(12,-93),(24,-96),(32,-88),(34,-75),(22,-38),(17,-21),(35,-21),(46,-16),(47,-7),(40,3)]
+    draw.polygon([(cx+x*s,cy+y*s) for x,y in pts],fill=(255,255,255,alpha))
+
+
+def _cta_frame(visible=True):
+    im=Image.new('RGB',(W,H),'black'); d=ImageDraw.Draw(im)
+    draw_like_icon(d,W/2,H/2-40*H/1280,1.20*W/720*(1 if visible else .88),(255,255,255,255))
+    if not visible: im=Image.blend(im,Image.new('RGB',(W,H),'black'),.55); d=ImageDraw.Draw(im)
+    # Texto abajo del icono, pero fuera de la zona inferior tapada por controles.
+    _v7_text_center(d,'DALE LIKE',_v7_font(round(82*W/1080)),round(H*.70),'white',W/2,1)
+    _v7_text_center(d,'Y COMPARTE!',_v7_font(round(72*W/1080)),round(H*.76),'white',W/2,1)
+    return im
+
+
+def cta_scene_video(dest,duration):
+    frames=max(1,round(duration*FPS))
+    with tempfile.TemporaryDirectory(prefix='sismonauta_cta_') as tmp:
+        p=Path(tmp); _cta_frame(True).save(p/'on.png'); _cta_frame(False).save(p/'off.png')
+        vf="[0:v][1:v]blend=all_expr='if(lt(mod(T,0.9),0.45),A,B)',format=yuv420p[v]"
+        ffmpeg(['-filter_complex_threads','1','-loop','1','-framerate',FPS,'-i',p/'on.png','-loop','1','-framerate',FPS,'-i',p/'off.png','-filter_complex',vf,'-map','[v]','-frames:v',frames,'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','2M','-bufsize','4M','-pix_fmt','yuv420p','-r',FPS,dest])
+
+
+def _duration(path):
+    result=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(path)],capture_output=True,text=True,check=True)
+    value=float(result.stdout.strip())
+    if not math.isfinite(value) or value<=0: raise RuntimeError('Duración inválida: '+str(path))
+    return value
+
+
+def _check_long_duration(value):
+    if not MIN_DURATION<=value<=MAX_DURATION: raise RuntimeError(f'Duración real {value:.2f} s fuera de 240–300 s; publicación bloqueada')
+
+
+def _prepare_audio(scenes,folder,voice):
+    from mutagen.mp3 import MP3
+    prepared=[]
+    for i,scene in enumerate(scenes):
+        events=[]; path=None
+        if voice:
+            path=folder/f'voz_escena_{i:02d}.mp3'; events=asyncio.run(_v7_speak(scene['narration'],path)); seconds=float(MP3(str(path)).info.length)
+        else: seconds=len(scene['narration'].split())/2.45
+        if not math.isfinite(seconds) or seconds<=0: raise RuntimeError('Audio sin duración')
+        prepared.append(dict(scene=scene,events=events,path=path,seconds=seconds))
+    def total(): return sum(x['seconds']+.12 for x in prepared)
+    # Si sobra tiempo, se elimina un capítulo completo; nunca se corta una frase.
+    while total()>MAX_DURATION*1.10 and sum(x['scene']['optional'] for x in prepared)>4:
+        index=max(i for i,x in enumerate(prepared) if x['scene']['optional']); prepared.pop(index)
+    original=total(); tempo=1.0
+    if not 260<=original<=280:
+        # Aproximarse a 4:30 sin deformar el ritmo: ajuste limitado al 15%.
+        padding=.12*len(prepared)
+        tempo=max(.85,min(1.15,(original-padding)/(TARGET_DURATION-padding)))
+    for i,x in enumerate(prepared):
+        seconds=x['seconds']
+        if voice and abs(tempo-1)>1e-6:
+            adjusted=folder/f'voz_ajustada_{i:02d}.mp3'
+            ffmpeg(['-i',x['path'],'-af',f'atempo={tempo:.9f}','-c:a','libmp3lame','-b:a','128k',adjusted]); x['path']=adjusted
+            seconds=float(MP3(str(adjusted)).info.length)
+            x['events']=[(a/tempo,b/tempo,c) for a,b,c in x['events']]
+        elif not voice: seconds/=tempo
+        x['frames']=math.ceil((seconds+.12)*FPS)
+        x['duration']=x['frames']/FPS
+    duration=sum(x['duration'] for x in prepared); _check_long_duration(duration)
+    return prepared,tempo
+
+
+def render(ep,out,photo_dir=None,voice=True):
+    if not shutil.which('ffmpeg') or not shutil.which('ffprobe'): raise RuntimeError('FFmpeg y FFprobe requeridos')
+    folder=out/ep['episode_id']; folder.mkdir(parents=True,exist_ok=True)
+    # Primero confirmar que los capítulos tienen fotografías pertinentes. Si
+    # falta alguna imagen complementaria, probar otro capítulo afín del banco.
+    ep['storyboard']=build_storyboard(ep,all_related=True)
+    pools,credits=get_photos(ep,folder,photo_dir)
+    selected=[s for s in ep['storyboard'] if not s['optional'] or s['topic_key'] in pools]
+    prepared,tempo=_prepare_audio(selected,folder,voice)
+    scenes=[x['scene'] for x in prepared]; durations=[x['duration'] for x in prepared]
+    used_keys={s['topic_key'] for s in scenes if s['stage']!='cta'}
+    pools={k:val for k,val in pools.items() if k in used_keys}; credits=[c for c in credits if c['topic_key'] in used_keys]
+    ep['storyboard']=scenes; ep['script']=' '.join(s['narration'] for s in scenes); ep['visuals']=[s['overlay'] for s in scenes]
+    ep['duration_seconds']=round(sum(durations),3); ep['voice_tempo']=tempo
+    if not photo_dir and not all(license_accepted(c.get('license')) for c in credits): raise RuntimeError('Fotografías sin licencia CC0/PD validada')
+    ep['image_credits']=credits; clips=[]; timing=[]; chapter_offsets=[]; elapsed=0.0
+    cover=out/(ep['episode_id']+'_portada.jpg')
+    for i,item in enumerate(prepared):
+        scene=item['scene']; duration=item['duration']; frames=item['frames']; narration=scene['narration']; stage=scene['stage']; key=scene['topic_key']
+        chapter_offsets.append({'stage':stage,'topic_key':key,'start':elapsed,'end':elapsed+duration}); elapsed+=duration
+        scene['duration']=duration; scene['subtitle_timing']='word_boundary' if item['events'] else 'estimated'
+        if stage=='cta':
+            clip=folder/f'v8_clip_{len(clips):03d}.mp4'; cta_scene_video(clip,duration); clips.append(clip); continue
+        groups=[(0,duration,narration)] if i==0 else _v7_subtitle_groups(narration,item['events'],duration)
+        start_frame=0; photos=pools[key]
+        for j,(a,b,phrase) in enumerate(groups):
+            end_frame=frames if j==len(groups)-1 else min(frames,round(b*FPS))
+            if end_frame<=start_frame: continue
+            k=len(clips); bg=folder/f'v8_bg_{k:03d}.jpg'; layer=folder/f'v8_layer_{k:03d}.png'; clip=folder/f'v8_clip_{k:03d}.mp4'
+            photo=photos[(i+j//2)%len(photos)]; _v7_background(photo,bg,i+j//2)
+            number='≈ 32.000×' if ep['topic_key']=='energia_magnitud' and stage=='revelacion' else ''
+            _v7_layer(layer,question=ep['hook'] if i==0 else '',subtitle=phrase,stage='segundo_gancho' if stage=='capitulo' and j==0 else stage,number=number)
+            _v7_clip(bg,layer,clip,end_frame-start_frame,k); clips.append(clip)
+            timing.append(dict(scene=i,topic_key=key,start=round(start_frame/FPS,3),end=round(end_frame/FPS,3),text=phrase,photo=str(photo)))
+            start_frame=end_frame; bg.unlink(missing_ok=True); layer.unlink(missing_ok=True)
+        if start_frame!=frames: raise RuntimeError('Desfase de fotogramas en escena '+str(i))
+        log('CAPÍTULO RENDERIZADO:',key,stage,round(duration,1),'s')
+    total=sum(durations); manifest=folder/'v8_concat.txt'; manifest.write_text(''.join("file '"+p.name+"'\n" for p in clips),encoding='utf-8')
+    music=folder/'musica.wav'; soundtrack(music,total+1)
+    inputs=['-f','concat','-safe','1','-i',manifest,'-i',music]; filters=[]
+    if voice:
+        for x in prepared: inputs+=['-i',x['path']]
+        for i,d in enumerate(durations): filters.append(f'[{i+2}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono,apad,atrim=duration={d:.6f},asetpts=PTS-STARTPTS[a{i}]')
+        filters.append(''.join(f'[a{i}]' for i in range(len(prepared)))+f'concat=n={len(prepared)}:v=0:a=1[narr]')
+        filters.append('[1:a]aresample=44100,volume=0.10[mus];[narr][mus]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[a]')
+    else: filters.append('[1:a]volume=0.25[a]')
+    movie=out/(ep['episode_id']+'.mp4'); temp=out/(ep['episode_id']+'_temporal.mp4')
+    ffmpeg([*inputs,'-filter_complex',';'.join(filters),'-map','0:v:0','-map','[a]','-t',f'{total:.6f}','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',temp])
+    actual=_duration(temp); _check_long_duration(actual)
+    if temp.stat().st_size>=95_000_000: raise RuntimeError('MP4 supera margen de 95 MB para repositorio multimedia de GitHub')
+    temp.replace(movie); ep['duration_seconds']=round(actual,3); ep['chapter_offsets']=chapter_offsets
+    ffmpeg(['-i',movie,'-frames:v','1','-q:v','2',cover])
+    write_json(folder/'storyboard.json',scenes); write_json(folder/'creditos.json',credits)
+    write_json(folder/'duraciones_escenas.json',dict(segundos=durations,total=actual,subtitulos=timing,capitulos=chapter_offsets,version=RETENTION_VERSION,tempo=tempo))
+    log('VIDEO:',movie,'PORTADA:',cover,'DURACIÓN REAL:',round(actual,2),'s','TEMAS VISUALES:',len(pools))
+    return movie,cover,credits
+
+
+def _make_excerpt(ep,movie,limit,dest):
+    # Fragmentos autónomos: inicio con respuesta y capítulos completos + CTA.
+    offsets=ep['chapter_offsets']; last=offsets[-1]
+    if last['stage']!='cta': raise RuntimeError('Falta cierre del video')
+    cta_duration=last['end']-last['start']; cut=0.0
+    for s in offsets[:-1]:
+        if s['end']+cta_duration<=limit-1: cut=s['end']
+        else: break
+    if cut<offsets[1]['end']-0.01: raise RuntimeError('No cabe una respuesta completa en versión corta')
+    vf=f'[0:v]trim=end={cut:.6f},setpts=PTS-STARTPTS[v0];[0:a]atrim=end={cut:.6f},asetpts=PTS-STARTPTS[a0];[0:v]trim=start={last["start"]:.6f},setpts=PTS-STARTPTS[v1];[0:a]atrim=start={last["start"]:.6f},asetpts=PTS-STARTPTS[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]'
+    ffmpeg(['-filter_complex_threads','1','-i',movie,'-filter_complex',vf,'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','veryfast','-crf','23','-maxrate','2M','-bufsize','4M','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',dest])
+    if not 3<=_duration(dest)<=limit: raise RuntimeError('Duración de versión corta inválida')
+    return dest
+
+
+def fb_publish_long(page,token,movie,caption,title,cover=None):
+    # /videos para el MP4 de 4–5 minutos. No reenviar automáticamente a /video_reels
+    # en caso de respuesta ambigua: podría haber sido aceptado por Meta.
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        fh=stack.enter_context(movie.open('rb')); files={'source':(movie.name,fh,'video/mp4')}
+        if cover and cover.is_file(): files['thumb']=(cover.name,stack.enter_context(cover.open('rb')),'image/jpeg')
+        r=requests.post(f'https://graph-video.facebook.com/{GRAPH_VERSION}/{page}/videos',headers={'Authorization':'Bearer '+token},data={'description':caption[:5000],'title':title[:200],'published':'true'},files=files,timeout=(30,300),allow_redirects=False)
+    try: data=r.json()
+    except ValueError: raise RuntimeError('Facebook video largo: respuesta no JSON; revisar página')
+    if not r.ok or data.get('error'): raise RuntimeError('Facebook video largo: '+safe_error(data))
+    video_id=str(data.get('id') or data.get('video_id') or '')
+    if not video_id.isdigit(): raise RuntimeError('Facebook video largo: ID no confirmado')
+    return video_id
+
+# === FIN V8 ===
+
+
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V7')
+    p=argparse.ArgumentParser(description='SISMONAUTA V8 — microdocumentales 4–5 minutos')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
