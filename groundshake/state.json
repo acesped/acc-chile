@@ -4348,6 +4348,16 @@
       "facebook_feed_id": "1226840013129728",
       "youtube_video": "publicado",
       "youtube_video_id": "GUAt5u5S7RI"
+    },
+    "sismos-38156bfb1a0e": {
+      "topic": "ambiental:ciclos_elementos:mecanismo",
+      "topic_key": "ciclos_elementos",
+      "title": "¿Cómo viajan los elementos entre aire, agua y seres vivos?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 263.7,
+      "editorial_version": "9.10",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-16T18:31:55.406639+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
