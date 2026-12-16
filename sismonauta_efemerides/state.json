@@ -298,7 +298,8 @@
         "facebook": {
           "attempt_id": "6e499af3990d4f20b6176a882141b443",
           "attempted_at": "2026-12-16T06:37:54.455363+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1188609660380931",
+          "status": "published"
         },
         "facebook_feed": {
           "status": "pending"
