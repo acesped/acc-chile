@@ -4397,7 +4397,7 @@
       "duration_seconds": 270.433,
       "editorial_version": "9.13",
       "facebook_feed": "publicado",
-      "updated_at": "2026-12-16T20:35:29.402686+00:00",
+      "updated_at": "2026-12-16T20:35:38.849334+00:00",
       "facebook_feed_id": "4754539651459977",
       "youtube_video": "publicado",
       "youtube_video_id": "ACB4JiUjMmI",
@@ -4407,7 +4407,8 @@
       "youtube_thumbnail_id": "ACB4JiUjMmI",
       "story": "publicado",
       "story_id": "17929566969449403",
-      "facebook_story": "enviando"
+      "facebook_story": "publicado",
+      "facebook_story_id": "1716188566800771"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
