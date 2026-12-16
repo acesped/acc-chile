@@ -2414,6 +2414,19 @@
       "editorial_version": "7.0",
       "time": "2026-12-15T12:37:43.546025+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-38156bfb1a0e",
+      "topic": "ambiental:ciclos_elementos:mecanismo",
+      "topic_key": "ciclos_elementos",
+      "title": "¿Cómo viajan los elementos entre aire, agua y seres vivos?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 263.7,
+      "editorial_version": "9.10",
+      "time": "2026-12-16T18:31:53.723524+00:00",
+      "status": "publicado"
     }
   ]
 }
