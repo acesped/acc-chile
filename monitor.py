@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V9.13 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9.14 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -1854,20 +1854,32 @@ def _gh_read_retry(gh,path):
             log('GITHUB: lectura temporalmente fallida',safe_error(exc),'reintento',attempt+1)
             time.sleep(2**attempt)
 
+def _gh_retriable_write(exc):
+    # 409 puede indicar que avanzó la rama por OTRO archivo.
+    # Solo se reintenta después de verificar el archivo objetivo.
+    return _gh_transient(exc) or _http_status(exc)==409
+
 def _gh_write_verified(gh,path,data,sha=None):
     # No repetir una escritura ambigua hasta comprobar su resultado remoto.
-    for attempt in range(3):
+    attempts=min(8,_seconds_env('SISMONAUTA_GH_WRITE_ATTEMPTS',5))
+    for attempt in range(attempts):
         try: return gh.write(path,data,sha)
         except Exception as exc:
-            if not (_gh_transient(exc) or _http_status(exc) in (409,422)): raise
+            if not (_gh_retriable_write(exc) or _http_status(exc)==422): raise
             log('GITHUB: escritura no confirmada',path,safe_error(exc),'comprobando remoto')
             old,current=_gh_read_retry(gh,path)
-            if old==data:
+            if old==data and current:
                 log('GITHUB: escritura confirmada por lectura posterior',path)
                 return {'content':{'sha':current},'commit':{}}
-            if current!=sha: raise RuntimeError('GitHub: conflicto de versión; no se sobrescribirá '+path) from exc
-            if not _gh_transient(exc) or attempt==2: raise
-            time.sleep(2**attempt)
+            # Solo repetir si sigue ausente para una creación, o el SHA
+            # del archivo que se actualizaba sigue siendo el mismo.
+            unchanged=(old is None and current is None) if sha is None else (old is not None and current==sha)
+            if not unchanged:
+                raise RuntimeError('GitHub: conflicto de versión; no se sobrescribirá '+path) from exc
+            if not _gh_retriable_write(exc) or attempt==attempts-1: raise
+            delay=min(30,2**(attempt+1))+RNG.uniform(0,1)
+            log('GITHUB: archivo objetivo sin cambios; reintento seguro',attempt+2,'de',attempts,'en',round(delay,1),'s')
+            time.sleep(delay)
 
 def _host_instagram_media(gh,target,eid,d):
     data=target.read_bytes(); digest=hashlib.sha256(data).hexdigest()
@@ -2120,7 +2132,7 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
                 log('GITHUB: alojando',transport.name,transport.stat().st_size,'bytes')
                 url=_host_instagram_media(gh,transport,eid,d)
             except Exception as e:
-                if _gh_transient(e) and transport is not None and transport.stat().st_size>8_000_000:
+                if _gh_retriable_write(e) and transport is not None and transport.stat().st_size>8_000_000:
                     log('INSTAGRAM: reintentando alojamiento con copia de hasta 8 MB')
                     try:
                         transport=_instagram_transport(target,Path(out_dir or movie.parent)/(eid+'_'+d+'_ig_light.mp4'),max_bytes=8_000_000)
@@ -3775,7 +3787,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.13 — monografías con una fotografía temática y recuperación YouTube')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.14 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube','youtube-short','test-photos'): p.add_argument('--'+name,action='store_true')
     p.add_argument('--repair-youtube-thumbnail',default='',metavar='VIDEO_ID')
@@ -4442,7 +4454,7 @@ def test_discovery():
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 # === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
-RETENTION_VERSION='9.13'
+RETENTION_VERSION='9.14'
 # Las alternativas describen objetos fotografiables, no etiquetas genéricas.
 # Para temas abstractos se exige una representación física claramente pertinente.
 _SINGLE_RULES={
@@ -25379,6 +25391,62 @@ def test_discovery():
             h['items'].append(dict(episode_id=ep['episode_id'],topic=ep['id'],topic_key=key,title=ep['title'],status='publicado'))
         assert {i['topic_key'] for i in h['items']}==set(_OFFLINE_PHOTOS)
     log('PRUEBAS V9.13 APROBADAS: cuatro paquetes locales completos, fotografía real única, integridad, duración, créditos y antiduplicados; sin IA ni descarga visual')
+
+
+# === V9.14: RECUPERACIÓN SEGURA DE CONFLICTOS DE RAMA GITHUB ===
+_v913_tests=test_discovery
+def test_discovery():
+    _v913_tests()
+    from unittest.mock import Mock,patch
+    payload=b'video-original'
+    conflict=GithubHTTPError(409,'is at 009b1e97 but expected fdd43d99')
+    good={'content':{'sha':'new'},'commit':{'sha':'commit-new'}}
+    with patch.dict(os.environ,{'SISMONAUTA_GH_WRITE_ATTEMPTS':'5'}),patch(__name__+'.time.sleep') as sleep:
+        # La rama avanzó pero el MP4 todavía no existe: reintentar con
+        # el mismo nombre y bytes, sin crear un archivo alternativo.
+        gh=Mock(); gh.write.side_effect=[conflict,conflict,good]; gh.read.return_value=(None,None)
+        assert _gh_write_verified(gh,'episode.mp4',payload)==good
+        assert gh.write.call_count==3 and gh.read.call_count==2
+        assert all(c.args==('episode.mp4',payload,None) for c in gh.write.call_args_list)
+        assert sleep.call_count==2
+        # El archivo de estado no cambió, aunque sí la referencia de rama.
+        gh=Mock(); gh.write.side_effect=[conflict,good]; gh.read.return_value=(b'old','old-sha')
+        assert _gh_write_verified(gh,STATE_PATH,payload,'old-sha')==good
+        assert gh.write.call_count==2
+        # Si la primera operación prosperó, verificar y no repetir.
+        gh=Mock(); gh.write.side_effect=conflict; gh.read.return_value=(payload,'server-sha')
+        assert _gh_write_verified(gh,'episode.mp4',payload)['content']['sha']=='server-sha'
+        assert gh.write.call_count==1
+        # Si alguien creó o modificó el objetivo con otros bytes, detener.
+        for sha in (None,'old-sha'):
+            gh=Mock(); gh.write.side_effect=conflict; gh.read.return_value=(b'foreign','other-sha')
+            try: _gh_write_verified(gh,'episode.mp4',payload,sha)
+            except RuntimeError as exc: assert 'conflicto de versión' in str(exc)
+            else: raise AssertionError('Sobrescritura insegura')
+            assert gh.write.call_count==1
+        gh=Mock(); gh.write.side_effect=conflict; gh.read.return_value=(None,None)
+        try: _gh_write_verified(gh,'episode.mp4',payload)
+        except GithubHTTPError as exc: assert exc.status==409
+        else: raise AssertionError('Presupuesto de reintentos no aplicado')
+        assert gh.write.call_count==5
+        # 422 no se reintenta a ciegas: puede ser error permanente.
+        gh=Mock(); gh.write.side_effect=GithubHTTPError(422,'validation'); gh.read.return_value=(None,None)
+        try: _gh_write_verified(gh,'episode.mp4',payload)
+        except GithubHTTPError as exc: assert exc.status==422
+        else: raise AssertionError('422 no debe repetirse')
+        assert gh.write.call_count==1
+        # Integración: alojamiento del MP4 con conflicto de rama y recuperación.
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp)/'test.mp4'; target.write_bytes(payload)
+            gh=Mock(); gh.repo='example/repo'; gh.branch='main'
+            gh.read.return_value=(None,None); gh.write.side_effect=[conflict,good]
+            response=Mock(); response.__enter__=Mock(return_value=response); response.__exit__=Mock(return_value=False)
+            response.iter_content.return_value=[payload]
+            with patch(__name__+'.requests.get',return_value=response):
+                url=_host_instagram_media(gh,target,'sismos-123456789abc','reel')
+            assert '/commit-new/' in url and url.endswith('.mp4')
+            assert gh.write.call_count==2 and gh.read.call_count==2
+    log('PRUEBAS V9.14 APROBADAS: HTTP 409 recuperable, SHA preservado, contenido ajeno protegido, límite de reintentos y alojamiento verificado')
 
 _RUN_DEADLINE=0.0
 class WorkflowTerminated(BaseException): pass
