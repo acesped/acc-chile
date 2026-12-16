@@ -2242,6 +2242,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261216_0000033.jpg"
+    },
+    "emsc_20261216_0000096": {
+      "magnitude": 4.0,
+      "place": "ECUADOR",
+      "time": "2026-12-16T08:57:39.500000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261216_0000096.jpg"
     }
   }
 }
