@@ -2227,9 +2227,11 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "acd7c83f109542e58b622995093a7a51",
-          "attempted_at": "2026-12-16T03:05:58.265386+00:00"
+          "attempted_at": "2026-12-16T03:05:58.265386+00:00",
+          "id": "18174289024467971",
+          "published_at": "2026-12-16T03:06:13.597929+00:00"
         },
         "facebook_feed": {
           "status": "pending"
