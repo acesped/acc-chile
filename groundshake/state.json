@@ -4388,6 +4388,16 @@
       "story_id": "18137479000771414",
       "facebook_story": "publicado",
       "facebook_story_id": "1839796647287186"
+    },
+    "sismos-c2c15c5eeef7": {
+      "topic": "planetaria:meteoritos:mecanismo",
+      "topic_key": "meteoritos",
+      "title": "¿Cómo deja un impacto una cicatriz geológica?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "9.13",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-16T20:30:26.700107+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
