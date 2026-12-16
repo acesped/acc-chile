@@ -2440,6 +2440,19 @@
       "editorial_version": "9.10",
       "time": "2026-12-16T18:58:05.759479+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-c2c15c5eeef7",
+      "topic": "planetaria:meteoritos:mecanismo",
+      "topic_key": "meteoritos",
+      "title": "¿Cómo deja un impacto una cicatriz geológica?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "9.13",
+      "time": "2026-12-16T20:30:25.660951+00:00",
+      "status": "publicado"
     }
   ]
 }
