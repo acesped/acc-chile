@@ -4331,8 +4331,9 @@
       "duration_seconds": 270.5,
       "editorial_version": "9.8",
       "facebook_feed": "publicado",
-      "updated_at": "2026-12-16T16:00:40.563926+00:00",
-      "facebook_feed_id": "1512513775278478"
+      "updated_at": "2026-12-16T16:03:05.028760+00:00",
+      "facebook_feed_id": "1512513775278478",
+      "youtube_video": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
