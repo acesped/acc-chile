@@ -4357,11 +4357,12 @@
       "duration_seconds": 263.7,
       "editorial_version": "9.10",
       "facebook_feed": "publicado",
-      "updated_at": "2026-12-16T18:36:36.200239+00:00",
+      "updated_at": "2026-12-16T18:36:39.892518+00:00",
       "facebook_feed_id": "1735889937880541",
       "reel": "publicado",
       "reel_id": "17995369032109014",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "wQ9bbNktUgc"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
