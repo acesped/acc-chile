@@ -301,6 +301,39 @@
         }
       }
     },
+    "4b6edba34a79d704153b": {
+      "article": {
+        "category": "oceanos",
+        "date": "2026-12-14T19:08:48+00:00",
+        "description": "El VIIRS (Visible Infrared Imaging Radiometer Suite) en el satélite NOAA-20 captur",
+        "explanation": "Ciclones tropicales gemelos giran a ambos lados del ecuador sobre el océano Índico en esta imagen adquirida por el VIIRS (Visible Infrared Imaging Radiometer Suite) en el satélite NOAA-20 el 10 de diciembre de 2026. NASA El VIIRS (Visible Infrared Imaging Radiometer Suite) en el satélite NOAA-20 capturó esta imagen el 10 de diciembre de 2026. En ella, dos ciclones tropicales se agitan uno al lado del otro como imágenes casi espejo sobre el océano Índico. Kaani, al norte del ecuador, giró en sentido antihorario, mientras que Bertrand, al sur de la línea imaginaria, giró en sentido horario. Crédito del texto: NASA/Kathryn Hansen Crédito de la imagen: NASA/Michala Garrison",
+        "id": "4b6edba34a79d704153b",
+        "image_headline": "El satélite NOAA-20 capturó dos ciclones tropicales girando en direcciones opuestas en el Océano Índico.",
+        "lang": "en",
+        "original_title": "Cyclones Spinning in Opposite Directions",
+        "search_category": "direct",
+        "source": "NASA Tierra",
+        "source_body": "Twin tropical cyclones swirl on either side of the equator over the Indian Ocean in this image acquired by the VIIRS (Visible Infrared Imaging Radiometer Suite) on the NOAA-20 satellite on December 10, 2026. NASA The VIIRS (Visible Infrared Imaging Radiometer Suite) on the NOAA-20 satellite captured this image on December 10, 2026. In it, two tropical cyclones churned side by side as near-mirror images over the Indian Ocean. Kaani, north of the equator, turned counterclockwise, while Bertrand, south of the imaginary line, spun clockwise. Learn more. Text credit: NASA/Kathryn Hansen Image credit: NASA/Michala Garrison",
+        "title": "Ciclones girando en direcciones opuestas",
+        "url": "https://www.nasa.gov/image-article/cyclones-spinning-in-opposite-directions/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIAS DEL OCÉANO\n\nEl satélite NOAA-20 capturó dos ciclones tropicales girando en direcciones opuestas en el Océano Índico.\n\nCiclones tropicales gemelos giran a ambos lados del ecuador sobre el océano Índico en esta imagen adquirida por el VIIRS (Visible Infrared Imaging Radiometer Suite) en el satélite NOAA-20 el 10 de diciembre de 2026. NASA El VIIRS (Visible Infrared Imaging Radiometer Suite) en el satélite NOAA-20 capturó esta imagen el 10 de diciembre de 2026. En ella, dos ciclones tropicales se agitan uno al lado del otro como imágenes casi espejo sobre el océano Índico. Kaani, al norte del ecuador, giró en sentido antihorario, mientras que Bertrand, al sur de la línea imaginaria, giró en sentido horario. Crédito del texto: NASA/Kathryn Hansen Crédito de la imagen: NASA/Michala Garrison\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Oceanos #Oceanografia #Tsunamis #CienciaDelMar",
+      "image": {
+        "generated": true,
+        "license": "Obra original",
+        "title": "Arte original SISMONAUTA",
+        "url": ""
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/4b6edba34a79d704153b.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "4c8ceb4b1e89b5d46c28": {
       "article": {
         "category": "meteorologia",
