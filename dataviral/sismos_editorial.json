@@ -2453,6 +2453,19 @@
       "editorial_version": "9.13",
       "time": "2026-12-16T20:30:25.660951+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a22b9bb1ec95",
+      "topic": "recursos:geotermia:mecanismo",
+      "topic_key": "geotermia",
+      "title": "¿Podemos obtener electricidad del calor terrestre?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "9.14",
+      "time": "2026-12-16T20:56:58.443918+00:00",
+      "status": "publicado"
     }
   ]
 }
