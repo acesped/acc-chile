@@ -804,7 +804,8 @@
           "status": "pending"
         },
         "instagram": {
-          "status": "pending"
+          "started_at": "2026-12-16T19:02:13.056920+00:00",
+          "status": "uncertain"
         }
       }
     },
