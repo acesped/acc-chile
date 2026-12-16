@@ -296,7 +296,9 @@
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/8689b17f1c30635af6973a91d3b877e3d0ad9ce1/sismonauta_efemerides/images/2026-12-16_3661cd610d2115d3da.jpg",
       "targets": {
         "facebook": {
-          "status": "pending"
+          "attempt_id": "6e499af3990d4f20b6176a882141b443",
+          "attempted_at": "2026-12-16T06:37:54.455363+00:00",
+          "status": "uncertain"
         },
         "facebook_feed": {
           "status": "pending"
