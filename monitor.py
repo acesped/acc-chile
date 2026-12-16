@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V9 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9.6 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -24,6 +24,7 @@ def safe_error(e):
     s=str(e)
     for k in ('GH_TOKEN','INSTAGRAM_TOKEN','FACEBOOK_PAGE_TOKEN','GEMINI_API_KEY','OPENROUTER_API_KEY','GROQ_API_KEY','YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN'):
         if os.getenv(k): s=s.replace(os.environ[k],'***')
+    s=re.sub(r'https://(?:www\.googleapis\.com|youtube\.googleapis\.com)/upload/[^\s\"\']+', '[URL de sesión YouTube oculta]', s)
     return s[:350]
 def ffmpeg(args):
     r=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*map(str,args)],capture_output=True,text=True)
@@ -208,33 +209,61 @@ def soundtrack(path,secs=45,sr=22050):
 
 YOUTUBE_API='https://www.googleapis.com/youtube/v3'; YOUTUBE_UPLOAD='https://www.googleapis.com/upload/youtube/v3/videos'
 class YouTubeUploadLimit(RuntimeError): pass
+class YouTubeInitError(RuntimeError): pass
 def youtube_is_upload_limit(status_code,response_text):
     return status_code in (400,403,429) and ('uploadlimitexceeded' in response_text.lower() or 'exceeded the number of videos they may upload' in response_text.lower())
 def youtube_cooldown_active(state):
-    try: return datetime.fromisoformat(state.get('youtube_upload_retry_after','').replace('Z','+00:00'))>datetime.now(timezone.utc)
+    try: return datetime.fromisoformat(str(state.get('youtube_upload_retry_after') or '').replace('Z','+00:00'))>datetime.now(timezone.utc)
     except (ValueError,TypeError): return False
 def youtube_check_error(r,context):
     if youtube_is_upload_limit(r.status_code,r.text): raise YouTubeUploadLimit('YouTube: límite de carga')
     raise RuntimeError(f'YouTube {context} HTTP {r.status_code}: '+safe_error(r.text))
 def yt_token():
-    r=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30); r.raise_for_status(); return r.json()['access_token']
+    missing=[k for k in ('YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN') if not os.getenv(k,'').strip()]
+    if missing: raise RuntimeError('YouTube OAuth: faltan secretos '+', '.join(missing))
+    log('YOUTUBE: solicitando token OAuth')
+    r=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30)
+    if not r.ok: youtube_check_error(r,'OAuth')
+    token=r.json().get('access_token')
+    if not isinstance(token,str) or not token.strip(): raise RuntimeError('YouTube OAuth: respuesta sin access_token')
+    log('YOUTUBE: OAuth correcto')
+    return token
 def yt_verify_channel(token):
-    r=requests.get(YOUTUBE_API+'/channels',headers={'Authorization':'Bearer '+token},params={'part':'snippet','mine':'true','maxResults':10},timeout=40); r.raise_for_status()
-    if not any(x['id']==os.environ['YT_CHANNEL_ID'] for x in r.json().get('items',[])): raise RuntimeError('YouTube: canal incorrecto')
+    expected=os.getenv('YT_CHANNEL_ID','').strip()
+    if not expected: raise RuntimeError('YouTube: falta YT_CHANNEL_ID')
+    r=requests.get(YOUTUBE_API+'/channels',headers={'Authorization':'Bearer '+token},params={'part':'snippet','mine':'true','maxResults':10},timeout=40)
+    if not r.ok: youtube_check_error(r,'verificación del canal')
+    matches=[x for x in r.json().get('items',[]) if x.get('id')==expected]
+    if len(matches)!=1: raise RuntimeError('YouTube: canal OAuth no coincide con YT_CHANNEL_ID')
+    log('YOUTUBE CANAL VALIDADO:',expected,matches[0].get('snippet',{}).get('title',''))
 def yt_privacy():
-    p=os.getenv('YT_PRIVACY','private').lower()
+    p=os.getenv('YT_PRIVACY','private').strip().lower()
     if p not in ('public','private','unlisted'): raise RuntimeError('YT_PRIVACY inválido')
     return p
+def yt_preflight():
+    privacy=yt_privacy()
+    token=yt_token(); yt_verify_channel(token)
+    log('YOUTUBE: privacidad solicitada:',privacy)
+    if privacy!='public': log('YOUTUBE ADVERTENCIA: el video no se solicita como público; configure YT_PRIVACY=public si corresponde')
+    return token
+
 def yt_wide_video(vertical,dest):
     vf='[0:v]split=2[back][front];[back]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=30:10,eq=brightness=-0.16[bg];[front]scale=-2:720[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[out]'
     ffmpeg(['-filter_complex_threads','1','-i',vertical,'-filter_complex',vf,'-map','[out]','-map','0:a:0','-c:v','libx264','-preset','veryfast','-crf','23','-c:a','aac','-movflags','+faststart',dest]); return dest
 def yt_upload(movie,title,description,token,kind):
-    size=movie.stat().st_size; headers={'Authorization':'Bearer '+token}
+    size=movie.stat().st_size
+    if size<=0: raise RuntimeError('YouTube: MP4 vacío')
+    log('YOUTUBE: iniciando subida',kind,size,'bytes')
+    headers={'Authorization':'Bearer '+token}
     metadata={'snippet':{'title':clean(title)[:100],'description':(description+'\n\n'+('#Shorts' if kind=='short' else '#Sismonauta'))[:5000],'categoryId':'27','defaultLanguage':'es','tags':['Sismonauta','Sismos','Sismología','Geología','Ciencia']},'status':{'privacyStatus':yt_privacy(),'selfDeclaredMadeForKids':False}}
-    r=requests.post(YOUTUBE_UPLOAD,params={'uploadType':'resumable','part':'snippet,status'},headers={**headers,'X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(size)},json=metadata,timeout=45,allow_redirects=False)
-    if not r.ok: youtube_check_error(r,'inicio')
-    session=r.headers.get('Location',''); parsed=urllib.parse.urlparse(session)
-    if parsed.scheme!='https' or parsed.hostname not in ('www.googleapis.com','youtube.googleapis.com'): raise RuntimeError('URL de sesión inesperada')
+    # En el inicio todavía no se transmite el MP4. Si falla, no hay video cargado.
+    try:
+        r=requests.post(YOUTUBE_UPLOAD,params={'uploadType':'resumable','part':'snippet,status'},headers={**headers,'X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(size)},json=metadata,timeout=45,allow_redirects=False)
+        if not r.ok: youtube_check_error(r,'inicio')
+        session=r.headers.get('Location',''); parsed=urllib.parse.urlparse(session)
+        if parsed.scheme!='https' or parsed.hostname not in ('www.googleapis.com','youtube.googleapis.com'): raise RuntimeError('URL de sesión inesperada')
+    except YouTubeUploadLimit: raise
+    except Exception as e: raise YouTubeInitError(safe_error(e)) from e
     offset=0; retries=0
     with movie.open('rb') as fh:
         while offset<size:
@@ -247,7 +276,8 @@ def yt_upload(movie,title,description,token,kind):
                     raise RuntimeError('YouTube sin ID válido')
                 if r.status_code==308:
                     m=re.fullmatch(r'bytes=0-(\d+)',r.headers.get('Range','')); new=int(m[1])+1 if m else 0
-                    if offset<new<=size: offset=new; retries=0; continue
+                    if offset<new<=size:
+                        offset=new; retries=0; log('YOUTUBE CARGA:',kind,f'{offset/size:.0%}'); continue
                 elif r.status_code not in (429,500,502,503,504): youtube_check_error(r,'carga')
             except (requests.Timeout,requests.ConnectionError): pass
             retries+=1
@@ -337,19 +367,86 @@ def _instagram_transport(target,dest):
     dest.unlink(missing_ok=True)
     raise RuntimeError('Instagram: no se logró comprimir el MP4 dentro del presupuesto sin alterar duración')
 
-def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True):
+def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir,save):
+    """No retry of sending/uncertain destinations; independently process each format."""
+    names=('youtube_video','youtube_short')
+    pending=[]
+    def warning(d,message):
+        receipt[d+'_warning']=message; receipt['youtube_warning']=message
+        write_json(receipt_path,receipt); log('YOUTUBE ADVERTENCIA:',d,message)
+    for d in names:
+        status=row.get(d)
+        if status=='publicado':
+            mid=str(row.get(d+'_id') or '')
+            if not re.fullmatch(r'[A-Za-z0-9_-]{11}',mid):
+                raise RuntimeError(d+': marcado publicado sin ID válido; revisar estado')
+            receipt.update({d+'_id':mid,d+'_published':True,d+'_uploaded':True,d+'_url':'https://www.youtube.com/watch?v='+mid})
+        elif status not in (None,'aplazado'):
+            warning(d,'Estado anterior '+str(status)+'; comprobar YouTube Studio antes de reintentar este formato')
+        else: pending.append(d)
+    write_json(receipt_path,receipt)
+    if not pending: return
+    if youtube_cooldown_active(state):
+        for d in pending: warning(d,'Límite de carga: aplazado hasta '+str(state['youtube_upload_retry_after']))
+        return
+    try: token=yt_preflight()
+    except Exception as e:
+        for d in pending: warning(d,safe_error(e))
+        return
+    caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
+    eid=ep['episode_id']
+    for d in pending:
+        log('YOUTUBE: preparando',d)
+        try:
+            if d=='youtube_short':
+                target=_make_excerpt(ep,movie,179,Path(out_dir)/(eid+'_youtube_short.mp4'))
+            else:
+                target=yt_wide_video(movie,Path(out_dir)/(eid+'_youtube_16x9.mp4'))
+            log('YOUTUBE MP4:',d,round(_duration(target),2),'s',target.stat().st_size,'bytes')
+        except Exception as e:
+            warning(d,'Conversión local fallida; no se inició subida: '+safe_error(e))
+            continue
+        save(d,'enviando')
+        try:
+            mid=yt_upload(target,ep['title'],caption,token,'short' if d=='youtube_short' else 'video')
+        except YouTubeUploadLimit:
+            state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=24)).isoformat()
+            save(d,'aplazado')
+            warning(d,'Límite de carga confirmado; aplazado hasta '+state['youtube_upload_retry_after'])
+            break
+        except YouTubeInitError as e:
+            save(d,'aplazado')
+            warning(d,'Inicio rechazado, sin cargar MP4: '+safe_error(e))
+            continue
+        except Exception as e:
+            save(d,'incierto')
+            warning(d,'Subida sin confirmación: '+safe_error(e)+'; revisar Studio antes de reenviar')
+            continue
+        except BaseException:
+            save(d,'incierto'); raise
+        save(d,'publicado',mid)
+        receipt.update({d+'_uploaded':True,d+'_url':'https://www.youtube.com/watch?v='+mid,d+'_requested_privacy':yt_privacy()})
+        write_json(receipt_path,receipt)
+        log('YOUTUBE CONFIRMADO:',d,mid,receipt[d+'_url'])
+
+def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True,youtube_only=False):
     if not auto and approval!=ep['episode_id']: raise RuntimeError('Se requiere --approved-id')
     if auto and not ep.get('base_verified'): raise RuntimeError('Sin base editorial')
     if not ep.get('image_credits') or not all(license_accepted(c.get('license')) for c in ep['image_credits']): raise RuntimeError('Sin licencia CC0/PD')
-    verify_instagram_account(); user=os.environ['INSTAGRAM_USER_ID']; token=os.environ['INSTAGRAM_TOKEN']; fb=verify_facebook_page() if facebook else None
-    gh=Github(); gh.assert_public(); raw,sha=gh.read(STATE_PATH); state=json.loads(raw) if raw else {'schema':1,'episodes':{}}; items=state.setdefault('episodes',{}); eid=ep['episode_id']; row=items.setdefault(eid,{})
+    user=token=fb=None
+    if not youtube_only:
+        verify_instagram_account(); user=os.environ['INSTAGRAM_USER_ID']; token=os.environ['INSTAGRAM_TOKEN']; fb=verify_facebook_page() if facebook else None
+    gh=Github()
+    if not youtube_only: gh.assert_public()
+    raw,sha=gh.read(STATE_PATH); state=json.loads(raw) if raw else {'schema':1,'episodes':{}}; items=state.setdefault('episodes',{}); eid=ep['episode_id']; row=items.setdefault(eid,{})
     if row.get('topic') not in (None,ep['id']): raise RuntimeError('Colisión de episodio')
     _,used,_=_retention_used({'items':[]},{'episodes':{k:v for k,v in items.items() if k!=eid}})
     if ep['topic_key'] in used: raise RuntimeError('Tema ya publicado')
     row.update(topic=ep['id'],topic_key=ep['topic_key'],title=ep['title'],hook_style=ep.get('hook_style',''),duration_seconds=ep.get('duration_seconds'),editorial_version=RETENTION_VERSION)
     _check_long_duration(_duration(movie))
     dest=(['facebook_feed'] if facebook else [])+['reel']+(['story'] if story else [])+(['facebook_story'] if facebook and story else [])
-    if facebook and row.get('facebook_reel') in BLOCKED:
+    if youtube_only: dest=[]
+    if not youtube_only and facebook and row.get('facebook_reel') in BLOCKED:
         raise RuntimeError('Existe publicación Reel anterior para el episodio; revisar antes de publicar video largo')
     receipt_path=Path(out_dir or movie.parent)/'publicacion_confirmada.json'; receipt={'account':ACCOUNT,'episode_id':eid}; caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
     if len(caption)>2200: raise RuntimeError('Descripción demasiado larga')
@@ -377,7 +474,15 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         url=f'https://raw.githubusercontent.com/{gh.repo}/{commit}/{remote}'; r=requests.get(url,timeout=90); r.raise_for_status()
         if hashlib.sha256(r.content).digest()!=hashlib.sha256(data).digest(): raise RuntimeError('URL MP4 incorrecta')
         return url
+    youtube_attempted=False
+    def run_youtube():
+        nonlocal youtube_attempted
+        youtube_attempted=True
+        _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir or movie.parent,save)
     for d in dest:
+        # Priorizar los videos principales; las historias se procesan al final.
+        if youtube and not youtube_attempted and d in ('story','facebook_story'):
+            run_youtube()
         if row.get(d) is not None: continue
         if d in ('story','facebook_story') and story_movie is None:
             try: story_movie=_make_excerpt(ep,movie,59,Path(out_dir or movie.parent)/(eid+'_story.mp4'))
@@ -402,32 +507,15 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
             save(d,'incierto'); receipt[d+'_warning']=safe_error(e); write_json(receipt_path,receipt); log(d,'INCIERTO:',safe_error(e)); continue
         except BaseException: save(d,'incierto'); raise
         save(d,'publicado',mid); log(d,'CONFIRMADO:',mid)
-    if youtube:
-        try:
-            names=('youtube_video','youtube_short')
-            for d in names:
-                if row.get(d)=='publicado' and row.get(d+'_id'):
-                    receipt[d+'_id']=row[d+'_id']; receipt[d+'_published']=True; receipt[d+'_uploaded']=True
-            write_json(receipt_path,receipt)
-            if youtube_cooldown_active(state): raise RuntimeError('YouTube aplazado hasta '+state['youtube_upload_retry_after'])
-            if any(row.get(d) not in (None,'publicado','aplazado') for d in names): raise RuntimeError('YouTube: estado incierto; revisar Studio')
-            if any(row.get(d)!='publicado' for d in names):
-                yt=yt_token(); yt_verify_channel(yt); yt_privacy()
-                for d in names:
-                    if row.get(d)=='publicado': continue
-                    target=_make_excerpt(ep,movie,179,Path(out_dir or movie.parent)/(eid+'_youtube_short.mp4')) if d=='youtube_short' else yt_wide_video(movie,Path(out_dir or movie.parent)/(eid+'_youtube_16x9.mp4'))
-                    save(d,'enviando')
-                    try: mid=yt_upload(target,ep['title'],caption,yt,'short' if d=='youtube_short' else 'video')
-                    except YouTubeUploadLimit:
-                        state['youtube_upload_retry_after']=(datetime.now(timezone.utc)+timedelta(hours=24)).isoformat(); save(d,'aplazado'); raise
-                    except BaseException: save(d,'incierto'); raise
-                    save(d,'publicado',mid); receipt[d+'_uploaded']=True; receipt[d+'_url']='https://www.youtube.com/watch?v='+mid; write_json(receipt_path,receipt)
-        except Exception as e: receipt['youtube_warning']=safe_error(e); write_json(receipt_path,receipt); log('YouTube omitido:',safe_error(e))
+    if youtube and not youtube_attempted:
+        run_youtube()
     requested=dest+(['youtube_video','youtube_short'] if youtube else [])
     receipt['pending_destinations']=[d for d in requested if row.get(d)!='publicado']
     receipt['confirmed_destinations']=[d for d in requested if row.get(d)=='publicado']
     receipt['status']='not_published' if not receipt['confirmed_destinations'] else ('partial' if receipt['pending_destinations'] else 'published')
     log('DESTINOS CONFIRMADOS:',receipt['confirmed_destinations'],'PENDIENTES:',receipt['pending_destinations'])
+    if any(d.startswith('youtube_') for d in receipt['pending_destinations']):
+        log('::warning::YouTube tiene destinos pendientes. Revisar publicacion_confirmada.json y el log YOUTUBE.')
     write_json(receipt_path,receipt)
     return receipt
 
@@ -1149,7 +1237,8 @@ def _check_long_duration(value):
 
 
 def _prepare_audio(scenes,folder,voice):
-    from mutagen.mp3 import MP3
+    if voice:
+        from mutagen.mp3 import MP3
     prepared=[]
     for i,scene in enumerate(scenes):
         events=[]; path=None
@@ -2047,13 +2136,16 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.5 — monografías con una fotografía temática')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.6 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
-    for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery'): p.add_argument('--'+name,action='store_true')
+    for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
     if a.no_ai: os.environ['DISCOVERY_USE_AI']='false'
     if a.retention_csv: os.environ['SISMONAUTA_RETENTION_CSV']=a.retention_csv
     if a.test_discovery: test_discovery(); return 0
+    if a.test_youtube: yt_preflight(); log('YOUTUBE: diagnóstico OAuth/canal correcto; no se subió ningún video'); return 0
+    if a.youtube_only and (not a.resume_episode or not a.publish or a.no_youtube): raise RuntimeError('--youtube-only requiere --publish --resume-episode --approved-id y no admite --no-youtube')
+    if a.require_youtube and (not a.publish or a.no_youtube): raise RuntimeError('--require-youtube requiere publicar en YouTube')
     if a.list:
         for f in FACT_BANK: log(f[0],f[1],RETENTION_EDITORIAL[f[1]][0], 'MONOGRAFÍA LOCAL' if f[1] in MONOGRAPHS else 'MONOGRAFÍA IA BAJO DEMANDA')
         return 0
@@ -2072,7 +2164,7 @@ def main():
         except Exception as e:
             if a.publish: raise
             log('Historial remoto no disponible:',safe_error(e))
-    if a.publish:
+    if a.publish and not a.youtube_only:
         log('VALIDANDO CUENTAS META')
         verify_instagram_account()
         if not a.no_facebook: verify_facebook_page()
@@ -2127,8 +2219,8 @@ def main():
     if not any(x.get('episode_id')==eid for x in history['items']): history['items'].append(record)
     write_json(hp,history)
     if a.publish:
-        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube)
-        status='publicado' if receipt['confirmed_destinations'] else 'preparado'
+        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube,a.youtube_only)
+        status='publicado' if receipt['confirmed_destinations'] or any(state.get('episodes',{}).get(eid,{}).get(d)=='publicado' for d in DESTINATIONS) else 'preparado'
         for x in history['items']:
             if x.get('episode_id')==eid: x.update(record,status=status)
         write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
@@ -2137,7 +2229,7 @@ def main():
     if a.publish and not receipt['confirmed_destinations']:
         log('ERROR: ningún destino confirmó publicación; revisar publicacion_confirmada.json'); return 1
     if not a.publish: log('VISTA PREVIA: para publicar use --publish --auto-publish --story')
-    return 1 if a.publish and any(not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
+    return 1 if a.publish and any(a.require_youtube or a.youtube_only or not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
 # === V9.3: MONOGRAFÍAS, SIN CAPÍTULOS DE OTROS EPISODIOS ===
 RETENTION_VERSION='9.3'
 # Cada párrafo responde a la misma pregunta. El banco de 101 temas se conserva,
@@ -2666,7 +2758,7 @@ def test_discovery():
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 # === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
-RETENTION_VERSION='9.5'
+RETENTION_VERSION='9.6'
 # Las alternativas describen objetos fotografiables, no etiquetas genéricas.
 # Para temas abstractos se exige una representación física claramente pertinente.
 _SINGLE_RULES={
@@ -2795,6 +2887,65 @@ def test_discovery():
             assert set(pools)=={'mareas'} and len(pools['mareas'])==len(credits)==1
             assert pools['mareas'][0].is_file()
     log('PRUEBAS V9.5 APROBADAS: foto única; pertinencia de título; caché revalidada; CTA conservada')
+
+def _test_youtube_recovery():
+    from unittest.mock import patch, Mock
+    ep=choose_topic({'items':[]},'mareas')
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp); movie=root/'test.mp4'; movie.write_bytes(b'test')
+        receipt_path=root/'receipt.json'
+        def run(row,uploads,wide_error=None,preflight_error=None,state_extra=None):
+            state={'episodes':{ep['episode_id']:row},**(state_extra or {})}
+            receipt={}; calls=[]
+            def save(d,status,mid=None):
+                row[d]=status; calls.append((d,status))
+                if mid: row[d+'_id']=mid
+            def wide(*args):
+                if wide_error: raise wide_error
+                return movie
+            with patch(__name__+'.yt_preflight',return_value='mock',side_effect=preflight_error),patch(__name__+'.yt_wide_video',side_effect=wide),patch(__name__+'._make_excerpt',return_value=movie),patch(__name__+'._duration',return_value=270),patch(__name__+'.yt_upload',side_effect=uploads) as upload:
+                _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,root,save)
+                return receipt,upload.call_count,calls
+        row={}; receipt,n,_=run(row,['abcdefghijk','lmnopqrstuv'])
+        assert n==2 and row['youtube_video']==row['youtube_short']=='publicado'
+        assert receipt['youtube_video_uploaded'] and receipt['youtube_short_uploaded']
+        assert run(row,[])[1]==0
+        row={'youtube_video':'incierto'}; receipt,n,_=run(row,['abcdefghijk'])
+        assert n==1 and row['youtube_short']=='publicado' and row['youtube_video']=='incierto'
+        row={}; receipt,n,_=run(row,['abcdefghijk'],wide_error=RuntimeError('FFmpeg simulado'))
+        assert n==1 and row['youtube_short']=='publicado' and 'youtube_video' not in row
+        row={}; receipt,n,_=run(row,[YouTubeUploadLimit('cuota')])
+        assert n==1 and row['youtube_video']=='aplazado'
+        row={}; receipt,n,_=run(row,[],state_extra={'youtube_upload_retry_after':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()})
+        assert n==0 and 'aplazado' in receipt['youtube_warning']
+        row={}; receipt,n,_=run(row,[],preflight_error=RuntimeError('invalid_grant'))
+        assert n==0 and 'invalid_grant' in receipt['youtube_warning']
+        row={}; receipt,n,_=run(row,[YouTubeInitError('HTTP 403'), 'abcdefghijk'])
+        assert n==2 and row['youtube_video']=='aplazado' and row['youtube_short']=='publicado'
+        row={}; receipt,n,_=run(row,[RuntimeError('timeout'), 'abcdefghijk'])
+        assert n==2 and row['youtube_video']=='incierto' and row['youtube_short']=='publicado'
+        response=Mock(ok=False,status_code=403,text='{"error":{"message":"forbidden"}}')
+        with patch(__name__+'.requests.post',return_value=response),patch(__name__+'.requests.put') as put:
+            try: yt_upload(movie,'test','test','token','video')
+            except YouTubeInitError: pass
+            else: raise AssertionError('Inicio rechazado no identificado')
+            put.assert_not_called()
+        # La recuperación exclusiva no requiere credenciales ni publica en Meta.
+        ep['image_credits']=[{'license':'CC0'}]
+        row={'topic':ep['id'],'topic_key':ep['topic_key'],'facebook_feed':'publicado','facebook_feed_id':'123'}
+        gh=Mock()
+        gh.read.return_value=(json.dumps({'episodes':{ep['episode_id']:row}}).encode(),'sha')
+        gh.write.return_value={'content':{'sha':'sha2'}}
+        with patch(__name__+'.Github',return_value=gh),patch(__name__+'._duration',return_value=270),patch(__name__+'.verify_instagram_account') as igcheck,patch(__name__+'.verify_facebook_page') as fbcheck,patch(__name__+'.yt_preflight',return_value='mock'),patch(__name__+'.yt_wide_video',return_value=movie),patch(__name__+'._make_excerpt',return_value=movie),patch(__name__+'.yt_upload',side_effect=['abcdefghijk','lmnopqrstuv']):
+            receipt=publish(ep,movie,ep['episode_id'],out_dir=root,youtube_only=True)
+            assert receipt['status']=='published' and set(receipt['confirmed_destinations'])=={'youtube_video','youtube_short'}
+            igcheck.assert_not_called(); fbcheck.assert_not_called()
+    log('PRUEBAS V9.6 APROBADAS: YouTube, cuota, OAuth, errores de inicio, recuperación exclusiva, sin duplicados')
+
+_v95_tests=test_discovery
+def test_discovery():
+    _v95_tests()
+    _test_youtube_recovery()
 
 if __name__=='__main__':
     try: sys.exit(main())
