@@ -277,6 +277,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-16:3661cd610d2115d3da": {
+      "caption": "UN DÍA COMO HOY, pero hace 106 años...\n\nEl 16/12/1920 ocurrió un terremoto de magnitud 8.3 en la zona de Gansu Province,  Shanxi Province, China. El registro histórico consigna 200.000 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-16T06:37:34.751944+00:00",
+      "event": {
+        "date": "1920-12-16",
+        "deaths": 200000,
+        "depth_km": 25.0,
+        "fatalities_type": "total",
+        "id": "3661cd610d2115d3da",
+        "latitude": 36.601,
+        "location": "CHINA: GANSU PROVINCE, SHANXI PROVINCE",
+        "longitude": 105.317,
+        "magnitude": 8.3,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/8689b17f1c30635af6973a91d3b877e3d0ad9ce1/sismonauta_efemerides/images/2026-12-16_3661cd610d2115d3da.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
