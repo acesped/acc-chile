@@ -4367,6 +4367,16 @@
       "story_id": "17977627863074688",
       "facebook_story": "publicado",
       "facebook_story_id": "1173613552036384"
+    },
+    "sismos-7e6e3915d1e1": {
+      "topic": "vulcanologia:erupciones:mecanismo",
+      "topic_key": "erupciones",
+      "title": "¿Por qué algunos volcanes explotan y otros no?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.10",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-16T18:58:06.946968+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
