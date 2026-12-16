@@ -302,7 +302,9 @@
           "status": "published"
         },
         "facebook_feed": {
-          "status": "pending"
+          "attempt_id": "a3170ee854694025823d53f9601a649b",
+          "attempted_at": "2026-12-16T06:38:01.038675+00:00",
+          "status": "uncertain"
         },
         "instagram": {
           "attempt_id": "7f86619545824206b45015739b08a14c",
