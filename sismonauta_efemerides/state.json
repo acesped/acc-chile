@@ -304,7 +304,8 @@
         "instagram": {
           "attempt_id": "7f86619545824206b45015739b08a14c",
           "attempted_at": "2026-12-16T06:37:36.411431+00:00",
-          "status": "uncertain"
+          "id": "17916809952483994",
+          "status": "published"
         }
       }
     }
