@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V9.6 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9.7 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -26,9 +26,28 @@ def safe_error(e):
         if os.getenv(k): s=s.replace(os.environ[k],'***')
     s=re.sub(r'https://(?:www\.googleapis\.com|youtube\.googleapis\.com)/upload/[^\s\"\']+', '[URL de sesión YouTube oculta]', s)
     return s[:350]
+def _seconds_env(name,default):
+    value=int(os.getenv(name,str(default)))
+    if value<=0: raise ValueError(name+' debe ser mayor que cero')
+    return value
+
 def ffmpeg(args):
-    r=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*map(str,args)],capture_output=True,text=True)
-    if r.returncode: raise RuntimeError('FFmpeg: '+r.stderr[-1300:])
+    limit=_seconds_env('SISMONAUTA_FFMPEG_TIMEOUT',600)
+    begin=time.monotonic()
+    with subprocess.Popen(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y',*map(str,args)],
+                          stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as proc:
+        try:
+            while True:
+                remaining=limit-(time.monotonic()-begin)
+                if remaining<=0: raise RuntimeError('FFmpeg: tiempo máximo excedido ('+str(limit)+' s)')
+                try:
+                    _,err=proc.communicate(timeout=min(30,remaining)); break
+                except subprocess.TimeoutExpired:
+                    log('FFMPEG EN PROGRESO:',Path(str(args[-1])).name,round(time.monotonic()-begin),'s')
+            if proc.returncode: raise RuntimeError('FFmpeg: '+err[-1300:])
+        finally:
+            if proc.poll() is None:
+                proc.kill(); proc.communicate()
 USGS='https://www.usgs.gov/programs/earthquake-hazards'; BGS='https://www.bgs.ac.uk/discovering-geology/earth-hazards/earthquakes/what-causes-earthquakes/'; NOAA='https://www.weather.gov/safety/tsunami-about'
 FACT_BANK=[
 ('tectonica','placas_movimiento','Las placas tectónicas se mueven lentamente a lo largo del tiempo.','Sus límites concentran gran parte de la actividad sísmica.',USGS,['tectonic plates mountains','rift valley landscape']),
@@ -247,9 +266,81 @@ def yt_preflight():
     if privacy!='public': log('YOUTUBE ADVERTENCIA: el video no se solicita como público; configure YT_PRIVACY=public si corresponde')
     return token
 
+def _video_dimensions(path):
+    r=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,sample_aspect_ratio','-of','json',str(path)],capture_output=True,text=True,check=True,timeout=30)
+    streams=json.loads(r.stdout).get('streams',[])
+    if not streams: raise RuntimeError('Video sin pista visual')
+    v=streams[0]; return int(v['width']),int(v['height']),v.get('sample_aspect_ratio')
+
+def _validate_youtube_wide(path):
+    w,h,sar=_video_dimensions(path)
+    if w*9!=h*16 or w<=h or sar!='1:1':
+        raise RuntimeError(f'YouTube bloqueado: video no es 16:9 con píxeles cuadrados ({w}x{h}, SAR {sar})')
+    return w,h
+
+def _ass_clock(value):
+    cs=max(0,round(float(value)*100)); h,cs=divmod(cs,360000); m,cs=divmod(cs,6000); sec,cs=divmod(cs,100)
+    return f'{h}:{m:02}:{sec:02}.{cs:02}'
+
+def _ass_text(text):
+    return clean(text).replace(chr(92),'／').replace('{','（').replace('}','）')
+
+def _wide_subtitles(metadata,path):
+    starts=metadata['capitulos']; rows=metadata['subtitulos']
+    header="""[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Hook,DejaVu Sans,88,&H00FFFFFF,&H0000FFFF,&H00202020,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,5,130,130,110,1
+Style: Caption,DejaVu Sans,65,&H00FFFFFF,&H0000FFFF,&H00202020,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,140,140,120,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines=[]
+    for row in rows:
+        scene=int(row['scene']); chapter=starts[scene]; a=float(chapter['start'])+float(row['start']); b=min(float(chapter['end']),float(chapter['start'])+float(row['end']))
+        if b>a: lines.append(f"Dialogue: 0,{_ass_clock(a)},{_ass_clock(b)},{'Hook' if scene==0 else 'Caption'},,0,0,0,,{_ass_text(row['text'])}")
+    if not lines: raise RuntimeError('YouTube horizontal: sin subtítulos sincronizados')
+    path.write_text(header+'\n'.join(lines)+'\n',encoding='utf-8')
+
 def yt_wide_video(vertical,dest):
-    vf='[0:v]split=2[back][front];[back]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=30:10,eq=brightness=-0.16[bg];[front]scale=-2:720[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[out]'
-    ffmpeg(['-filter_complex_threads','1','-i',vertical,'-filter_complex',vf,'-map','[out]','-map','0:a:0','-c:v','libx264','-preset','veryfast','-crf','23','-c:a','aac','-movflags','+faststart',dest]); return dest
+    vertical=Path(vertical); dest=Path(dest); dest.unlink(missing_ok=True)
+    total=_duration(vertical); folder=vertical.parent/vertical.stem
+    photo=folder/'foto_principal.jpg'; metadata=read_json(folder/'duraciones_escenas.json',{})
+    log('YOUTUBE: render horizontal 1920x1080',round(total,2),'s')
+    if photo.is_file() and metadata.get('capitulos') and metadata.get('subtitulos'):
+        # Nueva composición nativa: una única foto real a pantalla completa,
+        # subtítulos con el mismo tiempo de narración y CTA original sin recortar.
+        with tempfile.TemporaryDirectory(prefix='sismonauta_wide_') as tmp:
+            tmp=Path(tmp); bg=tmp/'fondo.jpg'; ass=tmp/'textos.ass'
+            with Image.open(photo) as im:
+                im=ImageOps.fit(ImageOps.exif_transpose(im).convert('RGB'),(1920,1080),method=Image.Resampling.LANCZOS)
+                im=ImageEnhance.Brightness(im).enhance(.58)
+                d=ImageDraw.Draw(im); d.text((80,55),'SISMONAUTA',font=_v7_font(43),fill='white',stroke_width=2,stroke_fill='black')
+                im.save(bg,quality=95)
+            _wide_subtitles(metadata,ass)
+            last=metadata['capitulos'][-1]
+            if last['stage']!='cta': raise RuntimeError('YouTube horizontal: cierre original no encontrado')
+            start=float(last['start'])
+            if not 0<start<total: raise RuntimeError('YouTube horizontal: tiempo del cierre inválido')
+            vf=(f"[0:v]setsar=1,ass='{ass}'[base];"
+                f"[1:v]trim=start={start:.6f},setpts=PTS-STARTPTS+{start:.6f}/TB,scale=-2:1080,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1[cta];"
+                f"[base][cta]overlay=0:0:eof_action=pass:enable='gte(t,{start:.6f})',format=yuv420p[out]")
+            ffmpeg(['-filter_complex_threads','1','-loop','1','-framerate',FPS,'-i',bg,'-i',vertical,'-filter_complex',vf,'-map','[out]','-map','1:a:0','-t',f'{total:.6f}','-c:v','libx264','-threads','2','-preset','veryfast','-crf','22','-c:a','aac','-b:a','160k','-movflags','+faststart',dest])
+    else:
+        # Para recuperar episodios históricos sin la foto ni los tiempos originales.
+        log('YOUTUBE: recuperación de archivo antiguo; composición 16:9 con video original centrado (sin recortar textos)')
+        vf='scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1'
+        ffmpeg(['-i',vertical,'-vf',vf,'-map','0:v:0','-map','0:a:0','-c:v','libx264','-threads','2','-preset','veryfast','-crf','22','-c:a','aac','-b:a','160k','-movflags','+faststart',dest])
+    w,h=_validate_youtube_wide(dest)
+    if abs(_duration(dest)-total)>.5: raise RuntimeError('YouTube horizontal: duración alterada')
+    log('YOUTUBE FORMATO VERIFICADO:',w,h,'16:9')
+    return dest
+
 def yt_upload(movie,title,description,token,kind):
     size=movie.stat().st_size
     if size<=0: raise RuntimeError('YouTube: MP4 vacío')
@@ -264,12 +355,18 @@ def yt_upload(movie,title,description,token,kind):
         if parsed.scheme!='https' or parsed.hostname not in ('www.googleapis.com','youtube.googleapis.com'): raise RuntimeError('URL de sesión inesperada')
     except YouTubeUploadLimit: raise
     except Exception as e: raise YouTubeInitError(safe_error(e)) from e
-    offset=0; retries=0
+    offset=0; retries=0; attempts=0
+    deadline=time.monotonic()+_seconds_env('SISMONAUTA_YOUTUBE_TIMEOUT',600)
+    max_attempts=math.ceil(size/(8*1024*1024))*3+12
     with movie.open('rb') as fh:
         while offset<size:
+            attempts+=1
+            remaining=deadline-time.monotonic()
+            if remaining<=0 or attempts>max_attempts: raise RuntimeError('YouTube: tiempo/intentos máximos alcanzados; revisar Studio')
+            log('YOUTUBE ENVÍO:',kind,offset,'/',size,'bytes; intento',attempts)
             fh.seek(offset); data=fh.read(min(8*1024*1024,size-offset)); end=offset+len(data)-1
             try:
-                r=requests.put(session,headers={**headers,'Content-Type':'video/mp4','Content-Length':str(len(data)),'Content-Range':f'bytes {offset}-{end}/{size}'},data=data,timeout=180,allow_redirects=False)
+                r=requests.put(session,headers={**headers,'Content-Type':'video/mp4','Content-Length':str(len(data)),'Content-Range':f'bytes {offset}-{end}/{size}'},data=data,timeout=(min(15,remaining),min(90,remaining)),allow_redirects=False)
                 if r.status_code in (200,201):
                     vid=str(r.json().get('id',''))
                     if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
@@ -282,13 +379,20 @@ def yt_upload(movie,title,description,token,kind):
             except (requests.Timeout,requests.ConnectionError): pass
             retries+=1
             if retries>7: raise RuntimeError('YouTube: subida inconclusa, revisar canal')
-            time.sleep(min(2**retries,30))
-            p=requests.put(session,headers={**headers,'Content-Length':'0','Content-Range':f'bytes */{size}'},timeout=40,allow_redirects=False)
+            remaining=deadline-time.monotonic()
+            if remaining<=0: raise RuntimeError('YouTube: tiempo máximo alcanzado; revisar Studio')
+            time.sleep(min(2**retries,15,remaining))
+            remaining=deadline-time.monotonic()
+            if remaining<=0: raise RuntimeError('YouTube: tiempo máximo alcanzado; revisar Studio')
+            p=requests.put(session,headers={**headers,'Content-Length':'0','Content-Range':f'bytes */{size}'},timeout=(min(10,remaining),min(40,remaining)),allow_redirects=False)
             if p.status_code in (200,201):
                 vid=str(p.json().get('id',''))
                 if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
             if p.status_code==308:
-                m=re.fullmatch(r'bytes=0-(\d+)',p.headers.get('Range','')); offset=int(m[1])+1 if m else 0
+                m=re.fullmatch(r'bytes=0-(\d+)',p.headers.get('Range','')); new=int(m[1])+1 if m else 0
+                if not offset<=new<=size: raise RuntimeError('YouTube: progreso remoto inconsistente; revisar Studio')
+                if new>offset: retries=0
+                offset=new
             else: youtube_check_error(p,'consulta de sesión')
     raise RuntimeError('YouTube: sin confirmación')
 class Github:
@@ -367,9 +471,9 @@ def _instagram_transport(target,dest):
     dest.unlink(missing_ok=True)
     raise RuntimeError('Instagram: no se logró comprimir el MP4 dentro del presupuesto sin alterar duración')
 
-def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir,save):
+def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir,save,shorts=False):
     """No retry of sending/uncertain destinations; independently process each format."""
-    names=('youtube_video','youtube_short')
+    names=('youtube_video','youtube_short') if shorts else ('youtube_video',)
     pending=[]
     def warning(d,message):
         receipt[d+'_warning']=message; receipt['youtube_warning']=message
@@ -429,7 +533,7 @@ def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_di
         write_json(receipt_path,receipt)
         log('YOUTUBE CONFIRMADO:',d,mid,receipt[d+'_url'])
 
-def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True,youtube_only=False):
+def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True,youtube_only=False,youtube_short=False):
     if not auto and approval!=ep['episode_id']: raise RuntimeError('Se requiere --approved-id')
     if auto and not ep.get('base_verified'): raise RuntimeError('Sin base editorial')
     if not ep.get('image_credits') or not all(license_accepted(c.get('license')) for c in ep['image_credits']): raise RuntimeError('Sin licencia CC0/PD')
@@ -478,7 +582,7 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
     def run_youtube():
         nonlocal youtube_attempted
         youtube_attempted=True
-        _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir or movie.parent,save)
+        _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_dir or movie.parent,save,shorts=youtube_short)
     for d in dest:
         # Priorizar los videos principales; las historias se procesan al final.
         if youtube and not youtube_attempted and d in ('story','facebook_story'):
@@ -509,7 +613,7 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         save(d,'publicado',mid); log(d,'CONFIRMADO:',mid)
     if youtube and not youtube_attempted:
         run_youtube()
-    requested=dest+(['youtube_video','youtube_short'] if youtube else [])
+    requested=dest+(['youtube_video']+(['youtube_short'] if youtube_short else []) if youtube else [])
     receipt['pending_destinations']=[d for d in requested if row.get(d)!='publicado']
     receipt['confirmed_destinations']=[d for d in requested if row.get(d)=='publicado']
     receipt['status']='not_published' if not receipt['confirmed_destinations'] else ('partial' if receipt['pending_destinations'] else 'published')
@@ -1226,7 +1330,7 @@ def cta_scene_video(dest,duration):
 
 
 def _duration(path):
-    result=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(path)],capture_output=True,text=True,check=True)
+    result=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(path)],capture_output=True,text=True,check=True,timeout=30)
     value=float(result.stdout.strip())
     if not math.isfinite(value) or value<=0: raise RuntimeError('Duración inválida: '+str(path))
     return value
@@ -1243,7 +1347,7 @@ def _prepare_audio(scenes,folder,voice):
     for i,scene in enumerate(scenes):
         events=[]; path=None
         if voice:
-            path=folder/f'voz_escena_{i:02d}.mp3'; events=asyncio.run(_v7_speak(scene['narration'],path)); seconds=float(MP3(str(path)).info.length)
+            path=folder/f'voz_escena_{i:02d}.mp3'; events=asyncio.run(asyncio.wait_for(_v7_speak(scene['narration'],path),timeout=_seconds_env('SISMONAUTA_TTS_TIMEOUT',120))); seconds=float(MP3(str(path)).info.length)
         else: seconds=len(scene['narration'].split())/2.45
         if not math.isfinite(seconds) or seconds<=0: raise RuntimeError('Audio sin duración')
         prepared.append(dict(scene=scene,events=events,path=path,seconds=seconds))
@@ -2136,9 +2240,9 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.6 — monografías con una fotografía temática y recuperación YouTube')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.7 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
-    for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube'): p.add_argument('--'+name,action='store_true')
+    for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube','youtube-short'): p.add_argument('--'+name,action='store_true')
     a=p.parse_args(); load_editorial_bank(a.editorial_bank)
     if a.no_ai: os.environ['DISCOVERY_USE_AI']='false'
     if a.retention_csv: os.environ['SISMONAUTA_RETENTION_CSV']=a.retention_csv
@@ -2219,12 +2323,13 @@ def main():
     if not any(x.get('episode_id')==eid for x in history['items']): history['items'].append(record)
     write_json(hp,history)
     if a.publish:
-        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube,a.youtube_only)
+        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube,a.youtube_only,a.youtube_short)
         status='publicado' if receipt['confirmed_destinations'] or any(state.get('episodes',{}).get(eid,{}).get(d)=='publicado' for d in DESTINATIONS) else 'preparado'
         for x in history['items']:
             if x.get('episode_id')==eid: x.update(record,status=status)
-        write_json(hp,history); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
+        write_json(hp,history); log('CIERRE: actualizando historial editorial en GitHub'); raw,sha=gh.read(EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; gh.write(EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
     write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'confirmed_destinations':receipt['confirmed_destinations'] if a.publish else [],'pending_destinations':receipt['pending_destinations'] if a.publish else [],'photos':len(credits),'visual_failures':visual_failures,'checked_at':utcnow()})
+    log('CIERRE: estado_ejecucion.json guardado')
     log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)')
     if a.publish and not receipt['confirmed_destinations']:
         log('ERROR: ningún destino confirmó publicación; revisar publicacion_confirmada.json'); return 1
@@ -2758,7 +2863,7 @@ def test_discovery():
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 # === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
-RETENTION_VERSION='9.6'
+RETENTION_VERSION='9.7'
 # Las alternativas describen objetos fotografiables, no etiquetas genéricas.
 # Para temas abstractos se exige una representación física claramente pertinente.
 _SINGLE_RULES={
@@ -2904,7 +3009,7 @@ def _test_youtube_recovery():
                 if wide_error: raise wide_error
                 return movie
             with patch(__name__+'.yt_preflight',return_value='mock',side_effect=preflight_error),patch(__name__+'.yt_wide_video',side_effect=wide),patch(__name__+'._make_excerpt',return_value=movie),patch(__name__+'._duration',return_value=270),patch(__name__+'.yt_upload',side_effect=uploads) as upload:
-                _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,root,save)
+                _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,root,save,shorts=True)
                 return receipt,upload.call_count,calls
         row={}; receipt,n,_=run(row,['abcdefghijk','lmnopqrstuv'])
         assert n==2 and row['youtube_video']==row['youtube_short']=='publicado'
@@ -2937,9 +3042,19 @@ def _test_youtube_recovery():
         gh.read.return_value=(json.dumps({'episodes':{ep['episode_id']:row}}).encode(),'sha')
         gh.write.return_value={'content':{'sha':'sha2'}}
         with patch(__name__+'.Github',return_value=gh),patch(__name__+'._duration',return_value=270),patch(__name__+'.verify_instagram_account') as igcheck,patch(__name__+'.verify_facebook_page') as fbcheck,patch(__name__+'.yt_preflight',return_value='mock'),patch(__name__+'.yt_wide_video',return_value=movie),patch(__name__+'._make_excerpt',return_value=movie),patch(__name__+'.yt_upload',side_effect=['abcdefghijk','lmnopqrstuv']):
-            receipt=publish(ep,movie,ep['episode_id'],out_dir=root,youtube_only=True)
+            receipt=publish(ep,movie,ep['episode_id'],out_dir=root,youtube_only=True,youtube_short=True)
             assert receipt['status']=='published' and set(receipt['confirmed_destinations'])=={'youtube_video','youtube_short'}
             igcheck.assert_not_called(); fbcheck.assert_not_called()
+        row={}
+        state={'episodes':{ep['episode_id']:row}}
+        def save_default(d,status,mid=None):
+            row[d]=status
+            if mid: row[d+'_id']=mid
+        with patch(__name__+'.yt_preflight',return_value='mock'),patch(__name__+'.yt_wide_video',return_value=movie),patch(__name__+'._duration',return_value=270),patch(__name__+'.yt_upload',return_value='abcdefghijk') as upload,patch(__name__+'._make_excerpt') as short:
+            _publish_youtube_destinations(ep,movie,state,row,{},receipt_path,root,save_default)
+            assert upload.call_count==1 and upload.call_args.args[-1]=='video'
+            short.assert_not_called()
+            assert 'youtube_short' not in row
     log('PRUEBAS V9.6 APROBADAS: YouTube, cuota, OAuth, errores de inicio, recuperación exclusiva, sin duplicados')
 
 _v95_tests=test_discovery
@@ -2947,6 +3062,33 @@ def test_discovery():
     _v95_tests()
     _test_youtube_recovery()
 
+class WorkflowDeadline(BaseException):
+    pass
+
+def _cli():
+    import signal
+    start=time.monotonic(); code=1
+    def expired(signum,frame):
+        raise WorkflowDeadline('Tiempo máximo global de SISMONAUTA alcanzado')
+    try:
+        if hasattr(signal,'SIGALRM'):
+            signal.signal(signal.SIGALRM,expired)
+            signal.alarm(_seconds_env('SISMONAUTA_MAX_RUNTIME',2700))
+        code=main()
+    except WorkflowDeadline as exc:
+        log('ERROR:',str(exc),'; revisar estados remotos antes de reintentar')
+        code=124
+    except KeyboardInterrupt:
+        log('EJECUCIÓN INTERRUMPIDA; revisar estados remotos')
+        code=130
+    except Exception as exc:
+        log('ERROR:',safe_error(exc))
+        code=1
+    finally:
+        if hasattr(signal,'SIGALRM'): signal.alarm(0)
+        log('SISMONAUTA FIN | código:',code,'| duración:',round(time.monotonic()-start,1),'s')
+        sys.stdout.flush(); sys.stderr.flush()
+    return code
+
 if __name__=='__main__':
-    try: sys.exit(main())
-    except Exception as exc: log('ERROR:',safe_error(exc)); sys.exit(1)
+    sys.exit(_cli())
