@@ -804,8 +804,10 @@
           "status": "pending"
         },
         "instagram": {
+          "id": "18141826714639460",
+          "published_at": "2026-12-16T19:02:31.590409+00:00",
           "started_at": "2026-12-16T19:02:13.056920+00:00",
-          "status": "uncertain"
+          "status": "published"
         }
       }
     },
