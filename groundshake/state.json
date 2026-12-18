@@ -4570,6 +4570,16 @@
       "story_id": "18359426614266000",
       "facebook_story": "publicado",
       "facebook_story_id": "4615701061976664"
+    },
+    "sismos-c86fc0f15757": {
+      "topic": "meteorologia:tormentas:mecanismo",
+      "topic_key": "tormentas",
+      "title": "¿Cómo se forma una tormenta eléctrica?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.17",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-18T19:04:53.164365+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
