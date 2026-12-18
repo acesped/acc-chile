@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V9.16 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9.17 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -3817,7 +3817,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.16 — monografías con una fotografía temática y recuperación YouTube')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.17 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube','youtube-short','test-photos'): p.add_argument('--'+name,action='store_true')
     p.add_argument('--repair-youtube-thumbnail',default='',metavar='VIDEO_ID')
@@ -4488,7 +4488,7 @@ def test_discovery():
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 # === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
-RETENTION_VERSION='9.16'
+RETENTION_VERSION='9.17'
 # Las alternativas describen objetos fotografiables, no etiquetas genéricas.
 # Para temas abstractos se exige una representación física claramente pertinente.
 _SINGLE_RULES={
@@ -49976,17 +49976,9 @@ def choose_topic(history,requested='',excluded_topics=None,state=None,limit=None
         if 'SIN_TEMAS_NUEVOS' not in str(exc): raise
     return _v912_choose_topic(history,requested,excluded,state,limit,photo_probe)
 
-_v912_caption=episode_caption_base
-def episode_caption_base(ep):
-    caption=_v912_caption(ep)
-    for credit in ep.get('image_credits',[]):
-        if credit.get('asset_sha256'):
-            designation='CC0 1.0' if norm(credit.get('license','')).startswith('cc0') else 'dominio público'
-            caption+='\n\nFotografía: '+credit['creator']+' — '+designation+'. '+credit['source']
-            if credit.get('topic_key')=='geotermia':
-                caption+=' (también CC BY 2.0: https://creativecommons.org/licenses/by/2.0/).'
-    return caption
-
+# V9.17: las referencias fotográficas quedan en los metadatos internos
+# y creditos.json, no en las descripciones de las publicaciones.
+# El filtro de licencias CC0/dominio público permanece sin cambios.
 _v912_tests=test_discovery
 def test_discovery():
     _v912_tests()
@@ -50007,10 +49999,19 @@ def test_discovery():
             assert set(pools)=={key} and len(pools[key])==len(credits)==1
             assert hashlib.sha256(pools[key][0].read_bytes()).hexdigest()==credits[0]['asset_sha256']
             ep['image_credits']=credits
-            assert credits[0]['source'] in episode_caption_base(ep)
+            caption=episode_caption_base(ep)
+            assert credits[0]['source'] not in caption
+            assert 'Fotografía:' not in caption
+            assert credits[0]['creator'] not in caption
+            assert 'Fuentes científicas:' in caption
+            assert all(source in caption for source in ep['monograph_sources'])
+            assert 'Dale like y comparte' in caption
+            assert license_accepted(credits[0]['license'])
+            # Añadir o quitar créditos internos no debe alterar el pie.
+            assert caption==episode_caption_base({**ep,'image_credits':[]})
             h['items'].append(dict(episode_id=ep['episode_id'],topic=ep['id'],topic_key=key,title=ep['title'],status='publicado'))
         assert {i['topic_key'] for i in h['items']}==set(_OFFLINE_PHOTOS)
-    log('PRUEBAS V9.13 APROBADAS: paquetes locales completos, fotografía real única, integridad, duración, créditos y antiduplicados; sin IA ni descarga visual')
+    log('PRUEBAS V9.13 APROBADAS: paquetes locales completos, fotografía real única, integridad, duración, créditos internos y antiduplicados; sin IA ni descarga visual')
 
 
 # === V9.14: RECUPERACIÓN SEGURA DE CONFLICTOS DE RAMA GITHUB ===
@@ -50132,6 +50133,20 @@ def test_discovery():
         assert 'api.groq.com' in post.call_args_list[-1].args[0]
     log('PRUEBAS V9.16 APROBADAS: seis paquetes nuevos, recuperación sin IA, capítulos vacíos rechazados y Groq con presupuesto disponible')
 
+
+# === V9.17: pies de publicación sin referencias fotográficas ===
+_v916_tests=test_discovery
+def test_discovery():
+    _v916_tests()
+    ep=make_candidate(_fact_for('ciclo_agua'),ANGLES[0],STYLES[0])
+    build_storyboard(ep)
+    credit={'creator':'AUTOR_FOTO_PRUEBA','source':'https://example.org/foto-prueba','license':'CC0','asset_sha256':'0'*64}
+    ep['image_credits']=[credit]
+    caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
+    assert credit['source'] not in caption and credit['creator'] not in caption
+    assert 'Fotografía:' not in caption and 'Fuentes científicas:' in caption
+    assert caption==episode_caption_base({**ep,'image_credits':[]})+'\n\n'+episode_hashtags(ep)
+    log('PRUEBAS V9.17 APROBADAS: descripciones comunes Meta y YouTube sin créditos fotográficos; fuentes científicas preservadas')
 
 _RUN_DEADLINE=0.0
 class WorkflowTerminated(BaseException): pass
