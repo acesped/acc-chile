@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SISMONAUTA V9.14 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
+"""SISMONAUTA V9.15 — microdocumentales de 4–5 minutos. Requiere ffmpeg y ffprobe. pip install pillow requests edge-tts mutagen imageio-ffmpeg"""
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, html, io, ipaddress, json, math, os, random, re, shutil, socket, subprocess, sys, tempfile, time, unicodedata, urllib.parse, wave
 from datetime import datetime, timezone, timedelta
@@ -1760,12 +1760,40 @@ def repair_youtube_thumbnail(video_id,thumbnail):
     log('::warning::YOUTUBE MINIATURA ACEPTADA, VISIBILIDAD PENDIENTE:',video_id)
     return 1
 
+def yt_contains_synthetic_media():
+    # Documental actual: foto auténtica, narración TTS sin suplantación y
+    # música instrumental de fondo sintetizada por código (sin IA generativa).
+    # Si cambia el contenido y requiere declaración, configurar true.
+    value=os.getenv('YT_CONTAINS_SYNTHETIC_MEDIA','false').strip().lower()
+    if value in ('true','yes','1','si','sí'): return True
+    if value in ('false','no','0'): return False
+    raise ValueError('YT_CONTAINS_SYNTHETIC_MEDIA inválido: use true o false')
+
+def _yt_upload_confirmed_id(response,declared):
+    payload=response.json()
+    vid=str(payload.get('id',''))
+    if not re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return None
+    # El campo puede no venir en ciertas respuestas. No repetir una subida ya
+    # confirmada si falta o difiere la declaración: advertir y revisar Studio.
+    status=payload.get('status')
+    echoed=status.get('containsSyntheticMedia') if isinstance(status,dict) else None
+    label='Sí' if declared else 'No'
+    if isinstance(echoed,bool) and echoed==declared:
+        log('YOUTUBE AI USE: declaración confirmada por API:',label)
+    elif isinstance(echoed,bool):
+        log('::warning::YOUTUBE AI USE: respuesta API difiere de la solicitada; revisar en Studio:',vid)
+    else:
+        log('YOUTUBE AI USE: enviado',label,'; API no devolvió el campo; verificar en Studio:',vid)
+    return vid
+
 def yt_upload(movie,title,description,token,kind):
     size=movie.stat().st_size
     if size<=0: raise RuntimeError('YouTube: MP4 vacío')
     log('YOUTUBE: iniciando subida',kind,size,'bytes')
     headers={'Authorization':'Bearer '+token}
-    metadata={'snippet':{'title':clean(title)[:100],'description':(description+'\n\n'+('#Shorts' if kind=='short' else '#Sismonauta'))[:5000],'categoryId':'27','defaultLanguage':'es','tags':['Sismonauta','Sismos','Sismología','Geología','Ciencia']},'status':{'privacyStatus':yt_privacy(),'selfDeclaredMadeForKids':False}}
+    declared=yt_contains_synthetic_media()
+    log('YOUTUBE AI USE: seleccionando','Sí' if declared else 'No','| containsSyntheticMedia =',str(declared).lower())
+    metadata={'snippet':{'title':clean(title)[:100],'description':(description+'\n\n'+('#Shorts' if kind=='short' else '#Sismonauta'))[:5000],'categoryId':'27','defaultLanguage':'es','tags':['Sismonauta','Sismos','Sismología','Geología','Ciencia']},'status':{'privacyStatus':yt_privacy(),'selfDeclaredMadeForKids':False,'containsSyntheticMedia':declared}}
     # En el inicio todavía no se transmite el MP4. Si falla, no hay video cargado.
     try:
         r=requests.post(YOUTUBE_UPLOAD,params={'uploadType':'resumable','part':'snippet,status'},headers={**headers,'X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(size)},json=metadata,timeout=45,allow_redirects=False)
@@ -1787,8 +1815,8 @@ def yt_upload(movie,title,description,token,kind):
             try:
                 r=requests.put(session,headers={**headers,'Content-Type':'video/mp4','Content-Length':str(len(data)),'Content-Range':f'bytes {offset}-{end}/{size}'},data=data,timeout=(min(15,remaining),min(90,remaining)),allow_redirects=False)
                 if r.status_code in (200,201):
-                    vid=str(r.json().get('id',''))
-                    if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
+                    vid=_yt_upload_confirmed_id(r,declared)
+                    if vid: return vid
                     raise RuntimeError('YouTube sin ID válido')
                 if r.status_code==308:
                     m=re.fullmatch(r'bytes=0-(\d+)',r.headers.get('Range','')); new=int(m[1])+1 if m else 0
@@ -1805,8 +1833,8 @@ def yt_upload(movie,title,description,token,kind):
             if remaining<=0: raise RuntimeError('YouTube: tiempo máximo alcanzado; revisar Studio')
             p=requests.put(session,headers={**headers,'Content-Length':'0','Content-Range':f'bytes */{size}'},timeout=(min(10,remaining),min(40,remaining)),allow_redirects=False)
             if p.status_code in (200,201):
-                vid=str(p.json().get('id',''))
-                if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid): return vid
+                vid=_yt_upload_confirmed_id(p,declared)
+                if vid: return vid
             if p.status_code==308:
                 m=re.fullmatch(r'bytes=0-(\d+)',p.headers.get('Range','')); new=int(m[1])+1 if m else 0
                 if not offset<=new<=size: raise RuntimeError('YouTube: progreso remoto inconsistente; revisar Studio')
@@ -2006,7 +2034,9 @@ def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_di
     if pending and youtube_cooldown_active(state):
         for d in pending: warning(d,'Límite de carga: aplazado hasta '+str(state['youtube_upload_retry_after']))
         return
-    try: token=yt_preflight()
+    try:
+        if pending: yt_contains_synthetic_media()
+        token=yt_preflight()
     except Exception as e:
         for d in pending: warning(d,safe_error(e))
         if thumb_pending:
@@ -2049,7 +2079,7 @@ def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_di
         except BaseException:
             save(d,'incierto'); raise
         save(d,'publicado',mid)
-        receipt.update({d+'_uploaded':True,d+'_url':'https://www.youtube.com/watch?v='+mid,d+'_requested_privacy':yt_privacy()})
+        receipt.update({d+'_uploaded':True,d+'_url':'https://www.youtube.com/watch?v='+mid,d+'_requested_privacy':yt_privacy(),d+'_contains_synthetic_media_requested':yt_contains_synthetic_media()})
         write_json(receipt_path,receipt)
         log('YOUTUBE CONFIRMADO:',d,mid,receipt[d+'_url'])
         if d=='youtube_video': _publish_youtube_thumbnail(ep,out_dir,row,receipt,receipt_path,save,token)
@@ -3787,7 +3817,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V9.14 — monografías con una fotografía temática y recuperación YouTube')
+    p=argparse.ArgumentParser(description='SISMONAUTA V9.15 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube','youtube-short','test-photos'): p.add_argument('--'+name,action='store_true')
     p.add_argument('--repair-youtube-thumbnail',default='',metavar='VIDEO_ID')
@@ -4454,7 +4484,7 @@ def test_discovery():
     log('PRUEBAS V9.4 APROBADAS:',len(MONOGRAPHS),'monografías locales; prioridad sin IA, JSON nulo y filtro de modelos gratuitos')
 
 # === V9.5: UNA SOLA FOTO, SELECCIONADA POR EL TEMA CENTRAL ===
-RETENTION_VERSION='9.14'
+RETENTION_VERSION='9.15'
 # Las alternativas describen objetos fotografiables, no etiquetas genéricas.
 # Para temas abstractos se exige una representación física claramente pertinente.
 _SINGLE_RULES={
@@ -25447,6 +25477,38 @@ def test_discovery():
             assert '/commit-new/' in url and url.endswith('.mp4')
             assert gh.write.call_count==2 and gh.read.call_count==2
     log('PRUEBAS V9.14 APROBADAS: HTTP 409 recuperable, SHA preservado, contenido ajeno protegido, límite de reintentos y alojamiento verificado')
+
+
+# === V9.15: DECLARACIÓN AI USE EXPLÍCITA AL SUBIR A YOUTUBE ===
+_v914_tests=test_discovery
+def test_discovery():
+    _v914_tests()
+    from unittest.mock import Mock,patch
+    with tempfile.TemporaryDirectory() as tmp:
+        movie=Path(tmp)/'test.mp4'; movie.write_bytes(b'video')
+        init=Mock(ok=True,headers={'Location':'https://www.googleapis.com/upload/session'})
+        for kind,value,expected in [('video',None,False),('short','false',False),('video','true',True),('short','true',True)]:
+            done=Mock(status_code=200); done.json.return_value={'id':'abcdefghijk','status':{'containsSyntheticMedia':expected}}
+            with patch.dict(os.environ,{'YT_PRIVACY':'public'}), patch(__name__+'.requests.post',return_value=init) as post,patch(__name__+'.requests.put',return_value=done):
+                if value is None: os.environ.pop('YT_CONTAINS_SYNTHETIC_MEDIA',None)
+                else: os.environ['YT_CONTAINS_SYNTHETIC_MEDIA']=value
+                assert yt_upload(movie,'Tema','Descripción','token',kind)=='abcdefghijk'
+                kw=post.call_args.kwargs
+                assert kw['json']['status']['containsSyntheticMedia'] is expected
+                assert kw['json']['status']['selfDeclaredMadeForKids'] is False
+                assert kw['json']['status']['privacyStatus']=='public'
+                assert 'status' in kw['params']['part']
+        # Si falta el eco de la API, no provocar duplicación de un video subido.
+        done=Mock(status_code=200); done.json.return_value={'id':'abcdefghijk'}
+        with patch.dict(os.environ,{'YT_CONTAINS_SYNTHETIC_MEDIA':'false'}),patch(__name__+'.requests.post',return_value=init),patch(__name__+'.requests.put',return_value=done) as put:
+            assert yt_upload(movie,'Tema','Descripción','token','video')=='abcdefghijk'
+            assert put.call_count==1
+        with patch.dict(os.environ,{'YT_CONTAINS_SYNTHETIC_MEDIA':'invalid'}),patch(__name__+'.requests.post') as post:
+            try: yt_upload(movie,'Tema','Descripción','token','video')
+            except ValueError: pass
+            else: raise AssertionError('Declaración inválida aceptada')
+            post.assert_not_called()
+    log('PRUEBAS V9.15 APROBADAS: AI use No por defecto, Sí configurable, videos y Shorts; verificación de eco sin duplicaciones')
 
 _RUN_DEADLINE=0.0
 class WorkflowTerminated(BaseException): pass
