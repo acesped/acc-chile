@@ -2453,6 +2453,45 @@
       "editorial_version": "9.13",
       "time": "2026-12-16T20:30:25.660951+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a22b9bb1ec95",
+      "topic": "recursos:geotermia:mecanismo",
+      "topic_key": "geotermia",
+      "title": "¿Podemos obtener electricidad del calor terrestre?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "9.14",
+      "time": "2026-12-16T20:56:58.443918+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-9d8914c653ce",
+      "topic": "geotecnia:cimentaciones:mecanismo",
+      "topic_key": "cimentaciones",
+      "title": "¿Por qué no todos los edificios usan los mismos cimientos?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.14",
+      "time": "2026-12-17T03:04:22.024566+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-813e2cfc2717",
+      "topic": "oceanografia:corrientes:mecanismo",
+      "topic_key": "corrientes",
+      "title": "¿Cómo transporta calor el océano?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.14",
+      "time": "2026-12-17T11:04:36.242922+00:00",
+      "status": "publicado"
     }
   ]
 }
