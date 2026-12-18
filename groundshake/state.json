@@ -4547,6 +4547,16 @@
       "story_id": "18123062596804236",
       "facebook_story": "publicado",
       "facebook_story_id": "1013274561441652"
+    },
+    "sismos-99da09eb7445": {
+      "topic": "hidrologia:glaciares:mecanismo",
+      "topic_key": "glaciares",
+      "title": "¿Cómo puede moverse una montaña de hielo?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.17",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-18T11:04:29.476557+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
