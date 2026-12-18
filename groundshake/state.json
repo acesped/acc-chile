@@ -4524,6 +4524,16 @@
       "story_id": "18122692406044933",
       "facebook_story": "publicado",
       "facebook_story_id": "29998881139708194"
+    },
+    "sismos-0d3dcd9305fe": {
+      "topic": "meteorologia:ciclones:mecanismo",
+      "topic_key": "ciclones",
+      "title": "¿Cómo obtiene energía un ciclón tropical?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.17",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-18T03:04:36.591637+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
