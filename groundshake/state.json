@@ -4478,6 +4478,16 @@
       "story_id": "18657386146048127",
       "facebook_story": "publicado",
       "facebook_story_id": "2604165220087514"
+    },
+    "sismos-9347f5653a79": {
+      "topic": "hidrologia:ciclo_agua:mecanismo",
+      "topic_key": "ciclo_agua",
+      "title": "¿Por qué el agua nunca deja de viajar?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 269.167,
+      "editorial_version": "9.16",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-18T00:56:28.313235+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
