@@ -215,6 +215,42 @@
         }
       }
     },
+    "1dbeb5be4bfeff21fd6a": {
+      "article": {
+        "category": "meteorologia",
+        "date": "2026-12-18T15:27:54+00:00",
+        "description": "Christopher Carr Georgia Tech Research Corporation Antecedentes y motivación Venus es un laboratorio natural para la química que no podemos estudiar en ningún otro lugar, con relevancia directa para la astrobiología y los exoplanetas. Sus nubes están dominadas por ácido sulfúrico concentrado, un solvente que",
+        "explanation": "La NASA avanza en el estudio de Venus como un laboratorio químico único. El proyecto busca traer a la Tierra muestras de su atmósfera y partículas de nubes, compuestas principalmente por ácido sulfúrico concentrado. Este entorno es clave para entender si existe un ciclo del carbono o moléculas orgánicas capaces de persistir en condiciones tan extremas, algo fundamental para la astrobiología y el estudio de exoplanetas.\n\nTras una fase inicial exitosa, el equipo ya demostró en laboratorio un colector de aerosoles y probó sistemas para manejar ácido sulfúrico. Además, se realizaron pruebas de vuelo con prototipos de globos y paracaídas. Estos avances documentados permiten ahora pasar a una segunda etapa para resolver desafíos críticos,",
+        "id": "1dbeb5be4bfeff21fd6a",
+        "image_headline": "Un estudio desarrolla una misión para traer",
+        "lang": "en",
+        "original_title": "Venus Atmosphere and Cloud Particle Sample Return for Astrobiology",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "3 min read Preparations for Next Moonwalk Simulations Underway (and Underwater) Artist illustration depicting a futuristic concept of Venus Atmosphere and Cloud Particle Sample Return for Astrobiology Christopher Carr Christopher Carr Georgia Tech Research Corporation Background and Motivation Venus is a natural laboratory for chemistry we can study nowhere else, with direct relevance to astrobiology and exoplanets. Its clouds are dominated by concentrated sulfuric acid, a solvent that may be more common than liquid water around Sun-like stars, yet no other Solar System environment is known to host concentrated sulfuric acid in nature. Longstanding puzzles remain (an unidentified ultraviolet absorber that takes up roughly half the incident solar energy, a lower haze recently attributed to infalling cosmic dust, and laboratory evidence that organic molecules can persist in concentrated sulfuric acid), raising open questions about whether a carbon cycle operates in Venus’ clouds and what limit of chemical complexity is achievable in concentrated sulfuric acid. Establishing the abiotic chemical background of the clouds is therefore essential for any astrobiology interpretation; detecting life would be a low-probability but transformational outcome. A NIAC Phase I study established the basic feasibility of returning Venus atmosphere and cloud-particle samples to Earth, where state-of-the-art instruments can analyze them far beyond what is possible in situ. Since Phase I, the team has demonstrated an aerosol collector in the laboratory and field, built and tested a concentrated-sulfuric-acid sample-handling system, and fabricated and flight-tested balloon and parachute prototypes for a precursor habitability mission. Goals and Objectives This Phase II study extends and matures the Phase I concept toward a credible, end-to-end mission and resolves the key remaining unknowns: rapid balloon inflation and aerial-platform operations; Venus Ascent Vehicle (VAV) mass, launch dynamics, and navigation without a planetary magnetic field; Venus orbit rendezvous with an uncertain insertion location and the ascent-vehicle-to-orbiter communications link; power and energy management across the day-night cycle; the sample-return capsule and Earth reentry; and planetary protection and contamination control designed in from the start. We will advance the readiness of enabling technologies and deliver a technology roadmap and infusion path for development beyond NIAC. Methodology The work is organized around a systematic, holistic mission design that explores the full trade space rather than point solutions, supported by agentic (SI-assisted) design methods, building on demonstrated autonomous-research capabilities, that we will document and release publicly as a reusable systems-engineering tool. Tasks address: (1) holistic mission design; (2) balloon inflation modeling and test; (3) the Venus Ascent Vehicle; (4) Venus orbit rendezvous and relay communications; (5) the sample-return capsule and Earth reentry; and (6) engagement of the sample-curation and planetary-protection community, definition of in-situ context measurements, and application of Mars Sample Return lessons learned. A U.S. subawardee leads inflation modeling and analysis, and a vendor provides balloon test articles and conducts an inflation test at its facility. Results feed the integrated mission design and technology roadmap. Relevance and Significance The concept directly supports NASA’s vision of exploring the unknown for the benefit of all, advancing astrobiology and planetary-science priorities. A returned Venus cloud sample would provide the first definitive, Earth-laboratory characterization of the cloud environment and its potential habitability. The architecture and methods (balloon operations, launch from within an atmosphere, autonomous rendezvous, and entry, descent, and return systems) extend broadly to other atmosphere bearing bodies, while solutions specific to the sulfuric-acid environment are identified as such. Wider benefits include an openly released mission-design system, workforce development through student participation, and strong potential to inspire the public and build advocacy for a bold new mission. 2026 Selections Facebook logo @NASATechnology @NASA_Technology Share Details Last Updated Dec 18, 2026 Editor Loura Hall Related Terms NIAC Studies Keep Exploring Discover More NIAC Topics Space Technology Mission Directorate NASA Innovative Advanced Concepts NIAC Funded Studies About NIAC",
+        "title": "Retorno de muestras de la atmósfera y de partículas de nubes de Venus para la astrobiología.",
+        "url": "https://www.nasa.gov/directorates/stmd/niac/niac-studies/venus-atmosphere-and-cloud-particle-sample-return-for-astrobiology-2/"
+      },
+      "caption": "🌎 SISMONAUTA | METEOROLOGÍA\n\nUn estudio desarrolla una misión para traer\n\nLa NASA avanza en el estudio de Venus como un laboratorio químico único. El proyecto busca traer a la Tierra muestras de su atmósfera y partículas de nubes, compuestas principalmente por ácido sulfúrico concentrado. Este entorno es clave para entender si existe un ciclo del carbono o moléculas orgánicas capaces de persistir en condiciones tan extremas, algo fundamental para la astrobiología y el estudio de exoplanetas. Tras una fase inicial exitosa, el equipo ya demostró en laboratorio un colector de aerosoles y probó sistemas para manejar ácido sulfúrico. Además, se realizaron pruebas de vuelo con prototipos de globos y paracaídas. Estos avances documentados permiten ahora pasar a una segunda etapa para resolver desafíos críticos,\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Meteorologia #Tiempo #Tormentas #Atmosfera",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "hurricane satellite",
+        "sha256": "eb29649f13d6d4d2df11bd18ecb825288e019a6cd11347c5d0944f78bd2c7c80",
+        "source": "https://commons.wikimedia.org/wiki/File:Dennis_2005-07-07_1550Z.jpg",
+        "title": "File:Dennis 2005-07-07 1550Z.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Dennis_2005-07-07_1550Z.jpg/1920px-Dennis_2005-07-07_1550Z.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/1dbeb5be4bfeff21fd6a.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "27cf3a2f2ad8c58e126e": {
       "article": {
         "category": "geologia",
