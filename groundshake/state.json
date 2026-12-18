@@ -4501,6 +4501,16 @@
       "story_id": "17960268573300376",
       "facebook_story": "publicado",
       "facebook_story_id": "1190609467226255"
+    },
+    "sismos-d1f65680f8d9": {
+      "topic": "hidrologia:acuiferos:mecanismo",
+      "topic_key": "acuiferos",
+      "title": "¿Hay ríos escondidos bajo nuestros pies?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.17",
+      "facebook_feed": "enviando",
+      "updated_at": "2026-12-18T01:24:33.919098+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
