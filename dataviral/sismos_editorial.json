@@ -2544,6 +2544,19 @@
       "editorial_version": "9.17",
       "time": "2026-12-18T11:04:27.995612+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-c86fc0f15757",
+      "topic": "meteorologia:tormentas:mecanismo",
+      "topic_key": "tormentas",
+      "title": "¿Cómo se forma una tormenta eléctrica?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T19:04:51.572625+00:00",
+      "status": "publicado"
     }
   ]
 }
