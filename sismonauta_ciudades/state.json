@@ -2357,6 +2357,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261218_0000140.jpg"
+    },
+    "emsc_20261218_0000277": {
+      "magnitude": 5.0,
+      "place": "GUATEMALA",
+      "time": "2026-12-18T22:11:48+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261218_0000277.jpg"
     }
   }
 }
