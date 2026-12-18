@@ -2518,6 +2518,19 @@
       "editorial_version": "9.17",
       "time": "2026-12-18T01:24:32.353899+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-0d3dcd9305fe",
+      "topic": "meteorologia:ciclones:mecanismo",
+      "topic_key": "ciclones",
+      "title": "¿Cómo obtiene energía un ciclón tropical?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T03:04:35.150879+00:00",
+      "status": "publicado"
     }
   ]
 }
