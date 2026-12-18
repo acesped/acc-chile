@@ -642,6 +642,42 @@
         }
       }
     },
+    "74caa615299a37616b43": {
+      "article": {
+        "category": "oceanos",
+        "date": "2026-12-16T16:45:01+00:00",
+        "description": "La OSIRIS-APEX de la NASA tomó imágenes de la Tierra el 23 de septiembre de 2025",
+        "explanation": "NASA/Universidad de Arizona/Lockheed Martin La OSIRIS-APEX de la NASA tomó imágenes de la Tierra el 23 de septiembre de 2025, mientras pasaba a unos 2,100 millas sobre la superficie del planeta. En comparación, los satélites en órbita baja terrestre suelen estar a altitudes de hasta aproximadamente 1,200 millas (2,000 kilómetros). Esta imagen, capturada por la cámara StowCam de la nave espacial, muestra la cubierta del instrumento OSIRIS-APEX en primer plano mientras proporciona una vista de la Tierra mientras la nave espacial volaba sobre el océano Atlántico. Antes del sobrevuelo, la nave espacial recopiló datos utilizados para simular una vista de la Tierra como si fueran exoplanetas distantes, evaluando posibles signos de habitabilidad.",
+        "id": "74caa615299a37616b43",
+        "image_headline": "OSIRIS-APEX ve la Tierra a la distancia",
+        "lang": "en",
+        "original_title": "OSIRIS-APEX Sees Earth from a Distance",
+        "search_category": "direct",
+        "source": "NASA publicaciones",
+        "source_body": "NASA/University of Arizona/Lockheed Martin NASA’s OSIRIS-APEX imaged Earth on Sept. 23, 2025, as it passed about 2,100 miles above the planet’s surface. In comparison, satellites in low Earth orbit are typically at altitudes up to about 1,200 miles (2,000 kilometers). This image, captured by the spacecraft’s StowCam imager, shows the OSIRIS-APEX instrument deck in the foreground while providing a view of Earth as the spacecraft flew over the Atlantic Ocean. Leading up to the flyby, the spacecraft collected data used to simulate a view of Earth as though it were distant exoplanets, evaluating for potential signs of habitability . Image credit: NASA/University of Arizona/Lockheed Martin",
+        "title": "OSIRIS-APEX ve la Tierra a la distancia",
+        "url": "https://www.nasa.gov/image-article/osiris-apex-sees-earth-from-a-distance/"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIAS DEL OCÉANO\n\nOSIRIS-APEX ve la Tierra a la distancia\n\nNASA/Universidad de Arizona/Lockheed Martin La OSIRIS-APEX de la NASA tomó imágenes de la Tierra el 23 de septiembre de 2025, mientras pasaba a unos 2,100 millas sobre la superficie del planeta. En comparación, los satélites en órbita baja terrestre suelen estar a altitudes de hasta aproximadamente 1,200 millas (2,000 kilómetros). Esta imagen, capturada por la cámara StowCam de la nave espacial, muestra la cubierta del instrumento OSIRIS-APEX en primer plano mientras proporciona una vista de la Tierra mientras la nave espacial volaba sobre el océano Atlántico. Antes del sobrevuelo, la nave espacial recopiló datos utilizados para simular una vista de la Tierra como si fueran exoplanetas distantes, evaluando posibles signos de habitabilidad.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Oceanos #Oceanografia #Tsunamis #CienciaDelMar",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "coastal landscape",
+        "sha256": "7cd24d5508435b80c8547052020b3f8bf7dcf89d1c04d5b3f593333ae39454fb",
+        "source": "https://commons.wikimedia.org/wiki/File:Paul_Bril_-_Coastal_Landscape_-_WGA3184.jpg",
+        "title": "File:Paul Bril - Coastal Landscape - WGA3184.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Paul_Bril_-_Coastal_Landscape_-_WGA3184.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/74caa615299a37616b43.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "7b806d3cbfc22069f481": {
       "article": {
         "category": "espacio",
