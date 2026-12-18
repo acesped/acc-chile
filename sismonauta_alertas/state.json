@@ -76,6 +76,32 @@
         "usauto7000u727"
       ],
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_alertas/images/attq8rv9.jpg"
+    },
+    "us7000u727": {
+      "magnitude": 7.1,
+      "place": "75 km ENE of Shikotan, Russia",
+      "time": "2026-12-18T12:54:45.853000+00:00",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "dc118245859e4904b4676a1aef29dbdd",
+          "attempted_at": "2026-12-18T13:11:17.333562+00:00",
+          "id": "18212946469333757",
+          "published_at": "2026-12-18T13:11:31.769056+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "814a63533dcf42fab8f3fad5a518be78",
+          "attempted_at": "2026-12-18T13:11:33.066766+00:00",
+          "id": "305263296226466_1190938230148074",
+          "published_at": "2026-12-18T13:11:39.560908+00:00"
+        }
+      },
+      "aliases": [
+        "attq8rv9",
+        "us7000u727",
+        "usauto7000u727"
+      ]
     }
   }
 }
