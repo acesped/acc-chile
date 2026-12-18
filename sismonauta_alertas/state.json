@@ -57,9 +57,11 @@
       "time": "2026-12-18T12:54:45+00:00",
       "targets": {
         "instagram": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "dc118245859e4904b4676a1aef29dbdd",
-          "attempted_at": "2026-12-18T13:11:17.333562+00:00"
+          "attempted_at": "2026-12-18T13:11:17.333562+00:00",
+          "id": "18212946469333757",
+          "published_at": "2026-12-18T13:11:31.769056+00:00"
         },
         "facebook_feed": {
           "status": "pending"
