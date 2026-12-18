@@ -64,7 +64,9 @@
           "published_at": "2026-12-18T13:11:31.769056+00:00"
         },
         "facebook_feed": {
-          "status": "pending"
+          "status": "uncertain",
+          "attempt_id": "814a63533dcf42fab8f3fad5a518be78",
+          "attempted_at": "2026-12-18T13:11:33.066766+00:00"
         }
       },
       "aliases": [
