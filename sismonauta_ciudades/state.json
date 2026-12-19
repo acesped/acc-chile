@@ -2472,6 +2472,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000069.jpg"
+    },
+    "emsc_20261219_0000174": {
+      "magnitude": 4.3,
+      "place": "OFFSHORE VALPARAISO, CHILE",
+      "time": "2026-12-19T14:38:21+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000174.jpg"
     }
   }
 }
