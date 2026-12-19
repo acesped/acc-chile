@@ -2434,7 +2434,9 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "pending"
+          "status": "uncertain",
+          "attempt_id": "6965381711ce43448f3279b9b2656ae5",
+          "attempted_at": "2026-12-19T05:06:06.704703+00:00"
         },
         "facebook_feed": {
           "status": "pending"
