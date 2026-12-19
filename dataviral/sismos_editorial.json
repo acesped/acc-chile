@@ -2557,6 +2557,19 @@
       "editorial_version": "9.17",
       "time": "2026-12-18T19:04:51.572625+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-543fe923f914",
+      "topic": "hidrologia:rios_deltas:mecanismo",
+      "topic_key": "rios_deltas",
+      "title": "¿Cómo construye tierra nueva un río?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 269.133,
+      "editorial_version": "9.17",
+      "time": "2026-12-19T03:05:49.050145+00:00",
+      "status": "publicado"
     }
   ]
 }
