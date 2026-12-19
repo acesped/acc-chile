@@ -2449,6 +2449,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000048.jpg"
+    },
+    "emsc_20261219_0000069": {
+      "magnitude": 4.7,
+      "place": "OFFSHORE GUATEMALA",
+      "time": "2026-12-19T05:42:52+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000069.jpg"
     }
   }
 }
