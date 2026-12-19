@@ -4602,11 +4602,12 @@
       "duration_seconds": 269.133,
       "editorial_version": "9.17",
       "facebook_feed": "publicado",
-      "updated_at": "2026-12-19T03:10:44.977255+00:00",
+      "updated_at": "2026-12-19T03:10:48.858341+00:00",
       "facebook_feed_id": "2208356756738592",
       "reel": "publicado",
       "reel_id": "18150570016590287",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "sj4YxYKvCJA"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
