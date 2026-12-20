@@ -341,7 +341,8 @@
         "facebook_feed": {
           "attempt_id": "fbd12cd6b00a47b2beed7efa63923745",
           "attempted_at": "2026-12-20T12:01:26.827706+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1192930379948859",
+          "status": "published"
         },
         "instagram": {
           "attempt_id": "585189b23b6746c98117122826d70d3d",
