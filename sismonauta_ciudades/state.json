@@ -2495,6 +2495,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000174.jpg"
+    },
+    "emsc_20261220_0000017": {
+      "magnitude": 5.1,
+      "place": "CUBA REGION",
+      "time": "2026-12-20T00:32:47.100000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261220_0000017.jpg"
     }
   }
 }
