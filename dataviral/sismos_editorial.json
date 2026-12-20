@@ -2583,6 +2583,19 @@
       "editorial_version": "9.18",
       "time": "2026-12-20T01:59:21.671684+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-3e2967b014cb",
+      "topic": "geotecnia:sondajes:mecanismo",
+      "topic_key": "sondajes",
+      "title": "¿Qué se investiga bajo el terreno antes de construir?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.18",
+      "time": "2026-12-20T02:28:17.156434+00:00",
+      "status": "publicado"
     }
   ]
 }
