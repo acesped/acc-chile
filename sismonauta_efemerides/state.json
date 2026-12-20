@@ -314,6 +314,34 @@
           "status": "published"
         }
       }
+    },
+    "2026-12-20:8e186bfb838b67bf5c": {
+      "caption": "UN DÍA COMO HOY, pero hace 80 años...\n\nEl 20/12/1946 ocurrió un terremoto de magnitud 8.3 en la zona de S Coast, Japón. El registro histórico consigna 1.362 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-20T12:01:01.386005+00:00",
+      "event": {
+        "date": "1946-12-20",
+        "deaths": 1362,
+        "depth_km": 15.0,
+        "fatalities_type": "total",
+        "id": "8e186bfb838b67bf5c",
+        "latitude": 33.123,
+        "location": "JAPAN: HONSHU: S COAST",
+        "longitude": 135.905,
+        "magnitude": 8.3,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/05c2b6403ba3315ab1401a30baa8243a31f8c1d1/sismonauta_efemerides/images/2026-12-20_8e186bfb838b67bf5c.jpg",
+      "targets": {
+        "facebook": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
     }
   }
 }
