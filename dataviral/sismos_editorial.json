@@ -2570,6 +2570,19 @@
       "editorial_version": "9.17",
       "time": "2026-12-19T03:05:49.050145+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-801188d6ab17",
+      "topic": "geotecnia:taludes:mecanismo",
+      "topic_key": "taludes",
+      "title": "¿Por qué una ladera puede perder estabilidad?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.18",
+      "time": "2026-12-20T01:59:21.671684+00:00",
+      "status": "publicado"
     }
   ]
 }
