@@ -4677,7 +4677,7 @@
       "reel_target": 90,
       "domain": "ambiental",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-21T13:58:14.580058+00:00",
+      "updated_at": "2026-12-21T13:58:25.540065+00:00",
       "facebook_reel_id": "2333343020738411",
       "reel": "publicado",
       "reel_id": "17961883977343458",
@@ -4691,7 +4691,8 @@
       "youtube_thumbnail_id": "7T27Geqxyw4",
       "story": "publicado",
       "story_id": "18037866134883819",
-      "facebook_story": "enviando"
+      "facebook_story": "publicado",
+      "facebook_story_id": "1149000611232989"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
