@@ -2656,6 +2656,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000244.jpg"
+    },
+    "emsc_20261221_0000252": {
+      "magnitude": 4.0,
+      "place": "OFFSHORE BIO-BIO, CHILE",
+      "time": "2026-12-21T13:45:05+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000252.jpg"
     }
   }
 }
