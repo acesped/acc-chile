@@ -2505,6 +2505,97 @@
       "editorial_version": "9.16",
       "time": "2026-12-18T00:56:26.741604+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-d1f65680f8d9",
+      "topic": "hidrologia:acuiferos:mecanismo",
+      "topic_key": "acuiferos",
+      "title": "¿Hay ríos escondidos bajo nuestros pies?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T01:24:32.353899+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-0d3dcd9305fe",
+      "topic": "meteorologia:ciclones:mecanismo",
+      "topic_key": "ciclones",
+      "title": "¿Cómo obtiene energía un ciclón tropical?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T03:04:35.150879+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-99da09eb7445",
+      "topic": "hidrologia:glaciares:mecanismo",
+      "topic_key": "glaciares",
+      "title": "¿Cómo puede moverse una montaña de hielo?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T11:04:27.995612+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-c86fc0f15757",
+      "topic": "meteorologia:tormentas:mecanismo",
+      "topic_key": "tormentas",
+      "title": "¿Cómo se forma una tormenta eléctrica?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.17",
+      "time": "2026-12-18T19:04:51.572625+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-543fe923f914",
+      "topic": "hidrologia:rios_deltas:mecanismo",
+      "topic_key": "rios_deltas",
+      "title": "¿Cómo construye tierra nueva un río?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 269.133,
+      "editorial_version": "9.17",
+      "time": "2026-12-19T03:05:49.050145+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-801188d6ab17",
+      "topic": "geotecnia:taludes:mecanismo",
+      "topic_key": "taludes",
+      "title": "¿Por qué una ladera puede perder estabilidad?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "9.18",
+      "time": "2026-12-20T01:59:21.671684+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-3e2967b014cb",
+      "topic": "geotecnia:sondajes:mecanismo",
+      "topic_key": "sondajes",
+      "title": "¿Qué se investiga bajo el terreno antes de construir?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "9.18",
+      "time": "2026-12-20T02:28:17.156434+00:00",
+      "status": "publicado"
     }
   ]
 }

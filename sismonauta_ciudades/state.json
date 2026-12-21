@@ -2334,6 +2334,305 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261217_0000200.jpg"
+    },
+    "emsc_20261218_0000140": {
+      "magnitude": 4.3,
+      "place": "OFFSHORE EL SALVADOR",
+      "time": "2026-12-18T12:23:23.335000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "3cdffa00d6434767aeb17553362e5c3e",
+          "attempted_at": "2026-12-18T12:45:51.295307+00:00",
+          "id": "18146888020621091",
+          "published_at": "2026-12-18T12:46:06.282582+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "8c72445558b44c3fb3ff3c78290dbad9",
+          "attempted_at": "2026-12-18T12:46:07.869030+00:00",
+          "id": "305263296226466_1190913633483867",
+          "published_at": "2026-12-18T12:46:14.278743+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261218_0000140.jpg"
+    },
+    "emsc_20261218_0000277": {
+      "magnitude": 5.0,
+      "place": "GUATEMALA",
+      "time": "2026-12-18T22:11:48+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "9a01787ba4e646fe817928f3283710ac",
+          "attempted_at": "2026-12-18T22:21:02.230588+00:00",
+          "id": "18008259702035041",
+          "published_at": "2026-12-18T22:21:17.167489+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "0f9644ad136b4b9c95ec49e972d37b15",
+          "attempted_at": "2026-12-18T22:21:18.766277+00:00",
+          "id": "305263296226466_1191358073439423",
+          "published_at": "2026-12-18T22:21:23.872977+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261218_0000277.jpg"
+    },
+    "emsc_20261219_0000010": {
+      "magnitude": 4.0,
+      "place": "VERACRUZ, MEXICO",
+      "time": "2026-12-19T00:25:33+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "4037c219587b4885a7c74cc4b5c113b3",
+          "attempted_at": "2026-12-19T01:01:03.724915+00:00",
+          "id": "18664014598011688",
+          "published_at": "2026-12-19T01:01:19.086351+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "478906b5bb594ae3a5f97483cb67f967",
+          "attempted_at": "2026-12-19T01:01:20.671885+00:00",
+          "id": "305263296226466_1191463243428906",
+          "published_at": "2026-12-19T01:01:26.343836+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000010.jpg"
+    },
+    "emsc_20261219_0000038": {
+      "magnitude": 5.2,
+      "place": "OFFSHORE GUATEMALA",
+      "time": "2026-12-19T04:12:34.640000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "f9a4ac2284514b84a9ad8349c9135538",
+          "attempted_at": "2026-12-19T04:26:12.758265+00:00",
+          "id": "18051432536832610",
+          "published_at": "2026-12-19T04:26:28.705686+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "18a733c4a30a45079438c4ab994793f8",
+          "attempted_at": "2026-12-19T04:26:30.406083+00:00",
+          "id": "305263296226466_1191598643415366",
+          "published_at": "2026-12-19T04:26:35.599151+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000038.jpg"
+    },
+    "emsc_20261219_0000048": {
+      "magnitude": 5.3,
+      "place": "OFFSHORE GUATEMALA",
+      "time": "2026-12-19T04:56:51.240000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "6965381711ce43448f3279b9b2656ae5",
+          "attempted_at": "2026-12-19T05:06:06.704703+00:00",
+          "id": "17956417317084165",
+          "published_at": "2026-12-19T05:06:23.435492+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "7fea9a5456fd4aee98d0fe9b593b3299",
+          "attempted_at": "2026-12-19T05:10:59.332555+00:00",
+          "id": "305263296226466_1191627936745770",
+          "published_at": "2026-12-19T05:11:09.318805+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000048.jpg"
+    },
+    "emsc_20261219_0000069": {
+      "magnitude": 4.7,
+      "place": "OFFSHORE GUATEMALA",
+      "time": "2026-12-19T05:42:52+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "4e28971eddc74622af9a5ea562d9fa98",
+          "attempted_at": "2026-12-19T06:01:09.607475+00:00",
+          "id": "18665758288051237",
+          "published_at": "2026-12-19T06:01:23.523610+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "a1bb6202a81747a0a7924b888cb55590",
+          "attempted_at": "2026-12-19T06:01:25.087899+00:00",
+          "id": "305263296226466_1191658493409381",
+          "published_at": "2026-12-19T06:01:30.247066+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000069.jpg"
+    },
+    "emsc_20261219_0000174": {
+      "magnitude": 4.3,
+      "place": "OFFSHORE VALPARAISO, CHILE",
+      "time": "2026-12-19T14:38:21+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "54a9b5612b014735ad7e3e459dc39e2f",
+          "attempted_at": "2026-12-19T14:51:03.932055+00:00",
+          "id": "18077326586604074",
+          "published_at": "2026-12-19T14:51:18.993725+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "caba171e0033456bba48a9191a3d1c31",
+          "attempted_at": "2026-12-19T14:51:20.801720+00:00",
+          "id": "305263296226466_1192070903368140",
+          "published_at": "2026-12-19T14:51:26.314859+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261219_0000174.jpg"
+    },
+    "emsc_20261220_0000017": {
+      "magnitude": 5.1,
+      "place": "CUBA REGION",
+      "time": "2026-12-20T00:32:47.100000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "506934513b344bdb8a1cf324f03b6108",
+          "attempted_at": "2026-12-20T00:41:13.598755+00:00",
+          "id": "18207213583380338",
+          "published_at": "2026-12-20T00:41:29.794984+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "569e690cceb9405ca9e2f8e232036f3a",
+          "attempted_at": "2026-12-20T00:41:31.566169+00:00",
+          "id": "305263296226466_1192470403328190",
+          "published_at": "2026-12-20T00:41:38.064732+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261220_0000017.jpg"
+    },
+    "emsc_20261220_0000175": {
+      "magnitude": 4.9,
+      "place": "NEAR COAST OF NICARAGUA",
+      "time": "2026-12-20T05:48:14.452000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "675676829fe94613ad5daa2f193676c5",
+          "attempted_at": "2026-12-20T06:05:57.718148+00:00",
+          "id": "17921651160492249",
+          "published_at": "2026-12-20T06:06:11.958625+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "91e0b154691a48e6b5390a0deff0e507",
+          "attempted_at": "2026-12-20T06:06:13.801316+00:00",
+          "id": "305263296226466_1192684203306810",
+          "published_at": "2026-12-20T06:06:21.090529+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261220_0000175.jpg"
+    },
+    "emsc_20261220_0000239": {
+      "magnitude": 4.3,
+      "place": "PANAMA",
+      "time": "2026-12-20T10:00:30+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "5e34461772a240aeb0f9ee39317476a7",
+          "attempted_at": "2026-12-20T10:11:15.687106+00:00",
+          "id": "18145288342536097",
+          "published_at": "2026-12-20T10:11:31.024515+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "91c28e1eb3d345739fcf217664f11033",
+          "attempted_at": "2026-12-20T10:11:33.295470+00:00",
+          "id": "305263296226466_1192848369957060",
+          "published_at": "2026-12-20T10:11:39.841931+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261220_0000239.jpg"
+    },
+    "emsc_20261221_0000074": {
+      "magnitude": 4.2,
+      "place": "SOUTHERN PERU",
+      "time": "2026-12-21T04:08:12.710000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "f239d9d4941b45029f8797b80ea5b6cb",
+          "attempted_at": "2026-12-21T04:31:22.398173+00:00",
+          "id": "17963960619259329",
+          "published_at": "2026-12-21T04:31:38.793292+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "a17921f355584b8eaf9632bdff96b50b",
+          "attempted_at": "2026-12-21T04:31:41.205251+00:00",
+          "id": "305263296226466_1193647796543784",
+          "published_at": "2026-12-21T04:31:47.861479+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000074.jpg"
+    },
+    "emsc_20261221_0000216": {
+      "magnitude": 4.0,
+      "place": "OFFSHORE ARAUCANIA, CHILE",
+      "time": "2026-12-21T12:30:57+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "dd1fa348ec2d43aebd7a912128c0a99e",
+          "attempted_at": "2026-12-21T12:36:22.220417+00:00",
+          "id": "18421593856091407",
+          "published_at": "2026-12-21T12:36:37.385942+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "58182897d286492098ebd3de92ffa6dc",
+          "attempted_at": "2026-12-21T12:36:39.380356+00:00",
+          "id": "305263296226466_1194015696506994",
+          "published_at": "2026-12-21T12:36:46.700291+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000216.jpg"
+    },
+    "emsc_20261221_0000219": {
+      "magnitude": 4.0,
+      "place": "OFFSHORE ARAUCANIA, CHILE",
+      "time": "2026-12-21T12:34:59+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "published",
+          "attempt_id": "9b715a36f6d2491badb00d7e8113e186",
+          "attempted_at": "2026-12-21T12:46:29.494943+00:00",
+          "id": "18024107285953654",
+          "published_at": "2026-12-21T12:46:46.156507+00:00"
+        },
+        "facebook_feed": {
+          "status": "published",
+          "attempt_id": "8a3df731a0984673b155486466533522",
+          "attempted_at": "2026-12-21T12:46:48.230139+00:00",
+          "id": "305263296226466_1194023763172854",
+          "published_at": "2026-12-21T12:46:54.170874+00:00"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000219.jpg"
     }
   }
 }

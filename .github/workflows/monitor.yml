@@ -1,6 +1,6 @@
 name: SISMONAUTA - Videos cientificos
 
-on:
+'on':
   workflow_dispatch:
     inputs:
       publish:
@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: '1'
+      MONITOR_PATH: ${{ github.workspace }}/monitor.py
       GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
@@ -74,9 +75,18 @@ jobs:
           python -m pip install requests pillow edge-tts mutagen imageio-ffmpeg
 
       - name: Verificar sintaxis y descubrimiento
+        shell: bash
         run: |
-          python -m py_compile monitor.py
-          python monitor.py --test-discovery
+          set -euo pipefail
+          if [[ ! -f "$MONITOR_PATH" ]]; then
+            echo "::error::No existe el archivo esperado: $MONITOR_PATH"
+            exit 1
+          fi
+          echo "Archivo SISMONAUTA: $MONITOR_PATH"
+          git rev-parse HEAD
+          sha256sum "$MONITOR_PATH"
+          python -m py_compile "$MONITOR_PATH"
+          python "$MONITOR_PATH" --test-discovery
 
       - name: Comprobar credenciales para publicar
         if: ${{ github.event_name == 'schedule' || inputs.publish == true }}
@@ -92,12 +102,43 @@ jobs:
 
       - name: Verificar OAuth y canal de YouTube
         if: ${{ github.event_name == 'schedule' || inputs.publish == true }}
+        shell: bash
         run: |
+          set -euo pipefail
           python - <<'PY'
-          import monitor
+          import importlib.util
+          import os
+          import sys
+          from pathlib import Path
+
+          # Cargar el mismo archivo que ejecutan las pruebas y la publicación,
+          # sin resolver otro paquete o directorio denominado monitor.
+          path = Path(os.environ["MONITOR_PATH"]).resolve(strict=True)
+          module_name = "_sismonauta_monitor_workflow"
+          spec = importlib.util.spec_from_file_location(module_name, path)
+          if spec is None or spec.loader is None:
+              raise RuntimeError(f"No se puede cargar el archivo: {path}")
+          monitor = importlib.util.module_from_spec(spec)
+          sys.modules[module_name] = monitor
+          sys.path.insert(0, str(path.parent))
+          spec.loader.exec_module(monitor)
+
+          version = getattr(monitor, "RETENTION_VERSION", "Desconocida")
+          print("Archivo SISMONAUTA cargado:", monitor.__file__)
+          print("Versión SISMONAUTA:", version)
+          required = ("yt_token", "yt_verify_channel", "yt_privacy")
+          missing = [name for name in required if not callable(getattr(monitor, name, None))]
+          if missing:
+              print("Funciones YouTube detectadas:", [name for name in dir(monitor) if name.startswith("yt_")])
+              raise RuntimeError(
+                  f"El archivo {path} (versión {version}) no contiene las funciones "
+                  f"{', '.join(missing)}. Compruebe la rama y reemplace monitor.py "
+                  "por la versión SISMONAUTA 9.17 completa o una posterior compatible."
+              )
+
           token = monitor.yt_token()
           monitor.yt_verify_channel(token)
-          print('YouTube OAuth y canal verificados; privacidad solicitada:', monitor.yt_privacy())
+          print("YouTube OAuth y canal verificados; privacidad solicitada:", monitor.yt_privacy())
           PY
 
       - name: Generar y publicar (o previsualizar)
@@ -114,7 +155,7 @@ jobs:
           if [[ "$SHOULD_STORY" == 'true' ]]; then
             args+=(--story)
           fi
-          python monitor.py "${args[@]}"
+          python "$MONITOR_PATH" "${args[@]}"
 
       - name: Guardar video, storyboard y resultados
         if: always()
