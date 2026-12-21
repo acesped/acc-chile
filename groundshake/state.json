@@ -4702,18 +4702,19 @@
       "duration_seconds": 270.5,
       "editorial_version": "10.1",
       "format_durations": {
-        "youtube_short": 35.433,
+        "youtube_short": 35.433333,
         "reel": 75.667
       },
       "reel_target": 75,
       "domain": "ambiental",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-21T14:19:37.643346+00:00",
+      "updated_at": "2026-12-21T14:19:39.461764+00:00",
       "facebook_reel_id": "1568392913018980",
       "reel": "publicado",
       "reel_id": "18038515376857228",
       "facebook_feed": "publicado",
-      "facebook_feed_id": "2084958892173278"
+      "facebook_feed_id": "2084958892173278",
+      "youtube_short": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
