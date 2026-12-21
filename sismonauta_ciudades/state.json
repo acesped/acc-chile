@@ -2702,6 +2702,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000278.jpg"
+    },
+    "emsc_20261221_0000359": {
+      "magnitude": 4.2,
+      "place": "NEAR COAST OF NICARAGUA",
+      "time": "2026-12-21T19:17:54+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261221_0000359.jpg"
     }
   }
 }
