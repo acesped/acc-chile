@@ -762,6 +762,43 @@
         }
       }
     },
+    "64d9ffe738f8de261b7c": {
+      "article": {
+        "category": "espacio",
+        "date": "2026-12-15T12:37:07+00:00",
+        "description": "Cristales antiguos de Australia Occidental han revelado evidencia contundente de que la Tierra podría haber estado formando continentes y reciclando su corteza hace más de 4 mil millones de años. El descubrimiento desafía teorías de larga data sobre el planeta joven y sugiere que ambientes habitables surgieron notablemente temprano en la historia de la Tierra.",
+        "explanation": "La Tierra podría haber comenzado a construir continentes y reciclar porciones de su corteza mucho antes en su historia de lo que los científicos creían anteriormente. Un equipo liderado por investigadores de la Universidad de Wisconsin-Madison ha identificado firmas químicas distintivas en zircones, los minerales más antiguos de la Tierra, que apuntan a la existencia de una extensa corteza continental y subducción hace más de 4 mil millones de años, durante el Eón Hadeano. El descubrimiento desafía modelos de larga data que retratan a la joven Tierra como un planeta sin continentes, encerrado en una rígida y estacionaria capa exterior conocida como \"tapa estancada\". También podría tener importantes implicaciones para entender cuándo surgieron por primera vez las condiciones adecuadas para la vida. Publicado en la revista Nature, el estudio examinó antiguos cristales de zirconio recuperados de Jack Hills en Australia Occidental. Estos pequeños granos, aproximadamente del tamaño de partículas de arena, contienen los únicos registros geológicos directos de los primeros 500 millones de años de la Tierra. Su química proporciona una rara visión de las interacciones entre la superficie del planeta y su profundo interior durante la formación de sus primeros continentes.",
+        "id": "64d9ffe738f8de261b7c",
+        "image_headline": "Cristales antiguos de Australia revelan que la Tierra pudo formar continentes hace más de 4 mil millones de años.",
+        "lang": "en",
+        "original_title": "Earth’s oldest crystals are rewriting our planet’s origin story",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/12/261212075415.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "Los cristales más antiguos de la Tierra están reescribiendo la historia del origen de nuestro planeta.",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212075415.htm"
+      },
+      "caption": "🌎 SISMONAUTA | CIENCIA ESPACIAL\n\nCristales antiguos de Australia revelan que la Tierra pudo formar continentes hace más de 4 mil millones de años.\n\nLa Tierra podría haber comenzado a construir continentes y reciclar porciones de su corteza mucho antes en su historia de lo que los científicos creían anteriormente. Un equipo liderado por investigadores de la Universidad de Wisconsin-Madison ha identificado firmas químicas distintivas en zircones, los minerales más antiguos de la Tierra, que apuntan a la existencia de una extensa corteza continental y subducción hace más de 4 mil millones de años, durante el Eón Hadeano. El descubrimiento desafía modelos de larga data que retratan a la joven Tierra como un planeta sin continentes, encerrado en una rígida y estacionaria capa exterior conocida como \"tapa estancada\". También podría tener importantes implicaciones para entender cuándo surgieron por primera vez las condiciones adecuadas para la vida. Publicado en la revista Nature, el estudio examinó antiguos cristales de zirconio recuperados de Jack Hills en Australia Occidental. Estos pequeños granos, aproximadamente del tamaño de partículas de arena, contienen los únicos registros geológicos directos de los primeros 500 millones de años de la Tierra. Su química proporciona una rara visión de las interacciones entre la superficie del planeta y su profundo interior durante la formación de sus primeros continentes.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Espacio #Astronomia #NASA #ExploracionEspacial",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "Hubble galaxy",
+        "sha256": "92cce3969bf82e479dee9f23fc2b391c0ff6ec15188cd6607cd679c7ff2ab5b6",
+        "source": "https://commons.wikimedia.org/wiki/File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg",
+        "title": "File:Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg/1920px-Hubble2005-01-barred-spiral-galaxy-NGC1300.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/64d9ffe738f8de261b7c.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "6d53357e66cd17abae89": {
       "article": {
         "category": "volcanes",
