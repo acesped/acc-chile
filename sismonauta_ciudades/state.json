@@ -2710,9 +2710,11 @@
       "source": "EMSC-CSEM",
       "targets": {
         "instagram": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "a435f595bedd4112b146ebd470564f9e",
-          "attempted_at": "2026-12-21T19:41:11.769510+00:00"
+          "attempted_at": "2026-12-21T19:41:11.769510+00:00",
+          "id": "18137030293682973",
+          "published_at": "2026-12-21T19:41:29.658130+00:00"
         },
         "facebook_feed": {
           "status": "pending"
