@@ -4741,7 +4741,7 @@
       "reel_target": 90,
       "domain": "hidrologia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-21T19:16:13.723955+00:00",
+      "updated_at": "2026-12-21T19:16:23.490523+00:00",
       "facebook_reel_id": "1907206253835034",
       "reel": "publicado",
       "reel_id": "18136590010692248",
@@ -4757,7 +4757,8 @@
       "youtube_thumbnail_id": "62A7kwCyisg",
       "story": "publicado",
       "story_id": "18124857331953126",
-      "facebook_story": "enviando"
+      "facebook_story": "publicado",
+      "facebook_story_id": "1221085250482097"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
