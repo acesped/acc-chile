@@ -1,0 +1,268 @@
+name: SISMONAUTA - Videos cientificos
+
+'on':
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar en Instagram, Facebook y YouTube (false = solo previsualizar)'
+        required: true
+        type: boolean
+        default: true
+      story:
+        description: 'Publicar tambien Stories de Instagram y Facebook'
+        required: true
+        type: boolean
+        default: true
+      recover_short_episode:
+        description: 'ID de episodio para recuperar SOLO el Short (opcional)'
+        type: string
+        default: ''
+      source_run_id:
+        description: 'ID de ejecución GitHub anterior que contiene el artifact (opcional)'
+        type: string
+        default: ''
+  # Activa esta programación cuando OAuth y las subidas se hayan probado.
+  # schedule:
+  #   - cron: '0 15 * * *'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: sismonauta-monitor-publicacion
+  cancel-in-progress: false
+
+jobs:
+  crear-y-publicar:
+    name: Crear video y publicar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    env:
+      PYTHONUNBUFFERED: '1'
+      MONITOR_PATH: ${{ github.workspace }}/monitor.py
+      GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+      FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+      YT_PRIVACY: public
+      IG_EXPECTED_USERNAME: sismonauta
+      FACEBOOK_EXPECTED_USERNAME: sismonauta
+      DV_VOICE: es-CL-CatalinaNeural
+      DISCOVERY_USE_AI: 'true'
+      ENABLE_OPENVERSE: 'true'
+      DISCOVERY_MAX_ATTEMPTS: '15'
+      SISMONAUTA_PHOTO_CACHE: ${{ github.workspace }}/.sismonauta_photo_cache
+      SISMONAUTA_PREFER_NASA_PHOTO: 'false'
+      SISMONAUTA_WIKI_WAIT_BUDGET: '0'
+      SISMONAUTA_VOICE_RATE: '+4%'
+      SISMONAUTA_MAX_RUNTIME: '3900'
+      SISMONAUTA_ENGAGEMENT_FILE: output_sismos/engagement_metrics.json
+      SISMONAUTA_METRICS_EPISODES: '5'
+      YT_CONTAINS_SYNTHETIC_MEDIA: 'false'
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validar recuperación de Short
+        env:
+          RECOVER_SHORT_EPISODE: ${{ inputs.recover_short_episode }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SHOULD_PUBLISH: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$RECOVER_SHORT_EPISODE" || -n "$SOURCE_RUN_ID" ]]; then
+            if [[ ! "$RECOVER_SHORT_EPISODE" =~ ^sismos-[0-9a-f]{12}$ || ! "$SOURCE_RUN_ID" =~ ^[0-9]+$ || "$SHOULD_PUBLISH" != 'true' ]]; then
+              echo "::error::La recuperación requiere publish=true, ID de episodio e ID numérico de ejecución anterior."
+              exit 1
+            fi
+          fi
+
+      - name: Descargar artifact del episodio anterior
+        if: ${{ inputs.recover_short_episode != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: sismonauta-${{ inputs.source_run_id }}
+          path: output_sismos
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Recuperar caché de fotografías verificadas
+        id: photo-cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .sismonauta_photo_cache
+          key: sismonauta-photo-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            sismonauta-photo-v1-
+
+      - name: Instalar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar FFmpeg y fuentes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+          ffmpeg -version | head -n 1
+
+      - name: Instalar dependencias Python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests pillow edge-tts mutagen imageio-ffmpeg
+
+      - name: Verificar sintaxis y descubrimiento
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$MONITOR_PATH" ]]; then
+            echo "::error::No existe el archivo esperado: $MONITOR_PATH"
+            exit 1
+          fi
+          echo "Archivo SISMONAUTA: $MONITOR_PATH"
+          git rev-parse HEAD
+          sha256sum "$MONITOR_PATH"
+          python -m py_compile "$MONITOR_PATH"
+          python - <<'PYCODE'
+          import importlib.util
+          import os
+          import sys
+          from pathlib import Path
+
+          path = Path(os.environ["MONITOR_PATH"]).resolve(strict=True)
+          name = "_sismonauta_monitor_validation"
+          spec = importlib.util.spec_from_file_location(name, path)
+          if spec is None or spec.loader is None:
+              raise RuntimeError(f"No se puede cargar el archivo: {path}")
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[name] = module
+          sys.path.insert(0, str(path.parent))
+          spec.loader.exec_module(module)
+          version = getattr(module, "RETENTION_VERSION", "")
+          brand = getattr(module, "BRAND", "")
+          account = getattr(module, "ACCOUNT", "")
+          print(f"Archivo validado: {module.__file__}")
+          print(f"Marca: {brand} | Cuenta: {account} | Versión: {version}")
+          required = ("yt_token", "yt_verify_channel", "yt_privacy", "test_discovery", "main")
+          missing = [fn for fn in required if not callable(getattr(module, fn, None))]
+          if brand != "SISMONAUTA" or account != "sismonauta" or not version or missing:
+              raise RuntimeError(
+                  "El archivo no es el script completo de SISMONAUTA. "
+                  f"Marca={brand!r}, versión={version!r}, funciones ausentes={missing}. "
+                  "Suba monitor.py a la raíz del repositorio."
+              )
+          PYCODE
+          python "$MONITOR_PATH" --test-discovery
+
+      - name: Comprobar credenciales para publicar
+        if: ${{ github.event_name == 'schedule' || (inputs.publish == true && inputs.recover_short_episode == '') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in INSTAGRAM_TOKEN INSTAGRAM_USER_ID FACEBOOK_PAGE_ID FACEBOOK_PAGE_TOKEN GH_TOKEN; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Falta el secreto/valor $name"
+              exit 1
+            fi
+          done
+
+      - name: Verificar OAuth y canal de YouTube
+        continue-on-error: true
+        if: ${{ github.event_name == 'schedule' || inputs.publish == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.util
+          import os
+          import sys
+          from pathlib import Path
+
+          # Cargar el mismo archivo que ejecutan las pruebas y la publicación,
+          # sin resolver otro paquete o directorio denominado monitor.
+          path = Path(os.environ["MONITOR_PATH"]).resolve(strict=True)
+          module_name = "_sismonauta_monitor_workflow"
+          spec = importlib.util.spec_from_file_location(module_name, path)
+          if spec is None or spec.loader is None:
+              raise RuntimeError(f"No se puede cargar el archivo: {path}")
+          monitor = importlib.util.module_from_spec(spec)
+          sys.modules[module_name] = monitor
+          sys.path.insert(0, str(path.parent))
+          spec.loader.exec_module(monitor)
+
+          version = getattr(monitor, "RETENTION_VERSION", "Desconocida")
+          print("Archivo SISMONAUTA cargado:", monitor.__file__)
+          print("Versión SISMONAUTA:", version)
+          required = ("yt_token", "yt_verify_channel", "yt_privacy")
+          missing = [name for name in required if not callable(getattr(monitor, name, None))]
+          if missing:
+              print("Funciones YouTube detectadas:", [name for name in dir(monitor) if name.startswith("yt_")])
+              raise RuntimeError(
+                  f"El archivo {path} (versión {version}) no contiene las funciones "
+                  f"{', '.join(missing)}. Compruebe la rama y reemplace monitor.py "
+                  "por la versión SISMONAUTA 10.1 completa o una posterior compatible."
+              )
+
+          token = monitor.yt_token()
+          monitor.yt_verify_channel(token)
+          print("YouTube OAuth y canal verificados; privacidad solicitada:", monitor.yt_privacy())
+          PY
+
+      - name: Recopilar métricas y aprendizaje editorial
+        if: ${{ github.event_name == 'schedule' || (inputs.publish == true && inputs.recover_short_episode == '') }}
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: bash
+        run: python "$MONITOR_PATH" --collect-engagement --out output_sismos
+
+      - name: Generar y publicar (o previsualizar)
+        env:
+          SHOULD_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
+          SHOULD_STORY: ${{ github.event_name == 'schedule' || inputs.story == true }}
+          RECOVER_SHORT_EPISODE: ${{ inputs.recover_short_episode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$RECOVER_SHORT_EPISODE" ]]; then
+            python "$MONITOR_PATH" --out output_sismos --publish --youtube-short-only --resume-episode "$RECOVER_SHORT_EPISODE" --approved-id "$RECOVER_SHORT_EPISODE"
+            exit 0
+          fi
+          args=(--out output_sismos --youtube-short)
+          if [[ "$SHOULD_PUBLISH" == 'true' ]]; then
+            args+=(--publish --auto-publish)
+          fi
+          if [[ "$SHOULD_STORY" == 'true' ]]; then
+            args+=(--story)
+          fi
+          python "$MONITOR_PATH" "${args[@]}"
+
+      - name: Conservar caché de fotografías incluso si falla la publicación
+        if: ${{ always() && hashFiles('.sismonauta_photo_cache/*.jpg') != '' && steps.photo-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .sismonauta_photo_cache
+          key: sismonauta-photo-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Guardar video, storyboard y resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sismonauta-${{ github.run_id }}
+          path: output_sismos/
+          if-no-files-found: ignore
+          retention-days: 7
