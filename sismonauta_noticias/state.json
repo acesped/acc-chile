@@ -1106,6 +1106,43 @@
         }
       }
     },
+    "994972ff98fac24aa8cc": {
+      "article": {
+        "category": "climatologia",
+        "date": "2026-12-08T12:49:00+00:00",
+        "description": "Investigadores de Stanford han descubierto que las dunas de arena actúan como velocímetros naturales del viento, con el tamaño de los granos revelando qué tan rápido soplaban los vientos que las formaron. El hallazgo podría desbloquear miles de millones de años de historia climática oculta en la Tierra, Marte y potencialmente otros mundos a través del sistema solar.",
+        "explanation": "**Pequeños granos de arena podrían revelar cómo era Marte hace miles de millones de años** Investigadores de la Universidad de Stanford han descubierto que el tamaño de los granos de arena en las dunas puede indicar la velocidad del viento que las formó, lo que podría ayudar a reconstruir las condiciones atmosféricas de Marte y la Tierra en el pasado. Este hallazgo convierte a la arena en un \"anemómetro natural\", útil para estudiar paisajes antiguos y modernos en el sistema solar. El estudio, publicado en *Proceedings of the National Academy of Sciences*, revela que los vientos que moldean las dunas en ambos planetas son solo ligeramente más fuertes que la velocidad mínima necesaria para mover los granos de arena. Al medir el tamaño medio de los granos en una duna, los científicos pueden estimar la velocidad del viento que más contribuyó a su formación. Los investigadores aplicaron esta técnica a dunas en Marte y encontraron una relación similar entre el tamaño de los granos y la velocidad del viento, sugiriendo que un principio físico común rige la formación de dunas en diferentes cuerpos planetarios. Esto abre la posibilidad de estudiar vientos que no han soplado durante miles de millones de años, permitiendo una mejor reconstrucción de climas antiguos en la Tierra y Marte.",
+        "id": "994972ff98fac24aa8cc",
+        "image_headline": "Pequeños granos de arena podrían revelar cómo era Marte hace miles de millones de años.",
+        "lang": "en",
+        "original_title": "Tiny grains of sand could reveal what Mars was like billions of years ago",
+        "resolved_source_url": "https://www.sciencedaily.com/releases/2026/12/261202080918.htm",
+        "search_category": "direct",
+        "source": "ScienceDaily Tierra y Clima",
+        "source_body": "",
+        "title": "Pequeños granos de arena podrían revelar cómo era Marte hace miles de millones de años.",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202080918.htm"
+      },
+      "caption": "🌎 SISMONAUTA | CLIMATOLOGÍA\n\nPequeños granos de arena podrían revelar cómo era Marte hace miles de millones de años.\n\nPequeños granos de arena podrían revelar cómo era Marte hace miles de millones de años Investigadores de la Universidad de Stanford han descubierto que el tamaño de los granos de arena en las dunas puede indicar la velocidad del viento que las formó, lo que podría ayudar a reconstruir las condiciones atmosféricas de Marte y la Tierra en el pasado. Este hallazgo convierte a la arena en un \"anemómetro natural\", útil para estudiar paisajes antiguos y modernos en el sistema solar. El estudio, publicado en *Proceedings of the National Academy of Sciences*, revela que los vientos que moldean las dunas en ambos planetas son solo ligeramente más fuertes que la velocidad mínima necesaria para mover los granos de arena. Al medir el tamaño medio de los granos en una duna, los científicos pueden estimar la velocidad del viento que más contribuyó a su formación. Los investigadores aplicaron esta técnica a dunas en Marte y encontraron una relación similar entre el tamaño de los granos y la velocidad del viento, sugiriendo que un principio físico común rige la formación de dunas en diferentes cuerpos planetarios. Esto abre la posibilidad de estudiar vientos que no han soplado durante miles de millones de años, permitiendo una mejor reconstrucción de climas antiguos en la Tierra y Marte.\n\n💬 ¿Qué opinas? Te leemos en los comentarios.\n\n#SISMONAUTA #Ciencia #Actualidad #Naturaleza #Investigacion #PlanetaTierra #DivulgacionCientifica #Climatologia #Clima #CambioClimatico #Glaciares",
+      "image": {
+        "generated": false,
+        "license": "Public domain",
+        "query": "glacier landscape",
+        "sha256": "0eda9c3df039f85c6c9a815571f5535f96051a7ba8f25c8a27ac2854cc2e1ce9",
+        "source": "https://commons.wikimedia.org/wiki/File:Aerial_photography_mountain_glacier_landscape_with_snow.jpg",
+        "title": "File:Aerial photography mountain glacier landscape with snow.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Aerial_photography_mountain_glacier_landscape_with_snow.jpg/1920px-Aerial_photography_mountain_glacier_landscape_with_snow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/994972ff98fac24aa8cc.jpg",
+      "targets": {
+        "facebook_feed": {
+          "status": "pending"
+        },
+        "instagram": {
+          "status": "pending"
+        }
+      }
+    },
     "b38e4cbd7aeb1c6ee095": {
       "article": {
         "category": "espacio",
