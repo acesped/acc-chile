@@ -2622,6 +2622,19 @@
       "editorial_version": "10.1",
       "time": "2026-12-21T14:18:04.814220+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-662d49994b64",
+      "topic": "hidrologia:escasez_agua:mecanismo",
+      "topic_key": "escasez_agua",
+      "title": "¿Por qué puede faltar agua incluso donde llueve?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "10.1",
+      "time": "2026-12-21T19:09:22.899873+00:00",
+      "status": "publicado"
     }
   ]
 }
