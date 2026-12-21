@@ -4708,7 +4708,7 @@
       "reel_target": 75,
       "domain": "ambiental",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-21T14:22:17.092127+00:00",
+      "updated_at": "2026-12-21T14:22:32.289183+00:00",
       "facebook_reel_id": "1568392913018980",
       "reel": "publicado",
       "reel_id": "18038515376857228",
@@ -4721,7 +4721,8 @@
       "youtube_thumbnail_sha256": "170bb11bdf595a82bc325002f7719c084c0aa2331704db992fb63aaaf779bf7c",
       "youtube_thumbnail_verified": true,
       "youtube_thumbnail": "publicado",
-      "youtube_thumbnail_id": "x9rvh3i-FwY"
+      "youtube_thumbnail_id": "x9rvh3i-FwY",
+      "story": "enviando"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
