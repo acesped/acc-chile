@@ -4677,11 +4677,12 @@
       "reel_target": 90,
       "domain": "ambiental",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-21T13:53:55.383697+00:00",
+      "updated_at": "2026-12-21T13:54:03.489318+00:00",
       "facebook_reel_id": "2333343020738411",
       "reel": "publicado",
       "reel_id": "17961883977343458",
-      "facebook_feed": "enviando"
+      "facebook_feed": "publicado",
+      "facebook_feed_id": "2191031674836834"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
