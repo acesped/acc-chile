@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SISMONAUTA 6.5 — Python 3.11+, requests. --test / --publish / preview."""
+"""SISMONAUTA 6.5 — corrección de auditoría de visibilidad (compatible con workflow 6.5). Python 3.11+, requests. --test / --publish / preview."""
 import argparse, base64, json, os, re, sys, time, unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -370,7 +370,7 @@ class Engine:
             status='rejected' if definitive else 'uncertain'; self.h[cid].update(status=status,error=safe(e),updated_at=now()); self.save(); row.update(status=status,error=safe(e)); self.stats['errors']+=1; log('POST',status,cid,safe(e)); return
         self.h[cid].update(status='published',reply_id=rid,updated_at=now()); self.known.add(rid); self.save(); self.stats['published']+=1; row.update(status='published',reply_id=rid); log('RESPUESTA PUBLICADA',cid,rid)
     def post(self,p):
-        pid=p['id']; root={}; success=False; top_ids=set(); nested_ids=set(); top_success=False; expansion_ok=False; chronological_ok=False
+        pid=p['id']; root={}; success=False; stream_success=False; top_ids=set(); nested_ids=set(); top_success=False; expansion_ok=False; chronological_ok=False
         # Stream plus top-level covers both flat and nested representations.
         for params in ({'filter':'stream'},{'filter':'toplevel'},{}):
             if not params and root and top_success: break
@@ -379,6 +379,7 @@ class Engine:
                 log('LECTURA META',pid,params.get('filter','default'),len(rows))
             except StopRun: raise
             except Exception as e: log('LECTURA',pid,params,safe(e)); continue
+            if params.get('filter')=='stream': stream_success=True
             if params.get('filter')=='toplevel': top_success=True
             for c in rows:
                 if c.get('id'):
@@ -439,7 +440,15 @@ class Engine:
             if total is None:
                 d=graph(pid+'/comments',self.token,{'filter':'stream','summary':'true','limit':1,'fields':'id'}); total=(d.get('summary') or {}).get('total_count')
             expected=len(visited)+ (self.stats['published']-published_before if pid not in getattr(self,'totals',{}) else 0)
-            if total is not None and int(total)>expected: self.stats['gaps']+=1; log('BRECHA META',pid,total,expected)
+            if total is not None and int(total)>expected:
+                self.stats['gaps']+=1
+                log('BRECHA META',pid,total,expected)
+                # Solo una discrepancia del total, con stream, toplevel y
+                # expansión de respuestas recorridos sin fallos conocidos.
+                # No certifica que los comentarios no visibles no existan.
+                if stream_success and top_success and not failed and visited:
+                    self.stats['visibility_gaps']=self.stats.get('visibility_gaps',0)+1
+                    log('ADVERTENCIA VISIBILIDAD META',pid,'total=',total,'recuperados=',expected)
             elif total is not None: log('TOTAL META CONCILIADO',pid,total,expected)
         except StopRun: raise
         except Exception as e: log('TOTAL NO DISPONIBLE',pid,safe(e))
@@ -466,8 +475,8 @@ class Engine:
             self.save()
             raise
     def run_scan(self):
-        ids=self.recent(); done=set()
-        self.stats.update(batch_counts_ok=0,batch_zero=0,batch_unknown=0,deep_scans=0,scan_completed=0,scan_remaining=len(ids))
+        ids=self.recent(); done=set(); visibility_warnings=set()
+        self.stats.update(batch_counts_ok=0,batch_zero=0,batch_unknown=0,deep_scans=0,scan_completed=0,scan_remaining=len(ids),visibility_gaps=0,scan_visibility_warnings=0,scan_unverified=len(ids))
         try:
             totals=dict(batch_counts(ids,self.token)); self.totals=totals
             self.stats['batch_counts_ok']=len(totals)
@@ -482,15 +491,38 @@ class Engine:
                 log('EXPLORANDO PUBLICACIÓN 24H',pid,self.inv[pid].get('created_time'))
                 try:
                     before=(self.stats['gaps'],self.stats['errors'])
-                    if self.post(self.inv[pid]) and before==(self.stats['gaps'],self.stats['errors']):
-                        self.scan[pid]=time.time(); done.add(pid)
+                    before_visibility=self.stats['visibility_gaps']
+                    if self.post(self.inv[pid]) and before[1]==self.stats['errors']:
+                        delta=self.stats['gaps']-before[0]
+                        visibility_delta=self.stats['visibility_gaps']-before_visibility
+                        if delta==0:
+                            self.scan[pid]=time.time(); done.add(pid)
+                        elif delta==visibility_delta:
+                            # Mantener cobertura estricta sin marcar este
+                            # objeto como conciliado. Solo cambia exit code.
+                            visibility_warnings.add(pid)
                 except StopRun: raise
                 except (MetaError,requests.RequestException,ReadError) as exc:
                     self.stats['errors']+=1; log('PUBLICACIÓN NO DISPONIBLE',pid,safe(exc))
                 self.stats['scan_completed']=len(done); self.stats['scan_remaining']=len(ids)-len(done)
+                self.stats['scan_visibility_warnings']=len(visibility_warnings)
+                self.stats['scan_unverified']=len(ids)-len(done)-len(visibility_warnings)
         finally:
             self.stats['scan_completed']=len(done); self.stats['scan_remaining']=len(ids)-len(done)
+            self.stats['scan_visibility_warnings']=len(visibility_warnings)
+            self.stats['scan_unverified']=len(ids)-len(done)-len(visibility_warnings)
             self.save()
+
+
+def audit_exit_code(stats):
+    # No ocultar errores reales, autores pendientes, bloqueos, envíos inciertos
+    # ni exploraciones incompletas por motivos distintos a la visibilidad.
+    if stats.get('rate_cooldown'): return 0
+    if any(stats.get(k,0) for k in ('errors','unknown_author','blocked','uncertain','missing_comment_date','missing_post_date')):
+        return 2
+    if stats.get('gaps',0)>stats.get('visibility_gaps',0): return 2
+    if stats.get('scan_remaining',0)>stats.get('scan_visibility_warnings',0): return 2
+    return 0
 
 
 def selftest():
@@ -566,12 +598,37 @@ def selftest():
         except RatePause: pass
         else: raise AssertionError('Rate limit batch no detenido')
         assert req.call_count==1
-    log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación')
+    # Reproducción de la auditoría 39/41 del usuario: dos discrepancias
+    # de conteo, ningún objeto sin revisar por otro motivo.
+    audit=dict(gaps=2,visibility_gaps=2,scan_remaining=2,scan_visibility_warnings=2,errors=0)
+    assert audit_exit_code(audit)==0
+    for key in ('errors','unknown_author','blocked','uncertain','missing_comment_date','missing_post_date'):
+        assert audit_exit_code(dict(audit,**{key:1}))==2
+    assert audit_exit_code(dict(audit,visibility_gaps=1))==2
+    assert audit_exit_code(dict(audit,scan_remaining=3))==2
+    # Prueba integrada: stream y toplevel se leen, las respuestas se verifican,
+    # el conteo informado excede la cantidad recuperada.
+    e.stats.pop('rate_cooldown',None)
+    e.stats.update(posts=0,recent_posts=0,comments_read=0,published=0,preview=0,gaps=0,errors=0,unknown_author=0,blocked=0,uncertain=0,missing_post_date=0,missing_comment_date=0)
+    e.inv={'new':{'id':'new','created_time':'2026-11-25T09:00:00Z'}}
+    with patch(__name__+'.batch_counts',return_value=[('new',2)]), patch.object(e,'recent',return_value=['new']), patch(__name__+'.read',side_effect=[[c],[c],[]]), patch.object(e,'reply'):
+        e.run_scan()
+    assert e.stats['gaps']==1 and e.stats['visibility_gaps']==1
+    assert e.stats['scan_completed']==0 and e.stats['scan_remaining']==1
+    assert e.stats['scan_visibility_warnings']==1 and e.stats['scan_unverified']==0
+    assert audit_exit_code(e.stats)==0
+    # Si falla el stream, la discrepancia no se convierte en advertencia inocua.
+    e.stats.update(gaps=0,errors=0)
+    with patch(__name__+'.batch_counts',return_value=[('new',2)]), patch.object(e,'recent',return_value=['new']), patch(__name__+'.read',side_effect=[ReadError('stream fallido'),[c],[]]), patch.object(e,'reply'):
+        e.run_scan()
+    assert e.stats['visibility_gaps']==0 and e.stats['scan_unverified']==1
+    assert audit_exit_code(e.stats)==2
+    log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación; advertencias de visibilidad y errores reales diferenciados')
 
 def main():
     global DEADLINE
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument('--test',action='store_true'); ap.add_argument('--publish',action='store_true'); ap.add_argument('--out',default='output_comentarios'); args=ap.parse_args()
-    log('SISMONAUTA BUILD',BUILD,'| ventana publicaciones 24H')
+    log('SISMONAUTA BUILD',BUILD,'| ventana publicaciones 24H | corrección auditoría visibilidad')
     if args.test: selftest(); return 0
     DEADLINE=time.monotonic()+RUNTIME if RUNTIME>0 else float('inf'); e=None; status='completed'
     try:
@@ -579,11 +636,15 @@ def main():
     except StopRun as x: status='checkpoint'; log('PAUSA CONTROLADA',x)
     except Exception as x: status='error'; log('ERROR',safe(x)); return 1
     finally:
+        if status=='completed' and e and e.stats.get('scan_visibility_warnings') and audit_exit_code(e.stats)==0:
+            status='completed_with_visibility_warnings'
         out=Path(args.out); out.mkdir(parents=True,exist_ok=True); report=dict(at=now(),status=status,stats=e.stats if e else {},results=e.rows if e else []); tmp=out/'resumen.json.tmp'; tmp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8'); tmp.replace(out/'resumen.json'); log('AUDITORÍA',json.dumps(report['stats'],ensure_ascii=False))
     if e and args.publish and not e.stats['published']:
         log('SIN RESPUESTAS NUEVAS EN OBJETOS CONSULTADOS; cobertura:',e.stats.get('scan_completed',0),'/',e.stats.get('eligible_posts',0))
     if e and e.stats.get('rate_cooldown'): return 0
     if status=='checkpoint': log('COBERTURA PARCIAL: se conserva progreso; no equivale a inventario completo')
-    if e and any(e.stats[k] for k in ('errors','unknown_author','blocked','uncertain','gaps','missing_comment_date','missing_post_date','scan_remaining')): return 2
+    if e and e.stats.get('scan_visibility_warnings'):
+        log('::warning::BRECHAS DE VISIBILIDAD META:',e.stats['scan_visibility_warnings'],'objetos con diferencia de conteo; se conserva la auditoría y no se certifica cobertura total.')
+    if e: return audit_exit_code(e.stats)
     return 0
 if __name__=='__main__': sys.exit(main())
