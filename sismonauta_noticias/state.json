@@ -1602,8 +1602,10 @@
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_noticias/images/d6fec056b485009fdc4f.jpg",
       "targets": {
         "facebook_feed": {
+          "id": "305263296226466_1195252819716615",
+          "published_at": "2026-12-22T11:02:05.927444+00:00",
           "started_at": "2026-12-22T11:01:59.207455+00:00",
-          "status": "uncertain"
+          "status": "published"
         },
         "instagram": {
           "error": "Meta HTTP 400: Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.",
