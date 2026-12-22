@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SISMONAUTA 6.6 — menciones personalizadas; Python 3.11+, requests. --test / --publish / preview."""
+"""SISMONAUTA 6.5 — Python 3.11+, requests. --test / --publish / preview."""
 import argparse, base64, json, os, re, sys, time, unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,13 +18,7 @@ RECENT_POST_SECONDS=24*60*60
 BATCH_SIZE=max(1,min(50,int(os.getenv("GRAPH_BATCH_SIZE","50"))))
 PRIORITY_SECONDS=60
 ZERO_RECHECK_SECONDS=6*3600
-BUILD="6.6"
-# auto: solicitar mención activa; name: solo nombre; off: respuesta original.
-# Si Meta no permite mencionar, se utiliza el nombre o una respuesta genérica.
-def mention_mode():
-    mode=os.getenv('FB_REPLY_MENTION_MODE','auto').strip().lower()
-    return mode if mode in ('auto','name','off') else 'name'
-
+BUILD="6.5"
 INVENTORY_REFRESH=int(os.getenv("INVENTORY_REFRESH_SECONDS","3600"))
 
 def comment_priority(c, reference):
@@ -144,53 +138,6 @@ def approved_ids():
     return {x for x in re.split(r'[\s,;]+',os.getenv('APPROVED_COMMENT_IDS','')) if re.fullmatch(r'\d+_\d+',x)}
 
 def author(c): return str((c.get('from') or {}).get('id') or '')
-
-def first_name(c):
-    # Únicamente el nombre entregado por Meta; nunca inferirlo del comentario o la IA.
-    name=clean((c.get('from') or {}).get('name'))
-    if not name or len(name)>120 or any(
-        not (ch.isalpha() or unicodedata.category(ch).startswith('M') or ch in " -'’")
-        for ch in name
-    ): return ''
-    return name.split()[0][:40]
-
-def prefix_reply(prefix, reply):
-    # Mantener los límites originales contando también la personalización textual.
-    if not prefix: return reply
-    budget=450-len(prefix)
-    words=reply.split()[:max(0,65-len(prefix.split()))]
-    body=' '.join(words)
-    if len(body)>budget:
-        clipped=body[:max(0,budget-1)]
-        body=(clipped.rsplit(' ',1)[0] if ' ' in clipped else clipped).rstrip(' ,;:')
-        if body and body[-1] not in '.!?…': body+='…'
-    return prefix+body
-
-def personalized_reply(c, reply, mode=None):
-    mode=mention_mode() if mode is None else mode
-    uid=author(c)
-    name=first_name(c)
-    plain=prefix_reply(name+', ',reply) if name and mode!='off' else reply
-    plain_kind='name' if name and mode!='off' else 'generic'
-    if mode=='auto' and re.fullmatch(r'[0-9]+',uid):
-        return prefix_reply('@['+uid+'] ',reply), 'mention', plain, plain_kind
-    return plain, plain_kind, plain, plain_kind
-
-def mention_rejected(exc):
-    # Solo un rechazo explícito, definitivo y relacionado con la etiqueta.
-    # No repetir POST tras timeout, 429, 5xx o cualquier envío ambiguo.
-    return (isinstance(exc,MetaError) and not exc.transient and
-            400<=exc.http<500 and exc.code in (10,100,200,210) and
-            bool(re.search(r'mention|tagg?ing|\btag\b|etiquet|menci[oó]n',str(exc),re.I)))
-
-def mention_verified(data, uid):
-    tags=data.get('message_tags') or []
-    if isinstance(tags,dict):
-        tags=[tag for group in tags.values()
-              for tag in (group if isinstance(group,list) else [group])]
-    return any(isinstance(tag,dict) and str(tag.get('id') or '')==uid
-               for tag in tags) if isinstance(tags,list) else False
-
 class Github:
     def __init__(self):
         self.repo=os.environ['GITHUB_REPOSITORY']; self.branch=os.getenv('GITHUB_REF_NAME','main')
@@ -284,7 +231,7 @@ def ai(msg,post):
                     if c.get('finish_reason')!='stop': continue
                     s=c['message']['content']
                 s=clean(s).strip('"“”'); core=re.sub(r'[\s\U0001F000-\U0001FAFF\u2600-\u27BF]+$','',s)
-                if s and len(s)<=450 and len(s.split())<=65 and re.search(r'[.!?…]$',core) and not re.search(r'https?://|www\.|\ufffd|@\[',s): log('IA MODELO OK',key,model); AI_MODELS[key]=[model]; return s
+                if s and len(s)<=450 and len(s.split())<=65 and re.search(r'[.!?…]$',core) and not re.search(r'https?://|www\.|\ufffd',s): log('IA MODELO OK',key,model); AI_MODELS[key]=[model]; return s
             except StopRun: raise
             except Exception as e:
                 log('IA FALLO',key,model,safe(e))
@@ -371,16 +318,7 @@ class Engine:
         prev=self.h.get(cid,{})
         if prev.get('status') in ('published','already_replied'): self.stats['previous']+=1; return
         if not author(c):
-            try:
-                try:
-                    data=graph(cid,self.token,{'fields':'id,from{id,name}'})
-                    if not (data.get('from') or {}).get('id'):
-                        data=graph(cid,self.token,{'fields':'id,from{id}'})
-                except MetaError as exc:
-                    if exc.transient or exc.code==190: raise
-                    data=graph(cid,self.token,{'fields':'id,from{id}'})
-                if data.get('from'):
-                    c['from']={**(c.get('from') or {}),**data['from']}
+            try: c.update(graph(cid,self.token,{'fields':'id,from{id}'}))
             except StopRun: raise
             except Exception as e: log('AUTOR',cid,safe(e))
         if author(c)==self.page: self.stats['own']+=1; return
@@ -416,43 +354,12 @@ class Engine:
             self.stats['ai_success' if generated else 'ai_fallback']=self.stats.get('ai_success' if generated else 'ai_fallback',0)+1
             reply=generated or reply
         self.cap()
-        # Resolve a missing name only for a comment that is actually eligible.
-        mode=mention_mode()
-        if getattr(self,'mentions_disabled',False) and mode=='auto': mode='name'
-        if mode!='off' and not first_name(c) and re.fullmatch(r'[0-9]+',author(c)):
-            try:
-                data=graph(cid,self.token,{'fields':'id,from{id,name}'})
-                person=data.get('from') or {}
-                if str(person.get('id') or '')==author(c):
-                    c['from']={**(c.get('from') or {}),**person}
-            except StopRun: raise
-            except Exception as exc: log('NOMBRE NO DISPONIBLE',cid,safe(exc))
-        reply,kind,plain,plain_kind=personalized_reply(c,reply,mode)
-        self.cap()
-        row=dict(comment_id=cid,post_id=p['id'],reply=reply,personalization=kind); self.rows.append(row)
-        self.stats['personalization_'+kind]=self.stats.get('personalization_'+kind,0)+1
-        if kind=='mention':
-            self.stats['mention_requested']=self.stats.get('mention_requested',0)+1
-        log('PERSONALIZACIÓN',cid,kind)
+        row=dict(comment_id=cid,post_id=p['id'],reply=reply); self.rows.append(row)
         if not self.gh: self.stats['preview']+=1; row['status']='preview'; log('PREVIEW',cid,reply); return
-        self.h[cid]=dict(status='pending_send',reply=reply,personalization=kind,updated_at=now()); self.save()
+        self.h[cid]=dict(status='pending_send',reply=reply,updated_at=now()); self.save()
         # Once intent is durable, either send once or reconcile on the next run.
         try:
-            try:
-                r=graph(f'{cid}/comments',self.token,{'message':reply},write=True)
-            except MetaError as exc:
-                if kind!='mention' or not mention_rejected(exc): raise
-                # Meta confirmed that the mention request was rejected.
-                # Persist the fallback intent before attempting a plain reply.
-                log('MENCIÓN RECHAZADA; RESPALDO',cid,plain_kind,safe(exc))
-                self.mentions_disabled=True
-                self.stats['mention_rejected']=self.stats.get('mention_rejected',0)+1
-                reply,kind=plain,plain_kind
-                row.update(reply=reply,personalization=kind,mention_status='rejected_fallback')
-                self.h[cid].update(reply=reply,personalization=kind,updated_at=now())
-                self.save()
-                r=graph(f'{cid}/comments',self.token,{'message':reply},write=True)
-            rid=str(r.get('id') or '')
+            r=graph(f'{cid}/comments',self.token,{'message':reply},write=True); rid=str(r.get('id') or '')
             if not rid: raise RuntimeError('POST sin ID')
         except RatePause as exc:
             self.h[cid].update(status='rejected' if exc.explicit else 'uncertain',error=safe(exc),updated_at=now()); self.save(); row['status']=self.h[cid]['status']; raise
@@ -462,37 +369,6 @@ class Engine:
             definitive=isinstance(e,MetaError) and not e.transient and e.code is not None and 400<=e.http<500
             status='rejected' if definitive else 'uncertain'; self.h[cid].update(status=status,error=safe(e),updated_at=now()); self.save(); row.update(status=status,error=safe(e)); self.stats['errors']+=1; log('POST',status,cid,safe(e)); return
         self.h[cid].update(status='published',reply_id=rid,updated_at=now()); self.known.add(rid); self.save(); self.stats['published']+=1; row.update(status='published',reply_id=rid); log('RESPUESTA PUBLICADA',cid,rid)
-        if kind=='mention':
-            # The reply ID is already durable: no verification error may cause a second reply.
-            row['mention_status']='unverified'
-            self.h[cid]['mention_status']='unverified'
-            try:
-                data=graph(rid,self.token,{'fields':'id,message,message_tags'})
-                if mention_verified(data,author(c)):
-                    row['mention_status']='confirmed'
-                elif '@['+author(c)+']' in (data.get('message') or ''):
-                    # Meta left the raw syntax in the comment, not a verified tag.
-                    # Try editing ONLY the existing reply; never create another.
-                    self.mentions_disabled=True
-                    row['mention_status']='literal'
-                    try:
-                        edited=graph(rid,self.token,{'message':plain},write=True)
-                        if edited.get('success') is True:
-                            row.update(reply=plain,personalization=plain_kind,mention_status='literal_replaced')
-                            self.h[cid].update(reply=plain,personalization=plain_kind)
-                    except StopRun: raise
-                    except Exception as exc: log('EDICIÓN DE MENCIÓN NO CONFIRMADA',cid,safe(exc))
-                elif 'message_tags' in data:
-                    row['mention_status']='not_confirmed'
-                    self.mentions_disabled=True
-            except StopRun: raise
-            except Exception as exc: log('VERIFICACIÓN DE MENCIÓN NO DISPONIBLE',cid,safe(exc))
-            finally:
-                status=row['mention_status']
-                self.h[cid]['mention_status']=status
-                self.stats['mention_'+status]=self.stats.get('mention_'+status,0)+1
-                self.save()
-                log('MENCIÓN',cid,status)
     def post(self,p):
         pid=p['id']; root={}; success=False; top_ids=set(); nested_ids=set(); top_success=False; expansion_ok=False; chronological_ok=False
         # Stream plus top-level covers both flat and nested representations.
@@ -690,66 +566,7 @@ def selftest():
         except RatePause: pass
         else: raise AssertionError('Rate limit batch no detenido')
         assert req.call_count==1
-    test_personalization()
-    log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación, menciones y respaldo')
-
-def test_personalization():
-    from unittest.mock import patch
-    person={'id':'c66','from':{'id':'12345','name':'Marcelo González'},'message':'👏'}
-    post={'id':'p'}
-    assert personalized_reply(person,'Gracias.','auto')==('@[12345] Gracias.','mention','Marcelo, Gracias.','name')
-    assert personalized_reply(person,'Gracias.','name')[0]=='Marcelo, Gracias.'
-    assert personalized_reply(person,'Gracias.','off')[0]=='Gracias.'
-    assert personalized_reply({},'Gracias.','auto')[1]=='generic'
-    assert personalized_reply({'from':{'id':'12345'}},'Gracias.','auto')[1]=='mention'
-    assert personalized_reply({'from':{'name':'https://example.com'}},'Gracias.','auto')[1]=='generic'
-    assert len(prefix_reply('Marcelo, ','texto '*100))<=450
-    assert len(prefix_reply('Marcelo, ','texto '*100).split())<=65
-    assert mention_verified({'message_tags':[{'id':'12345'}]},'12345')
-    assert mention_verified({'message_tags':{'0':[{'id':'12345'}]}},'12345')
-    assert not mention_verified({'message_tags':[{'id':'456'}]},'12345')
-
-    def engine():
-        e=Engine.__new__(Engine); e.page='page'; e.token='t'; e.h={}; e.known=set(); e.seen=set(); e.gh=object(); e.rows=[]
-        e.stats=dict(published=0,preview=0,ai_calls=0,own=0,previous=0,unknown_author=0,blocked=0,uncertain=0,already_replied=0,errors=0)
-        e.save=lambda:None
-        return e
-
-    from unittest.mock import Mock
-    response=Mock(status_code=400)
-    rejected=MetaError(response,{'error':{'code':100,'message':'Mention not allowed'}})
-    with patch.dict(os.environ,{'FB_REPLY_MENTION_MODE':'auto'}):
-        # Confirmed mention and comment ID deduplication.
-        e=engine()
-        with patch(__name__+'.graph',side_effect=[{'id':'r1'},{'message_tags':[{'id':'12345'}]}]) as g:
-            e.reply(dict(person),post,[])
-            assert e.h['c66']['mention_status']=='confirmed' and e.stats['published']==1
-            e.reply(dict(person),post,[])
-            assert g.call_count==2
-        # Definitive mention rejection allows one fallback with the supplied name.
-        e=engine()
-        with patch(__name__+'.graph',side_effect=[rejected,{'id':'r2'}]) as g:
-            e.reply(dict(person),post,[])
-            assert g.call_count==2 and g.call_args.args[2]['message'].startswith('Marcelo, ')
-            assert e.h['c66']['status']=='published' and e.stats['published']==1
-        # Ambiguous send never causes a second POST.
-        e=engine()
-        with patch(__name__+'.graph',side_effect=requests.Timeout('send uncertain')) as g:
-            e.reply(dict(person),post,[])
-            assert g.call_count==1 and e.h['c66']['status']=='uncertain'
-        # Literal unexpanded tag is edited in place, not posted again.
-        e=engine()
-        with patch(__name__+'.graph',side_effect=[{'id':'r3'},{'message':'@[12345] Gracias.','message_tags':[]},{'success':True}]) as g:
-            e.reply(dict(person),post,[])
-            assert g.call_args.args[0]=='r3' and g.call_args.kwargs['write']
-            assert e.h['c66']['mention_status']=='literal_replaced' and e.stats['published']==1
-        # Failed verification never resends an accepted reply.
-        e=engine()
-        with patch(__name__+'.graph',side_effect=[{'id':'r4'},requests.Timeout('read uncertain')]) as g:
-            e.reply(dict(person),post,[])
-            assert g.call_count==2 and e.h['c66']['status']=='published'
-            assert e.h['c66']['mention_status']=='unverified'
-    log('PRUEBAS DE PERSONALIZACIÓN APROBADAS')
+    log('PRUEBAS OFFLINE APROBADAS: publicaciones 24H exclusivamente, historial y deduplicación')
 
 def main():
     global DEADLINE
