@@ -2829,9 +2829,11 @@
           "error": "Validación de credenciales: Meta HTTP 400: Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons."
         },
         "facebook_feed": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "513b0bf9b36546c7868f8eb1af3bab3d",
-          "attempted_at": "2026-12-22T20:01:16.122335+00:00"
+          "attempted_at": "2026-12-22T20:01:16.122335+00:00",
+          "id": "305263296226466_1195749076333656",
+          "published_at": "2026-12-22T20:01:28.131697+00:00"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261222_0000326.jpg"
