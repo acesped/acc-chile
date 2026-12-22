@@ -378,7 +378,8 @@
         "facebook_feed": {
           "attempt_id": "2deabe95d666462d87e722dcabaaeda5",
           "attempted_at": "2026-12-22T12:01:16.712585+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1195313613043869",
+          "status": "published"
         },
         "instagram": {
           "error": "Credenciales/validación: Meta HTTP 400: Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.",
