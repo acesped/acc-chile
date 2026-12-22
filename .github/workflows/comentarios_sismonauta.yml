@@ -40,8 +40,6 @@ jobs:
       GROQ_COMMENT_MODEL: ${{ vars.GROQ_COMMENT_MODEL }}
       OPENROUTER_COMMENT_MODEL: ${{ vars.OPENROUTER_COMMENT_MODEL }}
       FB_GRAPH_VERSION: 'v25.0'
-      # auto = mención activa con respaldo; name = solo nombre; off = sin personalizar.
-      FB_REPLY_MENTION_MODE: ${{ vars.FB_REPLY_MENTION_MODE || 'auto' }}
       ALLOW_ANONYMOUS_TOPLEVEL: '1'
       # Permite anidados sin autor si Meta informa can_comment=true.
       ALLOW_ANONYMOUS_NESTED: '1'
@@ -71,7 +69,7 @@ jobs:
           test -f comentarios_sismonauta.py
           echo "Commit: $(git rev-parse HEAD)"
           sha256sum comentarios_sismonauta.py
-          grep -F 'BUILD="6.6"' comentarios_sismonauta.py
+          grep -F 'BUILD="6.5"' comentarios_sismonauta.py
           python comentarios_sismonauta.py "${args[@]}"
       - name: Guardar auditoría
         if: always()
