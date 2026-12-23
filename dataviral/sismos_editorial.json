@@ -2648,6 +2648,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-23T11:33:44.011922+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-6a0b8ccea66a",
+      "topic": "ingenieria_sismica:disipadores:mecanismo",
+      "topic_key": "disipadores",
+      "title": "¿Cómo absorbe energía un edificio durante un terremoto?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "10.3",
+      "time": "2026-12-23T21:07:26.147588+00:00",
+      "status": "publicado"
     }
   ]
 }
