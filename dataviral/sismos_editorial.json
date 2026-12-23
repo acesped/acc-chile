@@ -2635,6 +2635,19 @@
       "editorial_version": "10.1",
       "time": "2026-12-21T19:09:22.899873+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-eef4beb46d20",
+      "topic": "ingenieria_sismica:ductilidad:mecanismo",
+      "topic_key": "ductilidad",
+      "title": "¿Por qué un edificio flexible no necesariamente es débil?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 260.467,
+      "editorial_version": "10.3",
+      "time": "2026-12-23T11:33:44.011922+00:00",
+      "status": "publicado"
     }
   ]
 }
