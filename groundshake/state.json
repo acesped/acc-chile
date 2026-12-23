@@ -4774,7 +4774,7 @@
       "reel_target": 90,
       "domain": "ingenieria_sismica",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-23T11:36:00.130683+00:00",
+      "updated_at": "2026-12-23T11:36:05.227894+00:00",
       "facebook_reel_id": "1126301957125712",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AIJDvqlv1VXrbew2L00iK_Y'}",
       "reel": "aplazado",
@@ -4782,7 +4782,8 @@
       "facebook_feed_id": "1465996798575536",
       "youtube_short": "publicado",
       "youtube_short_id": "KugViNDA_mw",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "5OPZXBORKeY"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
