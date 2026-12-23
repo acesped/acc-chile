@@ -2837,6 +2837,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261222_0000326.jpg"
+    },
+    "emsc_20261223_0000027": {
+      "magnitude": 4.9,
+      "place": "PANAMA-COSTA RICA BORDER REGION",
+      "time": "2026-12-23T00:45:46+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261223_0000027.jpg"
     }
   }
 }
