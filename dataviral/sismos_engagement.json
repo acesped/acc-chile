@@ -839,8 +839,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-22T19:01:36.587448+00:00",
-      "age_days": 29.67
+      "measured_at": "2026-12-23T03:01:28.535796+00:00",
+      "age_days": 30.0
     },
     {
       "avg_watch_seconds": 2.738,
@@ -912,8 +912,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-22T19:01:37.092321+00:00",
-      "age_days": 29.54
+      "measured_at": "2026-12-23T03:01:30.355034+00:00",
+      "age_days": 29.87
     },
     {
       "avg_watch_seconds": 4.196,
@@ -981,8 +981,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-22T19:01:37.441309+00:00",
-      "age_days": 29.41
+      "measured_at": "2026-12-23T03:01:31.534534+00:00",
+      "age_days": 29.75
     },
     {
       "avg_watch_seconds": 2.409,
@@ -1054,10 +1054,64 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-22T19:01:37.945987+00:00",
-      "age_days": 29.28
+      "measured_at": "2026-12-23T03:01:32.619733+00:00",
+      "age_days": 29.62
+    },
+    {
+      "avg_watch_seconds": 2.984,
+      "views": 234,
+      "view_definition": "fb_reels_total_plays",
+      "social_actions": null,
+      "followers": 0,
+      "retention_graph_raw": [
+        {
+          "value": {
+            "0": 1,
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 0.5614,
+            "5": 0.4912,
+            "6": 0.3333,
+            "7": 0.2807,
+            "8": 0.2456,
+            "9": 0.2281,
+            "10": 0.193,
+            "11": 0.193,
+            "12": 0.1579,
+            "13": 0.1404,
+            "14": 0.1228,
+            "15": 0.1228,
+            "16": 0.1053,
+            "17": 0.1053,
+            "18": 0.1053,
+            "19": 0.1053,
+            "20": 0.1053,
+            "21": 0.1053,
+            "22": 0.1053,
+            "23": 0.0877,
+            "24": 0.0877,
+            "25": 0.0877,
+            "26": 0.0877,
+            "27": 0.0702,
+            "28": 0.0526,
+            "29": 0,
+            "30": 0,
+            "31": 0,
+            "32": 0
+          }
+        }
+      ],
+      "episode_id": "sismos-ed761620d330",
+      "destination": "facebook_reel",
+      "domain": "riesgo",
+      "duration_seconds": null,
+      "hook_style": null,
+      "reel_target": null,
+      "measured_at": "2026-12-23T03:01:33.665987+00:00",
+      "age_days": 29.5
     }
   ],
-  "measured_at": "2026-12-22T19:01:38.247032+00:00",
+  "measured_at": "2026-12-23T03:01:34.192980+00:00",
   "question_interest": {}
 }
