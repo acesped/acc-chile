@@ -219,7 +219,7 @@ jobs:
               raise RuntimeError(
                   f"El archivo {path} (versión {version}) no contiene las funciones "
                   f"{', '.join(missing)}. Compruebe la rama y reemplace monitor.py "
-                  "por la versión SISMONAUTA 10.2 completa o una posterior compatible."
+                  "por la versión SISMONAUTA 10.3 completa o una posterior compatible."
               )
 
           token = monitor.yt_token()
