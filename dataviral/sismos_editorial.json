@@ -2609,6 +2609,32 @@
       "editorial_version": "10.0",
       "time": "2026-12-21T13:52:31.302661+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-8c47c10406f9",
+      "topic": "ambiental:sistema_tierra:mecanismo",
+      "topic_key": "sistema_tierra",
+      "title": "¿Por qué ningún fenómeno terrestre ocurre aislado?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "10.1",
+      "time": "2026-12-21T14:18:04.814220+00:00",
+      "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-662d49994b64",
+      "topic": "hidrologia:escasez_agua:mecanismo",
+      "topic_key": "escasez_agua",
+      "title": "¿Por qué puede faltar agua incluso donde llueve?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "10.1",
+      "time": "2026-12-21T19:09:22.899873+00:00",
+      "status": "publicado"
     }
   ]
 }

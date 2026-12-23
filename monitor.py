@@ -1936,31 +1936,13 @@ def _host_instagram_media(gh,target,eid,d):
             if not (_gh_transient(exc) or _http_status(exc)==404) or attempt==2: raise
             log('GITHUB: URL aún no disponible',safe_error(exc),'reintento',attempt+1); time.sleep(2**attempt)
 
-class InstagramOAuthError(RuntimeError): pass
-
 def ig(method,endpoint,token,fields):
     url=f'{GRAPH_URL}/{GRAPH_VERSION}/{endpoint}'; fields={**fields,'access_token':token}; r=requests.get(url,params=fields,timeout=45) if method=='GET' else requests.post(url,data=fields,timeout=65); data=r.json()
-    if not r.ok or data.get('error'):
-        error=data.get('error') or {}
-        if str(error.get('code'))=='190': raise InstagramOAuthError('Instagram OAuth 190: '+safe_error(error))
-        raise RuntimeError('Instagram: '+safe_error(data))
+    if not r.ok or data.get('error'): raise RuntimeError('Instagram: '+safe_error(data))
     return data
 def verify_instagram_account():
     token=os.environ['INSTAGRAM_TOKEN']; user=os.environ['INSTAGRAM_USER_ID']; me=ig('GET','me',token,{'fields':'id,username'})
     if os.getenv('IG_EXPECTED_USERNAME',ACCOUNT).strip().lstrip('@').lower()!=ACCOUNT or str(me.get('id'))!=user or str(me.get('username','')).lower()!=ACCOUNT: raise RuntimeError('Cuenta Instagram incorrecta')
-def _instagram_preflight():
-    # No devolver credenciales ni URLs con tokens en el diagnóstico.
-    try:
-        if not all(os.getenv(k,'').strip() for k in ('INSTAGRAM_TOKEN','INSTAGRAM_USER_ID')):
-            raise RuntimeError('Falta INSTAGRAM_TOKEN o INSTAGRAM_USER_ID')
-        verify_instagram_account()
-    except Exception as exc:
-        reason=safe_error(exc)
-        log('::warning::INSTAGRAM NO DISPONIBLE:',reason,'| Facebook y YouTube continúan')
-        return reason or 'Error de validación de Instagram'
-    log('INSTAGRAM: cuenta validada')
-    return ''
-
 class InstagramBeforePublish(RuntimeError): pass
 
 def ig_publish(user,token,url,caption,media_type='REELS'):
@@ -2108,19 +2090,16 @@ def _publish_youtube_destinations(ep,movie,state,row,receipt,receipt_path,out_di
             _publish_youtube_thumbnail(ep,out_dir,row,receipt,receipt_path,save,token); thumb_pending=False
     if thumb_pending and ep.get('formats_version'): _publish_youtube_thumbnail(ep,out_dir,row,receipt,receipt_path,save,token)
 
-def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True,youtube_only=False,youtube_short=False,short_only=False,instagram_error=''):
+def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,youtube=True,youtube_only=False,youtube_short=False,short_only=False):
     if short_only and (not youtube_only or not youtube): raise RuntimeError('Recuperación Short requiere YouTube exclusivo')
     if not auto and approval!=ep['episode_id']: raise RuntimeError('Se requiere --approved-id')
     if auto and not ep.get('base_verified'): raise RuntimeError('Sin base editorial')
     if not ep.get('image_credits') or not all(license_accepted(c.get('license')) for c in ep['image_credits']): raise RuntimeError('Sin licencia CC0/PD')
     user=token=fb=None
     if not youtube_only:
-        instagram_error=instagram_error or _instagram_preflight()
-        if not instagram_error:
-            user=os.environ['INSTAGRAM_USER_ID']; token=os.environ['INSTAGRAM_TOKEN']
-        fb=verify_facebook_page() if facebook else None
+        verify_instagram_account(); user=os.environ['INSTAGRAM_USER_ID']; token=os.environ['INSTAGRAM_TOKEN']; fb=verify_facebook_page() if facebook else None
     gh=Github()
-    if not youtube_only and not instagram_error: gh.assert_public()
+    if not youtube_only: gh.assert_public()
     raw,sha=_gh_read_retry(gh,STATE_PATH); state=json.loads(raw) if raw else {'schema':1,'episodes':{}}; items=state.setdefault('episodes',{}); eid=ep['episode_id']; row=items.setdefault(eid,{})
     if row.get('topic') not in (None,ep['id']): raise RuntimeError('Colisión de episodio')
     _,used,_=_retention_used({'items':[]},{'episodes':{k:v for k,v in items.items() if k!=eid}})
@@ -2133,17 +2112,16 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
     if youtube_only: dest=[]
     if not multi and not youtube_only and facebook and row.get('facebook_reel') in BLOCKED:
         raise RuntimeError('Existe publicación Reel anterior para el episodio; revisar antes de publicar video largo')
-    receipt_path=Path(out_dir or movie.parent)/'publicacion_confirmada.json'; receipt={'account':ACCOUNT,'episode_id':eid,'deferred_instagram_destinations':[]}; caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
+    receipt_path=Path(out_dir or movie.parent)/'publicacion_confirmada.json'; receipt={'account':ACCOUNT,'episode_id':eid}; caption=episode_caption_base(ep)+'\n\n'+episode_hashtags(ep)
     if len(caption)>2200: raise RuntimeError('Descripción demasiado larga')
     requested=dest+((['youtube_short'] if short_only else ['youtube_video']+(['youtube_short'] if youtube_short else [])) if youtube else [])
     def checkpoint():
-        if not youtube_only: receipt['instagram_validation']={'available':not bool(instagram_error),'reason':instagram_error}
         receipt['pending_destinations']=[d for d in requested if row.get(d)!='publicado']
         receipt['confirmed_destinations']=[d for d in requested if row.get(d)=='publicado']
         receipt['status']='not_published' if not receipt['confirmed_destinations'] else ('partial' if receipt['pending_destinations'] else 'published')
         receipt['published']=bool(receipt['confirmed_destinations'])
         write_json(receipt_path,receipt)
-        write_json(receipt_path.parent/'estado_ejecucion.json',{'status':receipt['status'],'published':receipt['published'],'episode_id':eid,'topic':ep['id'],'confirmed_destinations':receipt['confirmed_destinations'],'pending_destinations':receipt['pending_destinations'],'deferred_instagram_destinations':receipt['deferred_instagram_destinations'],'instagram_validation':receipt.get('instagram_validation'),'checked_at':utcnow()})
+        write_json(receipt_path.parent/'estado_ejecucion.json',{'status':receipt['status'],'published':receipt['published'],'episode_id':eid,'topic':ep['id'],'confirmed_destinations':receipt['confirmed_destinations'],'pending_destinations':receipt['pending_destinations'],'checked_at':utcnow()})
     def save(which,status,mid=None):
         nonlocal sha
         row[which]=status; row['updated_at']=utcnow()
@@ -2155,15 +2133,6 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         sha=_gh_write_verified(gh,STATE_PATH,json.dumps(state,ensure_ascii=False,indent=2).encode(),sha)['content']['sha']
         if status=='publicado': receipt[which+'_state_synced']=True
         checkpoint()
-    def defer_instagram(d,reason):
-        # Sólo cuando no hubo intento de publicar o hubo rechazo ANTES de media_publish.
-        # No modificar destinos ya confirmados ni de resultado ambiguo.
-        receipt[d+'_warning']='Instagram aplazado, sin publicación: '+reason
-        if d not in receipt['deferred_instagram_destinations']:
-            receipt['deferred_instagram_destinations'].append(d)
-        row[d+'_warning']=receipt[d+'_warning']
-        save(d,'aplazado')
-        log('::warning::',d,'APLAZADO:',reason)
     for d in requested:
         if row.get(d) not in (None,'publicado','aplazado'):
             receipt[d+'_warning']='Estado anterior '+str(row.get(d))+': revisar antes de reintentar'; continue
@@ -2186,9 +2155,6 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
         if youtube and not youtube_attempted and d in ('story','facebook_story'):
             run_youtube(); checkpoint(); log('PUBLICACIONES PRINCIPALES REGISTRADAS:',receipt['confirmed_destinations'])
         if row.get(d) not in (None,'aplazado'): continue
-        if d in ('reel','story') and instagram_error:
-            defer_instagram(d,instagram_error)
-            continue
         if d in ('story','facebook_story'):
             log('HISTORIA: preparando',d)
             if _RUN_DEADLINE and _RUN_DEADLINE-time.monotonic()<int(os.getenv('SISMONAUTA_STORY_MIN_REMAINING','180')):
@@ -2227,14 +2193,8 @@ def publish(ep,movie,approval,story=False,auto=False,out_dir=None,facebook=True,
             elif d=='facebook_feed': mid=fb_publish_long(*fb,movie,caption,ep['title'],movie.parent/(eid+'_portada.jpg'))
             else: mid=fb_publish_story(*fb,story_movie)
         except InstagramBeforePublish as e:
-            if isinstance(e.__cause__,InstagramOAuthError):
-                instagram_error=safe_error(e)
-                defer_instagram(d,instagram_error)
-            else:
-                save(d,'aplazado'); receipt[d+'_warning']='Sin publicación Instagram: '+safe_error(e); checkpoint(); log(d,'APLAZADO:',safe_error(e))
-            continue
+            save(d,'aplazado'); receipt[d+'_warning']='Sin publicación Instagram: '+safe_error(e); checkpoint(); log(d,'APLAZADO:',safe_error(e)); continue
         except Exception as e:
-            if d in ('reel','story') and isinstance(e,InstagramOAuthError): instagram_error=safe_error(e)
             save(d,'incierto'); receipt[d+'_warning']=safe_error(e); write_json(receipt_path,receipt); log(d,'INCIERTO:',safe_error(e)); continue
         except (WorkflowTerminated,WorkflowDeadline,KeyboardInterrupt):
             log(d,'interrumpido; estado enviando protegido; verificar antes de reintentar'); raise
@@ -3876,7 +3836,7 @@ def episode_hashtags(ep):
 
 
 def main():
-    p=argparse.ArgumentParser(description='SISMONAUTA V10.2 — monografías con una fotografía temática y recuperación YouTube')
+    p=argparse.ArgumentParser(description='SISMONAUTA V10.1 — monografías con una fotografía temática y recuperación YouTube')
     for name,default in [('out','output_sismos'),('topic',''),('photo-dir',''),('approved-id',''),('metrics-csv',''),('retention-csv',''),('episode-json',''),('editorial-bank',''),('resume-episode','')]: p.add_argument('--'+name,default=default)
     for name in ('no-ai','no-voice','publish','auto-publish','story','no-facebook','no-youtube','list','test-discovery','test-youtube','youtube-only','require-youtube','test-photos'): p.add_argument('--'+name,action='store_true')
     p.add_argument('--youtube-short',dest='youtube_short',action='store_true',default=True,help='Publicar también Short (predeterminado)')
@@ -3932,12 +3892,11 @@ def main():
         except Exception as e:
             if a.publish: raise
             log('Historial remoto no disponible:',safe_error(e))
-    instagram_error=''
     if a.publish and not a.youtube_only:
         log('VALIDANDO CUENTAS META')
-        instagram_error=_instagram_preflight()
+        verify_instagram_account()
         if not a.no_facebook: verify_facebook_page()
-        log('CUENTAS META: Instagram no disponible; se mantienen los demás destinos' if instagram_error else 'CUENTAS META VALIDADAS')
+        log('CUENTAS META VALIDADAS')
     excluded=set(); visual_failures=[]
     max_attempts=max(1,int(os.getenv('DISCOVERY_MAX_ATTEMPTS','15')))
     log('SISMONAUTA',RETENTION_VERSION,'MODO:', 'PUBLICACIÓN' if a.publish else 'VISTA PREVIA (no publica)')
@@ -3992,13 +3951,13 @@ def main():
     if not any(x.get('episode_id')==eid for x in history['items']): history['items'].append(record)
     write_json(hp,history)
     if a.publish:
-        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube,a.youtube_only,a.youtube_short,a.youtube_short_only,instagram_error=instagram_error)
+        receipt=publish(ep,movie,a.approved_id,a.story,a.auto_publish,out,not a.no_facebook,not a.no_youtube,a.youtube_only,a.youtube_short,a.youtube_short_only)
         write_json(out/(eid+'_guion.json'),ep)
         status='publicado' if receipt['confirmed_destinations'] or any(state.get('episodes',{}).get(eid,{}).get(d)=='publicado' for d in DESTINATIONS) else 'preparado'
         for x in history['items']:
             if x.get('episode_id')==eid: x.update(record,status=status)
         write_json(hp,history); log('CIERRE: actualizando historial editorial en GitHub'); raw,sha=_gh_read_retry(gh,EDITORIAL_PATH); remote=json.loads(raw) if raw else {'items':[]}; merged={x['episode_id']:x for x in remote['items'] if x.get('episode_id')}; merged[eid]={**record,'status':status}; _gh_write_verified(gh,EDITORIAL_PATH,json.dumps({'items':list(merged.values())},ensure_ascii=False,indent=2).encode(),sha)
-    write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'confirmed_destinations':receipt['confirmed_destinations'] if a.publish else [],'pending_destinations':receipt['pending_destinations'] if a.publish else [],'deferred_instagram_destinations':receipt['deferred_instagram_destinations'] if a.publish else [],'instagram_validation':receipt.get('instagram_validation') if a.publish else None,'photos':len(credits),'visual_failures':visual_failures,'checked_at':utcnow()})
+    write_json(out/'estado_ejecucion.json',{'status':receipt['status'] if a.publish else 'preview_only','episode_id':eid,'topic':ep['id'],'published':bool(a.publish and receipt['confirmed_destinations']),'confirmed_destinations':receipt['confirmed_destinations'] if a.publish else [],'pending_destinations':receipt['pending_destinations'] if a.publish else [],'photos':len(credits),'visual_failures':visual_failures,'checked_at':utcnow()})
     log('CIERRE: estado_ejecucion.json guardado')
     log('OBJETIVO:',TARGET_WATCH,'segundos (experimental)')
     if a.publish and not receipt['confirmed_destinations']:
@@ -4007,14 +3966,7 @@ def main():
     if a.publish and not a.youtube_short_only and (a.require_youtube or a.youtube_only) and receipt.get('youtube_video_uploaded') and receipt.get('youtube_thumbnail_verified') is not True:
         log('::warning::YouTube: video confirmado pero miniatura no verificada; ejecutar reparación independiente')
         return 1
-    return _publication_exit_code(receipt,a.require_youtube,a.youtube_only) if a.publish else 0
-
-def _publication_exit_code(receipt,require_youtube=False,youtube_only=False):
-    if not receipt.get('confirmed_destinations'): return 1
-    deferred=set(receipt.get('deferred_instagram_destinations',[])) & {'reel','story'}
-    if deferred: log('::warning::Instagram pendiente (no bloqueante):',sorted(deferred))
-    # Las publicaciones ambiguas y los errores de otros destinos conservan su tratamiento.
-    return int(any(d not in deferred and (require_youtube or youtube_only or d=='youtube_short' or not d.startswith('youtube_')) for d in receipt['pending_destinations']))
+    return 1 if a.publish and any(a.require_youtube or a.youtube_only or d=='youtube_short' or not d.startswith('youtube_') for d in receipt['pending_destinations']) else 0
 # === V9.3: MONOGRAFÍAS, SIN CAPÍTULOS DE OTROS EPISODIOS ===
 RETENTION_VERSION='9.3'
 # Cada párrafo responde a la misma pregunta. El banco de 101 temas se conserva,
@@ -50800,7 +50752,7 @@ def test_discovery():
 
 
 # === V10.0: RETENCIÓN MULTIFORMATO; UNA SOLA FUENTE VISUAL REAL ===
-RETENTION_VERSION='10.2'
+RETENTION_VERSION='10.1'
 ENGAGEMENT_PATH='dataviral/sismos_engagement.json'
 THUMBNAIL_HOOKS={
  'teledeteccion':'¿Cómo nos observa un satélite?', 'sistema_tierra':'¿Cómo se conecta la Tierra?',
@@ -51376,77 +51328,6 @@ def test_discovery():
         row.clear(); receipt.clear(); sent.clear(); run(True); assert sent==['short'] and 'youtube_video' not in row
         row['youtube_short']='incierto'; sent.clear(); run(True); assert not sent
     log('PRUEBAS V10.1 APROBADAS: Short prioritario, recuperación independiente, sin duplicados y planes de capítulos completos')
-
-
-# === V10.2 / Instagram aislado del resto de destinos ===
-_v101_tests=test_discovery
-def test_discovery():
-    _v101_tests()
-    from unittest.mock import Mock,patch
-    from contextlib import ExitStack
-    with tempfile.TemporaryDirectory() as tmp:
-        root=Path(tmp); movie=root/'long.mp4'; movie.write_bytes(b'movie')
-        reel=root/'reel.mp4'; reel.write_bytes(b'reel')
-        ep=make_candidate(_fact_for('teledeteccion'),ANGLES[0],STYLES[0])
-        ep.update(formats_version='10.2',image_credits=[{'license':'CC0'}],variants={'reel':{'duration_seconds':75},'youtube_short':{'duration_seconds':35}})
-        eid=ep['episode_id']
-        # Con la misma publicación real (sólo servicios/red simulados).
-        for case in ('invalid','preflight_failed','missing','expired_during','uncertain','already_confirmed','recovery'):
-            state={'episodes':{}}
-            if case=='uncertain': state['episodes'][eid]={'topic':ep['id'],'topic_key':ep['topic_key'],'reel':'incierto'}
-            if case=='already_confirmed': state['episodes'][eid]={'topic':ep['id'],'topic_key':ep['topic_key'],'reel':'publicado','reel_id':'789'}
-            if case=='recovery':
-                state['episodes'][eid]={'topic':ep['id'],'topic_key':ep['topic_key'],'reel':'aplazado','story':'aplazado','facebook_reel':'publicado','facebook_reel_id':'1235','facebook_feed':'publicado','facebook_feed_id':'1236','facebook_story':'publicado','facebook_story_id':'1237','youtube_video':'publicado','youtube_video_id':'lmnopqrstuv','youtube_short':'publicado','youtube_short_id':'abcdefghijk'}
-            gh=Mock(); gh.assert_public=Mock(); gh.read.return_value=(json.dumps(state).encode(),'sha'); gh.write.return_value={'content':{'sha':'new'}}
-            oauth=InstagramOAuthError('Instagram OAuth 190: sesión invalidada')
-            late=InstagramBeforePublish(str(oauth)); late.__cause__=oauth
-            env={'INSTAGRAM_TOKEN':'mock','INSTAGRAM_USER_ID':'123'}
-            if case=='missing': env['INSTAGRAM_TOKEN']=''
-            with ExitStack() as stack:
-                def mock(name,**kw): return stack.enter_context(patch(__name__+'.'+name,**kw))
-                stack.enter_context(patch.dict(os.environ,env))
-                mock('Github',return_value=gh)
-                check=mock('verify_instagram_account',side_effect=oauth if case in ('invalid','uncertain','already_confirmed') else None)
-                mock('verify_facebook_page',return_value=('123','mock'))
-                mock('_duration',return_value=270)
-                mock('_variant_target',return_value=reel)
-                mock('_ensure_short',return_value=reel)
-                mock('_validate_short_video',return_value=reel)
-                mock('_make_excerpt',return_value=reel)
-                mock('yt_wide_video',return_value=movie)
-                mock('yt_preflight',return_value='mock')
-                mock('_publish_youtube_thumbnail')
-                upload=mock('yt_upload',side_effect=['abcdefghijk','lmnopqrstuv'])
-                host=mock('_host_instagram_media',return_value='https://example.org/reel.mp4')
-                mock('_instagram_transport',return_value=reel)
-                igsend=mock('ig_publish',side_effect=late if case=='expired_during' else None,return_value='1234')
-                fbr=mock('fb_publish_reel',return_value='1235'); fbf=mock('fb_publish_long',return_value='1236'); fbs=mock('fb_publish_story',return_value='1237')
-                receipt=publish(ep,movie,eid,story=True,out_dir=root,youtube_short=True,instagram_error=str(oauth) if case=='preflight_failed' else '')
-                assert {'facebook_reel','facebook_feed','facebook_story','youtube_short','youtube_video'} <= set(receipt['confirmed_destinations']),case
-                if case=='recovery':
-                    assert igsend.call_count==2 and not receipt['pending_destinations']
-                    fbr.assert_not_called(); fbf.assert_not_called(); fbs.assert_not_called(); upload.assert_not_called()
-                else:
-                    fbr.assert_called_once(); fbf.assert_called_once(); fbs.assert_called_once()
-                    assert [c.args[-1] for c in upload.call_args_list]==['short','video']
-                    assert receipt['status']=='partial'
-                    if case=='expired_during': assert igsend.call_count==1 and host.call_count==1
-                    else: igsend.assert_not_called(); host.assert_not_called()
-                    if case in ('missing','preflight_failed'): check.assert_not_called()
-                    if case=='uncertain':
-                        assert receipt['deferred_instagram_destinations']==['story']
-                        assert _publication_exit_code(receipt)==1
-                    elif case=='already_confirmed':
-                        assert receipt['reel_id']=='789' and receipt['deferred_instagram_destinations']==['story']
-                        assert _publication_exit_code(receipt)==0
-                    else:
-                        assert set(receipt['pending_destinations'])=={'reel','story'}
-                        assert set(receipt['deferred_instagram_destinations'])=={'reel','story'}
-                        assert _publication_exit_code(receipt)==0
-                assert read_json(root/'estado_ejecucion.json',{})['pending_destinations']==receipt['pending_destinations']
-    assert _publication_exit_code({'confirmed_destinations':[],'pending_destinations':['reel'],'deferred_instagram_destinations':['reel']})==1
-    assert _publication_exit_code({'confirmed_destinations':['facebook_feed'],'pending_destinations':['reel','youtube_short'],'deferred_instagram_destinations':['reel']})==1
-    log('PRUEBAS V10.2 APROBADAS: OAuth 190, credenciales ausentes, publicación independiente, estados inciertos y recuperación sin duplicados.')
 
 
 _RUN_DEADLINE=0.0
