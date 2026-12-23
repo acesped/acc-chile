@@ -173,10 +173,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in INSTAGRAM_TOKEN INSTAGRAM_USER_ID FACEBOOK_PAGE_ID FACEBOOK_PAGE_TOKEN GH_TOKEN; do
+          for name in FACEBOOK_PAGE_ID FACEBOOK_PAGE_TOKEN GH_TOKEN; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::Falta el secreto/valor $name"
               exit 1
+            fi
+          done
+          for name in INSTAGRAM_TOKEN INSTAGRAM_USER_ID; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::warning::Falta $name; Instagram se aplazará sin bloquear Facebook ni YouTube."
             fi
           done
 
@@ -214,7 +219,7 @@ jobs:
               raise RuntimeError(
                   f"El archivo {path} (versión {version}) no contiene las funciones "
                   f"{', '.join(missing)}. Compruebe la rama y reemplace monitor.py "
-                  "por la versión SISMONAUTA 10.1 completa o una posterior compatible."
+                  "por la versión SISMONAUTA 10.2 completa o una posterior compatible."
               )
 
           token = monitor.yt_token()
