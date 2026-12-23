@@ -2866,7 +2866,7 @@
       "targets": {
         "instagram": {
           "status": "pending",
-          "error": "Validación de credenciales: Meta HTTP 400: Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons."
+          "error": "Validación de credenciales: Meta HTTP 400: Error validating access token: The user has not authorized application 1619780839823601."
         },
         "facebook_feed": {
           "status": "published",
