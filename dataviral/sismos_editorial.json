@@ -2700,6 +2700,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-24T15:07:00.318237+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-3499f2c9e11f",
+      "topic": "planetaria:mercurio:mecanismo",
+      "topic_key": "mercurio",
+      "title": "¿Por qué Mercurio conserva tantos cráteres?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "10.3",
+      "time": "2026-12-24T21:07:58.331473+00:00",
+      "status": "publicado"
     }
   ]
 }
