@@ -2917,6 +2917,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261224_0000211.jpg"
+    },
+    "emsc_20261224_0000244": {
+      "magnitude": 4.1,
+      "place": "NEAR COAST OF CENTRAL PERU",
+      "time": "2026-12-24T17:12:45+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261224_0000244.jpg"
     }
   }
 }
