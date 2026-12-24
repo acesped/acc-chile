@@ -2687,6 +2687,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-24T09:06:42.005213+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-9df3c5fdff45",
+      "topic": "planetaria:venus:mecanismo",
+      "topic_key": "venus",
+      "title": "¿Por qué Venus es tan distinto de la Tierra?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "10.3",
+      "time": "2026-12-24T15:07:00.318237+00:00",
+      "status": "publicado"
     }
   ]
 }
