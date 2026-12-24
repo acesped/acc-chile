@@ -2877,6 +2877,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261223_0000130.jpg"
+    },
+    "emsc_20261224_0000104": {
+      "magnitude": 4.0,
+      "place": "TARAPACA, CHILE",
+      "time": "2026-12-24T07:55:12+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261224_0000104.jpg"
     }
   }
 }
