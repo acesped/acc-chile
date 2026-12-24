@@ -2661,6 +2661,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-23T21:07:26.147588+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-79b50db83713",
+      "topic": "ingenieria_sismica:aislamiento_base:mecanismo",
+      "topic_key": "aislamiento_base",
+      "title": "¿Cómo puede un edificio moverse sin sufrir la misma sacudida?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "10.3",
+      "time": "2026-12-24T03:07:46.513670+00:00",
+      "status": "publicado"
     }
   ]
 }
