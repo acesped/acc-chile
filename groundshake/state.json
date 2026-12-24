@@ -4858,6 +4858,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1460616419394542"
+    },
+    "sismos-4f5f777b303f": {
+      "topic": "planetaria:estaciones:mecanismo",
+      "topic_key": "estaciones",
+      "title": "¿Por qué existen estaciones opuestas en ambos hemisferios?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 264.967,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.367,
+        "reel": 66.633
+      },
+      "reel_target": 60,
+      "domain": "planetaria",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-24T09:06:42.535246+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
