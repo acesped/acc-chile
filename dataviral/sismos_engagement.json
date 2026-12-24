@@ -1552,8 +1552,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-24T15:01:32.647096+00:00",
-      "age_days": 29.12
+      "measured_at": "2026-12-24T21:01:44.791964+00:00",
+      "age_days": 29.37
     },
     {
       "avg_watch_seconds": 3.514,
@@ -1610,8 +1610,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-24T15:01:34.118307+00:00",
-      "age_days": 29.0
+      "measured_at": "2026-12-24T21:01:46.124880+00:00",
+      "age_days": 29.25
     },
     {
       "avg_watch_seconds": 3.018,
@@ -1668,10 +1668,68 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-24T15:01:35.149229+00:00",
-      "age_days": 28.75
+      "measured_at": "2026-12-24T21:01:47.060979+00:00",
+      "age_days": 29.0
+    },
+    {
+      "avg_watch_seconds": 2.86,
+      "views": 182,
+      "view_definition": "fb_reels_total_plays",
+      "social_actions": null,
+      "followers": 0,
+      "retention_graph_raw": [
+        {
+          "value": {
+            "0": 1,
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 0.7959,
+            "5": 0.4694,
+            "6": 0.3061,
+            "7": 0.1633,
+            "8": 0.1633,
+            "9": 0.1429,
+            "10": 0.1429,
+            "11": 0.1429,
+            "12": 0.1224,
+            "13": 0.102,
+            "14": 0.102,
+            "15": 0.102,
+            "16": 0.0816,
+            "17": 0.0816,
+            "18": 0.0612,
+            "19": 0.0408,
+            "20": 0.0408,
+            "21": 0.0408,
+            "22": 0.0408,
+            "23": 0.0408,
+            "24": 0.0408,
+            "25": 0.0204,
+            "26": 0.0204,
+            "27": 0.0204,
+            "28": 0.0204,
+            "29": 0.0204,
+            "30": 0.0204,
+            "31": 0.0204,
+            "32": 0.0204,
+            "33": 0.0204,
+            "34": 0.0204,
+            "35": 0.0204,
+            "36": 0.0204
+          }
+        }
+      ],
+      "episode_id": "sismos-17ff74cd6908",
+      "destination": "facebook_reel",
+      "domain": "fallas",
+      "duration_seconds": null,
+      "hook_style": null,
+      "reel_target": null,
+      "measured_at": "2026-12-24T21:01:47.980665+00:00",
+      "age_days": 28.87
     }
   ],
-  "measured_at": "2026-12-24T15:01:35.697341+00:00",
+  "measured_at": "2026-12-24T21:01:48.496838+00:00",
   "question_interest": {}
 }
