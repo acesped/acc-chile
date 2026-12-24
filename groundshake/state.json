@@ -4891,6 +4891,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "2129251031080452"
+    },
+    "sismos-9df3c5fdff45": {
+      "topic": "planetaria:venus:mecanismo",
+      "topic_key": "venus",
+      "title": "¿Por qué Venus es tan distinto de la Tierra?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.4,
+        "reel": 84.733
+      },
+      "reel_target": 90,
+      "domain": "planetaria",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-24T15:07:01.247985+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
