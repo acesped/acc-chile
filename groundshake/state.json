@@ -4906,7 +4906,7 @@
       "reel_target": 90,
       "domain": "planetaria",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-24T15:09:18.119055+00:00",
+      "updated_at": "2026-12-24T15:09:22.936590+00:00",
       "facebook_reel_id": "1213106904629150",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'A3qPmQoOvyBk0fv3Dwze0HZ'}",
       "reel": "aplazado",
@@ -4914,7 +4914,8 @@
       "facebook_feed_id": "2115348225831655",
       "youtube_short": "publicado",
       "youtube_short_id": "h4LAuJ3kmzU",
-      "youtube_video": "enviando"
+      "youtube_video": "publicado",
+      "youtube_video_id": "pkvxGmwEyjo"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
