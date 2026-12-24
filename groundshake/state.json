@@ -4825,6 +4825,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "926670670488735"
+    },
+    "sismos-79b50db83713": {
+      "topic": "ingenieria_sismica:aislamiento_base:mecanismo",
+      "topic_key": "aislamiento_base",
+      "title": "¿Cómo puede un edificio moverse sin sufrir la misma sacudida?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.433,
+        "reel": 84.867
+      },
+      "reel_target": 90,
+      "domain": "ingenieria_sismica",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-24T03:07:47.328431+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
