@@ -2674,6 +2674,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-24T03:07:46.513670+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-4f5f777b303f",
+      "topic": "planetaria:estaciones:mecanismo",
+      "topic_key": "estaciones",
+      "title": "¿Por qué existen estaciones opuestas en ambos hemisferios?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 264.967,
+      "editorial_version": "10.3",
+      "time": "2026-12-24T09:06:42.005213+00:00",
+      "status": "publicado"
     }
   ]
 }
