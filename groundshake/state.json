@@ -4924,6 +4924,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1662708698272122"
+    },
+    "sismos-3499f2c9e11f": {
+      "topic": "planetaria:mercurio:mecanismo",
+      "topic_key": "mercurio",
+      "title": "¿Por qué Mercurio conserva tantos cráteres?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.4,
+        "reel": 75.733
+      },
+      "reel_target": 75,
+      "domain": "planetaria",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-24T21:07:59.165734+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
