@@ -2909,9 +2909,11 @@
           "error": "Validación de credenciales: Meta HTTP 400: Error validating access token: The user has not authorized application 1619780839823601."
         },
         "facebook_feed": {
-          "status": "uncertain",
+          "status": "published",
           "attempt_id": "5b0a11ac8e8d4eb6a9eb1963f8982568",
-          "attempted_at": "2026-12-24T15:16:05.449794+00:00"
+          "attempted_at": "2026-12-24T15:16:05.449794+00:00",
+          "id": "305263296226466_1197775086131055",
+          "published_at": "2026-12-24T15:16:11.030306+00:00"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261224_0000211.jpg"
