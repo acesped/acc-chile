@@ -5037,8 +5037,9 @@
       },
       "reel_target": 60,
       "domain": "suelos",
-      "facebook_reel": "enviando",
-      "updated_at": "2026-12-25T15:07:19.485219+00:00"
+      "facebook_reel": "publicado",
+      "updated_at": "2026-12-25T15:07:31.229785+00:00",
+      "facebook_reel_id": "2629584017522723"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
