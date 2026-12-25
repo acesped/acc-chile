@@ -5005,7 +5005,7 @@
       "reel_target": 90,
       "domain": "suelos",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-25T09:12:17.259511+00:00",
+      "updated_at": "2026-12-25T09:12:19.058149+00:00",
       "facebook_reel_id": "1900240910975931",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AuAobV1MDBKBQ8ETDMlbOyk'}",
       "reel": "aplazado",
@@ -5016,8 +5016,8 @@
       "youtube_video": "publicado",
       "youtube_video_id": "wrEPgr8lNm8",
       "youtube_thumbnail_sha256": "5e630d2dca9e3ece67b74a6704be893d6d313921a8588e40813c6eb7ebeb0f37",
-      "youtube_thumbnail_verified": false,
-      "youtube_thumbnail": "aceptado",
+      "youtube_thumbnail_verified": true,
+      "youtube_thumbnail": "publicado",
       "youtube_thumbnail_id": "wrEPgr8lNm8"
     }
   },
