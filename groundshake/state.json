@@ -4957,6 +4957,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "975346708861989"
+    },
+    "sismos-5c79c38b1697": {
+      "topic": "planetaria:marte:mecanismo",
+      "topic_key": "marte",
+      "title": "¿Qué nos dicen las rocas de Marte sobre su pasado?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.467,
+        "reel": 75.767
+      },
+      "reel_target": 75,
+      "domain": "planetaria",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-25T03:07:21.921209+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
