@@ -2713,6 +2713,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-24T21:07:58.331473+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-5c79c38b1697",
+      "topic": "planetaria:marte:mecanismo",
+      "topic_key": "marte",
+      "title": "¿Qué nos dicen las rocas de Marte sobre su pasado?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.467,
+      "editorial_version": "10.3",
+      "time": "2026-12-25T03:07:21.304583+00:00",
+      "status": "publicado"
     }
   ]
 }
