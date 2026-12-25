@@ -2726,6 +2726,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-25T03:07:21.304583+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-78ec15826f52",
+      "topic": "suelos:horizontes:mecanismo",
+      "topic_key": "horizontes",
+      "title": "¿Por qué el suelo tiene capas distintas?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.4,
+      "editorial_version": "10.3",
+      "time": "2026-12-25T09:08:10.097470+00:00",
+      "status": "publicado"
     }
   ]
 }
