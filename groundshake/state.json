@@ -4990,6 +4990,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1369800668606217"
+    },
+    "sismos-78ec15826f52": {
+      "topic": "suelos:horizontes:mecanismo",
+      "topic_key": "horizontes",
+      "title": "¿Por qué el suelo tiene capas distintas?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.4,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.433,
+        "reel": 84.833
+      },
+      "reel_target": 90,
+      "domain": "suelos",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-25T09:08:11.014238+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
