@@ -5023,6 +5023,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1002280059344415"
+    },
+    "sismos-7eebc7cb9f85": {
+      "topic": "suelos:fertilidad:mecanismo",
+      "topic_key": "fertilidad",
+      "title": "¿Por qué la materia orgánica importa tanto al suelo?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "10.3",
+      "format_durations": {
+        "youtube_short": 35.4,
+        "reel": 66.7
+      },
+      "reel_target": 60,
+      "domain": "suelos",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-25T15:07:19.485219+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
