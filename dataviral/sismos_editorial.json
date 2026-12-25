@@ -2739,6 +2739,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-25T09:08:10.097470+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-7eebc7cb9f85",
+      "topic": "suelos:fertilidad:mecanismo",
+      "topic_key": "fertilidad",
+      "title": "¿Por qué la materia orgánica importa tanto al suelo?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "10.3",
+      "time": "2026-12-25T15:07:18.852480+00:00",
+      "status": "publicado"
     }
   ]
 }
