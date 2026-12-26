@@ -413,7 +413,8 @@
         "facebook_feed": {
           "attempt_id": "cbc1e8b8dafe4e74919e156c866bd0d5",
           "attempted_at": "2026-12-26T12:01:01.385632+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1199736112601619",
+          "status": "published"
         },
         "instagram": {
           "error": "Credenciales/validación: Meta HTTP 400: Error validating access token: The user has not authorized application 1619780839823601.",
