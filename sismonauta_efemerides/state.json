@@ -407,7 +407,8 @@
         "facebook": {
           "attempt_id": "9b0d6dcf79624b7692cf573654d0fc92",
           "attempted_at": "2026-12-26T12:00:54.360187+00:00",
-          "status": "uncertain"
+          "id": "305263296226466_1199735972601633",
+          "status": "published"
         },
         "facebook_feed": {
           "status": "pending"
