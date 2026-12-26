@@ -3071,7 +3071,8 @@
         "facebook_feed": {
           "status": "uncertain",
           "attempt_id": "fc5d2245648447ab830d335a309e98f8",
-          "attempted_at": "2026-12-26T23:01:27.533406+00:00"
+          "attempted_at": "2026-12-26T23:01:27.533406+00:00",
+          "error": "Meta HTTP 400: Missing or invalid image file"
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261226_0000264.jpg"
