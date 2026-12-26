@@ -411,6 +411,7 @@
           "status": "pending"
         },
         "instagram": {
+          "error": "Credenciales/validación: Meta HTTP 400: Error validating access token: The user has not authorized application 1619780839823601.",
           "status": "pending"
         }
       }
