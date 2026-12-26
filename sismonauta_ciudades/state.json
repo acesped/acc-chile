@@ -3057,6 +3057,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261226_0000171.jpg"
+    },
+    "emsc_20261226_0000264": {
+      "magnitude": 4.0,
+      "place": "NEAR COAST OF NORTHERN PERU",
+      "time": "2026-12-26T22:46:08+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261226_0000264.jpg"
     }
   }
 }
