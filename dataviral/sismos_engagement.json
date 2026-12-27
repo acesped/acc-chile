@@ -1954,8 +1954,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-27T15:01:24.004688+00:00",
-      "age_days": 28.83
+      "measured_at": "2026-12-27T21:01:52.510447+00:00",
+      "age_days": 29.08
     },
     {
       "avg_watch_seconds": 3.437,
@@ -2012,8 +2012,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-27T15:01:25.064409+00:00",
-      "age_days": 28.5
+      "measured_at": "2026-12-27T21:01:53.727260+00:00",
+      "age_days": 28.75
     },
     {
       "avg_watch_seconds": 4.57,
@@ -2066,10 +2066,10 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-27T15:01:25.602764+00:00",
-      "age_days": 27.5
+      "measured_at": "2026-12-27T21:01:54.446151+00:00",
+      "age_days": 27.75
     }
   ],
-  "measured_at": "2026-12-27T15:01:25.940735+00:00",
+  "measured_at": "2026-12-27T21:01:54.986792+00:00",
   "question_interest": {}
 }
