@@ -1954,8 +1954,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-26T21:01:41.166146+00:00",
-      "age_days": 28.08
+      "measured_at": "2026-12-27T03:01:32.366015+00:00",
+      "age_days": 28.33
     },
     {
       "avg_watch_seconds": 3.437,
@@ -2012,10 +2012,10 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-26T21:01:42.000574+00:00",
-      "age_days": 27.75
+      "measured_at": "2026-12-27T03:01:33.843400+00:00",
+      "age_days": 28.0
     }
   ],
-  "measured_at": "2026-12-26T21:01:42.270176+00:00",
+  "measured_at": "2026-12-27T03:01:34.220712+00:00",
   "question_interest": {}
 }
