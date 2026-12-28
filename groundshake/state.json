@@ -5110,6 +5110,21 @@
       "youtube_short_id": "yM4q_0c6q1s",
       "facebook_reel": "publicado",
       "facebook_reel_id": "30709220262000060"
+    },
+    "sismos-df2a717f88a5": {
+      "topic": "short-editorial:sistema_tierra:1",
+      "topic_key": "sistema_tierra",
+      "title": "¿Qué papel tiene la geosfera?",
+      "domain": "ambiental",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-28T13:59:33.178480+00:00"
     }
   }
 }
