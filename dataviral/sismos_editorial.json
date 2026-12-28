@@ -2752,6 +2752,19 @@
       "editorial_version": "10.3",
       "time": "2026-12-25T15:07:18.852480+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-58d7f7c07059",
+      "topic": "recursos:fosiles_combustibles:mecanismo",
+      "topic_key": "fosiles_combustibles",
+      "title": "¿Cómo se formaron el petróleo y el carbón?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-28T13:53:09.524839+00:00",
+      "status": "publicado"
     }
   ]
 }
