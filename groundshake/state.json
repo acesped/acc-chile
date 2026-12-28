@@ -5179,6 +5179,21 @@
       "youtube_short_id": "8zkJQgkahPI",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1891168365245917"
+    },
+    "sismos-dfcd7df74c4a": {
+      "topic": "short-editorial:ductilidad:1",
+      "topic_key": "ductilidad",
+      "title": "¿Rigidez y resistencia son lo mismo?",
+      "domain": "ingenieria_sismica",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-28T21:10:48.876180+00:00"
     }
   }
 }
