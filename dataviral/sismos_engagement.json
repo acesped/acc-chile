@@ -1954,8 +1954,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-28T09:01:24.991923+00:00",
-      "age_days": 29.58
+      "measured_at": "2026-12-28T13:46:45.517001+00:00",
+      "age_days": 29.78
     },
     {
       "avg_watch_seconds": 3.44,
@@ -2012,8 +2012,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-28T09:01:26.168821+00:00",
-      "age_days": 29.25
+      "measured_at": "2026-12-28T13:46:46.924779+00:00",
+      "age_days": 29.45
     },
     {
       "avg_watch_seconds": 4.57,
@@ -2066,10 +2066,77 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-28T09:01:26.634273+00:00",
-      "age_days": 28.25
+      "measured_at": "2026-12-28T13:46:47.755250+00:00",
+      "age_days": 28.45
+    },
+    {
+      "avg_watch_seconds": 3.323,
+      "views": 335,
+      "view_definition": "fb_reels_total_plays",
+      "social_actions": null,
+      "followers": 0,
+      "retention_graph_raw": [
+        {
+          "value": {
+            "0": 1,
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 0.7297,
+            "5": 0.5811,
+            "6": 0.4595,
+            "7": 0.3514,
+            "8": 0.3243,
+            "9": 0.2973,
+            "10": 0.2838,
+            "11": 0.2568,
+            "12": 0.2568,
+            "13": 0.2432,
+            "14": 0.1892,
+            "15": 0.1757,
+            "16": 0.1757,
+            "17": 0.1622,
+            "18": 0.1351,
+            "19": 0.1351,
+            "20": 0.1351,
+            "21": 0.1351,
+            "22": 0.1216,
+            "23": 0.0946,
+            "24": 0.0946,
+            "25": 0.0946,
+            "26": 0.0946,
+            "27": 0.0946,
+            "28": 0.0946,
+            "29": 0.0946,
+            "30": 0.0676,
+            "31": 0.0405,
+            "32": 0.0405,
+            "33": 0.0405,
+            "34": 0.0135,
+            "35": 0.0135,
+            "36": 0.0135
+          }
+        }
+      ],
+      "episode_id": "sismos-fdd80064cdd3",
+      "destination": "facebook_reel",
+      "domain": "tsunamis",
+      "duration_seconds": null,
+      "hook_style": null,
+      "reel_target": null,
+      "measured_at": "2026-12-28T13:46:48.325864+00:00",
+      "age_days": 27.78
     }
   ],
-  "measured_at": "2026-12-28T09:01:26.822240+00:00",
-  "question_interest": {}
+  "measured_at": "2026-12-28T13:46:48.636616+00:00",
+  "question_interest": {},
+  "subscriber_goal": {
+    "subscriber_count": 11,
+    "goal": 1000,
+    "remaining": 989,
+    "deadline": "2027-01-31",
+    "days_remaining": 34,
+    "required_per_day": 29.09,
+    "measured_at": "2026-12-28T13:46:44.965086+00:00"
+  }
 }
