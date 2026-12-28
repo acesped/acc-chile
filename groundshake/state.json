@@ -5056,6 +5056,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "2404589863728618"
+    },
+    "sismos-58d7f7c07059": {
+      "topic": "recursos:fosiles_combustibles:mecanismo",
+      "topic_key": "fosiles_combustibles",
+      "title": "¿Cómo se formaron el petróleo y el carbón?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.467,
+        "reel": 75.733
+      },
+      "reel_target": 75,
+      "domain": "recursos",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-28T13:53:10.391255+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
