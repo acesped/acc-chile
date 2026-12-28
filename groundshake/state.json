@@ -5104,7 +5104,7 @@
       "reel_target": 90,
       "domain": "recursos",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-28T21:09:12.610776+00:00",
+      "updated_at": "2026-12-28T21:09:22.606630+00:00",
       "facebook_reel_id": "1723241036026503",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AqBkA-sctsTg7K6dCBnCJBs'}",
       "reel": "aplazado",
@@ -5120,7 +5120,8 @@
       "youtube_thumbnail_id": "3ICboKB5HCY",
       "story_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AqBkA-sctsTg7K6dCBnCJBs'}",
       "story": "aplazado",
-      "facebook_story": "enviando"
+      "facebook_story": "publicado",
+      "facebook_story_id": "1618970223325035"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
