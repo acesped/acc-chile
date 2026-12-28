@@ -13,6 +13,11 @@ name: SISMONAUTA - Videos cientificos
         required: true
         type: boolean
         default: true
+      growth_shorts:
+        description: 'Shorts adicionales independientes (2 = tres Shorts en total)'
+        type: choice
+        options: ['0', '1', '2', '3']
+        default: '2'
       recover_short_episode:
         description: 'ID de episodio para recuperar SOLO el Short (opcional)'
         type: string
@@ -21,7 +26,7 @@ name: SISMONAUTA - Videos cientificos
         description: 'ID de ejecución GitHub anterior que contiene el artifact (opcional)'
         type: string
         default: ''
-  # Activa esta programación cuando OAuth y las subidas se hayan probado.
+  # Opcional: descomenta ambas líneas para ejecutar cada día a las 15:00 UTC.
   # schedule:
   #   - cron: '0 15 * * *'
 
@@ -37,7 +42,7 @@ jobs:
   crear-y-publicar:
     name: Crear video y publicar
     runs-on: ubuntu-24.04
-    timeout-minutes: 95
+    timeout-minutes: 110
     env:
       PYTHONUNBUFFERED: '1'
       MONITOR_PATH: ${{ github.workspace }}/monitor.py
@@ -66,7 +71,7 @@ jobs:
       SISMONAUTA_VOICE_RATE: '+4%'
       SISMONAUTA_MAX_RUNTIME: '3900'
       SISMONAUTA_ENGAGEMENT_FILE: output_sismos/engagement_metrics.json
-      SISMONAUTA_METRICS_EPISODES: '5'
+      SISMONAUTA_METRICS_EPISODES: '8'
       YT_CONTAINS_SYNTHETIC_MEDIA: 'false'
 
     steps:
@@ -219,7 +224,7 @@ jobs:
               raise RuntimeError(
                   f"El archivo {path} (versión {version}) no contiene las funciones "
                   f"{', '.join(missing)}. Compruebe la rama y reemplace monitor.py "
-                  "por la versión SISMONAUTA 10.3 completa o una posterior compatible."
+                  "por la versión SISMONAUTA 11.0 completa o una posterior compatible."
               )
 
           token = monitor.yt_token()
@@ -235,6 +240,7 @@ jobs:
         run: python "$MONITOR_PATH" --collect-engagement --out output_sismos
 
       - name: Generar y publicar (o previsualizar)
+        id: documental
         env:
           SHOULD_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
           SHOULD_STORY: ${{ github.event_name == 'schedule' || inputs.story == true }}
@@ -252,6 +258,23 @@ jobs:
           fi
           if [[ "$SHOULD_STORY" == 'true' ]]; then
             args+=(--story)
+          fi
+          python "$MONITOR_PATH" "${args[@]}"
+
+      - name: Generar Shorts adicionales independientes
+        if: ${{ !cancelled() && (steps.documental.outcome == 'success' || steps.documental.outcome == 'failure') && inputs.recover_short_episode == '' }}
+        timeout-minutes: 25
+        env:
+          SHOULD_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
+          EXTRA_SHORTS: ${{ inputs.growth_shorts || '2' }}
+          SISMONAUTA_MAX_RUNTIME: '1380'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EXTRA_SHORTS" == '0' ]]; then exit 0; fi
+          args=(--growth-shorts-only "$EXTRA_SHORTS" --out output_sismos/growth)
+          if [[ "$SHOULD_PUBLISH" == 'true' ]]; then
+            args+=(--publish --auto-publish)
           fi
           python "$MONITOR_PATH" "${args[@]}"
 
