@@ -2765,6 +2765,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-28T13:53:09.524839+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-2582dda9bf70",
+      "topic": "recursos:yacimientos:mecanismo",
+      "topic_key": "yacimientos",
+      "title": "¿Por qué los metales se concentran en ciertos lugares?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "time": "2026-12-28T21:06:17.991113+00:00",
+      "status": "publicado"
     }
   ]
 }
