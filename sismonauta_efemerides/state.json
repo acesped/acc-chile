@@ -386,6 +386,41 @@
           "status": "pending"
         }
       }
+    },
+    "2026-12-26:164f77ac20b3fca1a4": {
+      "caption": "UN DÍA COMO HOY, pero hace 22 años...\n\nEl 26/12/2004 ocurrió un terremoto de magnitud 9.1 en la zona de Off West Coast, Indonesia. El registro histórico consigna 227.899 personas fallecidas considerando los efectos asociados, incluido el tsunami cuando corresponde. Este episodio forma parte del registro histórico de terremotos significativos y permite recordar el impacto que pueden producir los grandes movimientos de la Tierra.\n\nTe leemos en los comentarios.\n\n#SISMONAUTA #EfemeridesSismicas #Terremotos #Sismologia #HistoriaSismica #CienciaDeLaTierra #PrevencionSismica",
+      "checked_at": "2026-12-26T18:09:23.574311+00:00",
+      "event": {
+        "date": "2004-12-26",
+        "deaths": 227899,
+        "depth_km": 30.0,
+        "fatalities_type": "total",
+        "id": "164f77ac20b3fca1a4",
+        "latitude": 3.295,
+        "location": "INDONESIA: SUMATRA: ACEH: OFF WEST COAST",
+        "longitude": 95.982,
+        "magnitude": 9.1,
+        "tsunami_flag": false
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/c6eb6bbb38582aebbd5ef2a8bb358c079f7d2b20/sismonauta_efemerides/images/2026-12-26_164f77ac20b3fca1a4.jpg",
+      "targets": {
+        "facebook": {
+          "attempt_id": "9b0d6dcf79624b7692cf573654d0fc92",
+          "attempted_at": "2026-12-26T12:00:54.360187+00:00",
+          "id": "305263296226466_1199735972601633",
+          "status": "published"
+        },
+        "facebook_feed": {
+          "attempt_id": "cbc1e8b8dafe4e74919e156c866bd0d5",
+          "attempted_at": "2026-12-26T12:01:01.385632+00:00",
+          "id": "305263296226466_1199736112601619",
+          "status": "published"
+        },
+        "instagram": {
+          "error": "Credenciales/validación: Meta HTTP 400: Error validating access token: The user has not authorized application 1619780839823601.",
+          "status": "pending"
+        }
+      }
     }
   }
 }
