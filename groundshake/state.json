@@ -5161,6 +5161,21 @@
       "youtube_short_id": "IIr7J51xmVc",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1712227810442049"
+    },
+    "sismos-013fcf9e0ab7": {
+      "topic": "short-editorial:rios_deltas:2",
+      "topic_key": "rios_deltas",
+      "title": "¿Por qué se acumulan sedimentos en un delta?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-28T21:10:00.697160+00:00"
     }
   }
 }
