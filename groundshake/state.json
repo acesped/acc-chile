@@ -5091,5 +5091,22 @@
       "facebook_story_id": "1212188997934266"
     }
   },
-  "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00"
+  "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
+  "growth_shorts": {
+    "sismos-174fab069941": {
+      "topic": "short-editorial:mercurio:4",
+      "topic_key": "mercurio",
+      "title": "¿Cómo estimamos la edad de su superficie?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-28T13:58:29.001541+00:00"
+    }
+  }
 }
