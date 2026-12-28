@@ -5103,8 +5103,9 @@
       },
       "reel_target": 90,
       "domain": "recursos",
-      "facebook_reel": "enviando",
-      "updated_at": "2026-12-28T21:06:18.725801+00:00"
+      "facebook_reel": "publicado",
+      "updated_at": "2026-12-28T21:06:28.573047+00:00",
+      "facebook_reel_id": "1723241036026503"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
