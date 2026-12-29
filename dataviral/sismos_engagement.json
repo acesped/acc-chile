@@ -2066,8 +2066,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-29T15:16:03.346881+00:00",
-      "age_days": 29.51
+      "measured_at": "2026-12-29T21:01:56.593800+00:00",
+      "age_days": 29.75
     },
     {
       "avg_watch_seconds": 3.323,
@@ -2124,8 +2124,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-29T15:16:04.201730+00:00",
-      "age_days": 28.84
+      "measured_at": "2026-12-29T21:01:58.191239+00:00",
+      "age_days": 29.08
     },
     {
       "avg_watch_seconds": 6.774,
@@ -2182,8 +2182,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-29T15:16:04.819567+00:00",
-      "age_days": 27.83
+      "measured_at": "2026-12-29T21:01:59.206550+00:00",
+      "age_days": 28.07
     },
     {
       "avg_watch_seconds": 4.073,
@@ -2240,19 +2240,19 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-29T15:16:05.301040+00:00",
-      "age_days": 27.49
+      "measured_at": "2026-12-29T21:02:00.053485+00:00",
+      "age_days": 27.73
     }
   ],
-  "measured_at": "2026-12-29T15:16:05.532877+00:00",
+  "measured_at": "2026-12-29T21:02:00.717235+00:00",
   "question_interest": {},
   "subscriber_goal": {
-    "subscriber_count": 11,
+    "subscriber_count": 13,
     "goal": 1000,
-    "remaining": 989,
+    "remaining": 987,
     "deadline": "2027-01-31",
     "days_remaining": 33,
-    "required_per_day": 29.97,
-    "measured_at": "2026-12-29T15:16:02.709810+00:00"
+    "required_per_day": 29.91,
+    "measured_at": "2026-12-29T21:01:55.543454+00:00"
   }
 }
