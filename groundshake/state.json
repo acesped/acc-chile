@@ -5317,6 +5317,21 @@
       "youtube_short_id": "MTODnVxnkIc",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1835052894420984"
+    },
+    "sismos-551b1a360403": {
+      "topic": "short-editorial:mercurio:2",
+      "topic_key": "mercurio",
+      "title": "¿Por qué importa que Mercurio casi no tenga atmósfera?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T09:12:59.638820+00:00"
     }
   }
 }
