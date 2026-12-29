@@ -5155,6 +5155,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1853519495762288"
+    },
+    "sismos-81081b2a5e29": {
+      "topic": "riesgo:licuefaccion:mecanismo",
+      "topic_key": "licuefaccion",
+      "title": "¿Cómo puede el suelo comportarse como un líquido?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.367,
+        "reel": 75.667
+      },
+      "reel_target": 75,
+      "domain": "riesgo",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-29T09:07:37.760309+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
