@@ -2778,6 +2778,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-28T21:06:17.991113+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-7c28b4aa903c",
+      "topic": "geologia:fosiles:mecanismo",
+      "topic_key": "fosiles",
+      "title": "¿Por qué no todos los seres vivos dejan fósiles?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-29T03:06:48.397498+00:00",
+      "status": "publicado"
     }
   ]
 }
