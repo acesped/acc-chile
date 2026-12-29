@@ -5122,6 +5122,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1618970223325035"
+    },
+    "sismos-7c28b4aa903c": {
+      "topic": "geologia:fosiles:mecanismo",
+      "topic_key": "fosiles",
+      "title": "¿Por qué no todos los seres vivos dejan fósiles?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.367,
+        "reel": 66.667
+      },
+      "reel_target": 60,
+      "domain": "geologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-29T03:06:49.044547+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
