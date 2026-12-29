@@ -5203,7 +5203,7 @@
       "reel_target": 90,
       "domain": "hidrologia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-29T15:25:24.317283+00:00",
+      "updated_at": "2026-12-29T15:25:26.221417+00:00",
       "facebook_reel_id": "1228980746245321",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AK7ZDBXFZqZQGTOARmJIUUL'}",
       "reel": "aplazado",
@@ -5216,7 +5216,9 @@
       "youtube_thumbnail_sha256": "b717403dc3ec8e7c10be9e68831016d1e68779dbbb1b68e8ba17f68fdd2c9be9",
       "youtube_thumbnail_verified": true,
       "youtube_thumbnail": "publicado",
-      "youtube_thumbnail_id": "hrMNZ_ZxaBE"
+      "youtube_thumbnail_id": "hrMNZ_ZxaBE",
+      "story_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AK7ZDBXFZqZQGTOARmJIUUL'}",
+      "story": "aplazado"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
