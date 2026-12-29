@@ -5235,8 +5235,9 @@
       },
       "reel_target": 75,
       "domain": "meteorologia",
-      "facebook_reel": "enviando",
-      "updated_at": "2026-12-29T21:08:54.435780+00:00"
+      "facebook_reel": "publicado",
+      "updated_at": "2026-12-29T21:09:03.852743+00:00",
+      "facebook_reel_id": "915528181642994"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
