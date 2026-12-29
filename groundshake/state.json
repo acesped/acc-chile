@@ -5188,6 +5188,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1814235662980596"
+    },
+    "sismos-81cb3e997fd0": {
+      "topic": "hidrologia:hidroenergia:mecanismo",
+      "topic_key": "hidroenergia",
+      "title": "¿Cómo se convierte una caída de agua en electricidad?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.433,
+        "reel": 84.767
+      },
+      "reel_target": 90,
+      "domain": "hidrologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-29T15:22:07.135551+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
