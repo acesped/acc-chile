@@ -5230,6 +5230,21 @@
       "youtube_short_id": "wFhzMd08yKs",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1189615323534282"
+    },
+    "sismos-79bdc4758eb4": {
+      "topic": "short-editorial:horizontes:2",
+      "topic_key": "horizontes",
+      "title": "¿Qué diferencia las capas superiores del suelo?",
+      "domain": "suelos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T03:10:49.598328+00:00"
     }
   }
 }
