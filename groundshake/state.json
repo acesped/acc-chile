@@ -5248,6 +5248,21 @@
       "youtube_short_id": "2UOEnGIagx4",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1644535650308732"
+    },
+    "sismos-654e8f65c994": {
+      "topic": "short-editorial:acuiferos:1",
+      "topic_key": "acuiferos",
+      "title": "¿Puede una roca almacenar agua?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T03:11:40.141916+00:00"
     }
   }
 }
