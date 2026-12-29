@@ -5170,11 +5170,12 @@
       "reel_target": 75,
       "domain": "riesgo",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-29T09:07:51.170680+00:00",
+      "updated_at": "2026-12-29T09:07:58.682175+00:00",
       "facebook_reel_id": "1149592111210010",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AfW-xo6Rjt8-mdv273OKqLj'}",
       "reel": "aplazado",
-      "facebook_feed": "enviando"
+      "facebook_feed": "publicado",
+      "facebook_feed_id": "1066582363125398"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
