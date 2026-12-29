@@ -5221,6 +5221,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1160649106791666"
+    },
+    "sismos-358580118446": {
+      "topic": "meteorologia:capas_atmosfera:mecanismo",
+      "topic_key": "capas_atmosfera",
+      "title": "¿Dónde termina realmente la atmósfera?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.4,
+        "reel": 75.9
+      },
+      "reel_target": 75,
+      "domain": "meteorologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-29T21:08:54.435780+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
