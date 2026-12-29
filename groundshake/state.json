@@ -5455,6 +5455,21 @@
       "youtube_short_id": "cGgRI8TzDUI",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1581762060674312"
+    },
+    "sismos-3e6e583d6d53": {
+      "topic": "short-editorial:tormentas:1",
+      "topic_key": "tormentas",
+      "title": "¿Por qué asciende el aire en una tormenta?",
+      "domain": "meteorologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T21:15:59.306178+00:00"
     }
   }
 }
