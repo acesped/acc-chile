@@ -3176,6 +3176,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261228_0000293.jpg"
+    },
+    "emsc_20261229_0000122": {
+      "magnitude": 4.3,
+      "place": "LOS LAGOS, CHILE",
+      "time": "2026-12-29T07:21:01+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261229_0000122.jpg"
     }
   }
 }
