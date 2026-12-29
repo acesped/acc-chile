@@ -2791,6 +2791,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-29T03:06:48.397498+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-81081b2a5e29",
+      "topic": "riesgo:licuefaccion:mecanismo",
+      "topic_key": "licuefaccion",
+      "title": "¿Cómo puede el suelo comportarse como un líquido?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-29T09:07:37.079745+00:00",
+      "status": "publicado"
     }
   ]
 }
