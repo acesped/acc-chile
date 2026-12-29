@@ -5437,6 +5437,21 @@
       "youtube_short_id": "cSzFCWDSPUA",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1863078871595921"
+    },
+    "sismos-07375cac2423": {
+      "topic": "short-editorial:disipadores:3",
+      "topic_key": "disipadores",
+      "title": "¿Todos los disipadores funcionan igual?",
+      "domain": "ingenieria_sismica",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T21:14:45.647367+00:00"
     }
   }
 }
