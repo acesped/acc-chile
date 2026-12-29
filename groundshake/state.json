@@ -5368,6 +5368,21 @@
       "youtube_short_id": "CN8_LkauxJ8",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1517086180356857"
+    },
+    "sismos-5fbce735ff34": {
+      "topic": "short-editorial:corrientes:1",
+      "topic_key": "corrientes",
+      "title": "¿El viento puede mover el océano?",
+      "domain": "oceanografia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T15:26:46.642410+00:00"
     }
   }
 }
