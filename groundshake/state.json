@@ -5299,6 +5299,21 @@
       "youtube_short_id": "tR66Pn2xO0M",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1462708882610745"
+    },
+    "sismos-09ca34a03c46": {
+      "topic": "short-editorial:glaciares:1",
+      "topic_key": "glaciares",
+      "title": "¿Cómo se transforma la nieve en hielo?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T09:12:07.402867+00:00"
     }
   }
 }
