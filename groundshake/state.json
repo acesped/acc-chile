@@ -5386,6 +5386,21 @@
       "youtube_short_id": "Hgq9gRfSIrQ",
       "facebook_reel": "publicado",
       "facebook_reel_id": "2504319713309245"
+    },
+    "sismos-46de040a67bb": {
+      "topic": "short-editorial:rios_deltas:1",
+      "topic_key": "rios_deltas",
+      "title": "¿Qué transporta un río?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-29T15:27:46.264211+00:00"
     }
   }
 }
