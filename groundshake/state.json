@@ -5236,7 +5236,7 @@
       "reel_target": 75,
       "domain": "meteorologia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-29T21:12:22.215696+00:00",
+      "updated_at": "2026-12-29T21:13:23.470551+00:00",
       "facebook_reel_id": "915528181642994",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AtX3TzT8kPEbrF_QeFJC64y'}",
       "reel": "aplazado",
@@ -5245,7 +5245,11 @@
       "youtube_short": "publicado",
       "youtube_short_id": "B1GHpePKhZc",
       "youtube_video": "publicado",
-      "youtube_video_id": "FjNEFsBVAZE"
+      "youtube_video_id": "FjNEFsBVAZE",
+      "youtube_thumbnail_sha256": "7565414afb35732e4cafb363b926a06f8e16ae215ef0ec4a701f27c5c95e03bd",
+      "youtube_thumbnail_verified": false,
+      "youtube_thumbnail": "aceptado",
+      "youtube_thumbnail_id": "FjNEFsBVAZE"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
