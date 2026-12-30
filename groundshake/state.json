@@ -5254,6 +5254,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1204915408709469"
+    },
+    "sismos-e64047b6d01e": {
+      "topic": "geologia:ciclo_rocas:mecanismo",
+      "topic_key": "ciclo_rocas",
+      "title": "¿Puede una roca transformarse en otra?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.4,
+        "reel": 75.867
+      },
+      "reel_target": 75,
+      "domain": "geologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-30T03:07:39.361520+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
