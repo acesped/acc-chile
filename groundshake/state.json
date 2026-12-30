@@ -5335,7 +5335,7 @@
       "reel_target": 75,
       "domain": "oceanografia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-30T15:09:55.345480+00:00",
+      "updated_at": "2026-12-30T15:10:10.230963+00:00",
       "facebook_reel_id": "1994735468576578",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'A6G1lm3Am9bG9uMNVXsJsHO'}",
       "reel": "aplazado",
@@ -5351,7 +5351,8 @@
       "youtube_thumbnail_id": "oxZE3j2rpUY",
       "story_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'A6G1lm3Am9bG9uMNVXsJsHO'}",
       "story": "aplazado",
-      "facebook_story": "enviando"
+      "facebook_story": "publicado",
+      "facebook_story_id": "1888556822469766"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
