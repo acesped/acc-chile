@@ -5353,6 +5353,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1888556822469766"
+    },
+    "sismos-dc4638262917": {
+      "topic": "suelos:permafrost:mecanismo",
+      "topic_key": "permafrost",
+      "title": "¿Qué ocurre cuando se descongela un suelo permanente?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.433,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.3,
+        "reel": 75.733
+      },
+      "reel_target": 75,
+      "domain": "suelos",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-30T21:06:25.855393+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
