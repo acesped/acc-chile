@@ -5335,11 +5335,12 @@
       "reel_target": 75,
       "domain": "oceanografia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-30T15:07:04.683884+00:00",
+      "updated_at": "2026-12-30T15:07:11.352054+00:00",
       "facebook_reel_id": "1994735468576578",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'A6G1lm3Am9bG9uMNVXsJsHO'}",
       "reel": "aplazado",
-      "facebook_feed": "enviando"
+      "facebook_feed": "publicado",
+      "facebook_feed_id": "3430836837123312"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
