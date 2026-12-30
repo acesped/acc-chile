@@ -5524,6 +5524,21 @@
       "youtube_short_id": "ig5nDsmRSdY",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1992269835479248"
+    },
+    "sismos-ce294dcaebe6": {
+      "topic": "short-editorial:fosiles_combustibles:2",
+      "topic_key": "fosiles_combustibles",
+      "title": "¿Por qué importa la temperatura bajo tierra?",
+      "domain": "recursos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T03:13:03.625843+00:00"
     }
   }
 }
