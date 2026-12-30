@@ -5593,6 +5593,21 @@
       "youtube_short_id": "WZNdwnVT364",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1008898488671088"
+    },
+    "sismos-123102e5f186": {
+      "topic": "short-editorial:capas_atmosfera:1",
+      "topic_key": "capas_atmosfera",
+      "title": "¿En qué capa de aire vivimos?",
+      "domain": "meteorologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T09:13:14.947087+00:00"
     }
   }
 }
