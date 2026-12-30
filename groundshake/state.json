@@ -5320,6 +5320,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1853450815909777"
+    },
+    "sismos-a29b335e76cf": {
+      "topic": "oceanografia:oleaje:mecanismo",
+      "topic_key": "oleaje",
+      "title": "¿Cómo llegan olas desde tormentas lejanas?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.3,
+        "reel": 75.6
+      },
+      "reel_target": 75,
+      "domain": "oceanografia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-30T15:06:47.331716+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
