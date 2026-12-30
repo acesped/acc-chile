@@ -2830,6 +2830,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-29T21:08:53.507905+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-e64047b6d01e",
+      "topic": "geologia:ciclo_rocas:mecanismo",
+      "topic_key": "ciclo_rocas",
+      "title": "¿Puede una roca transformarse en otra?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.567,
+      "editorial_version": "11.0",
+      "time": "2026-12-30T03:07:38.670788+00:00",
+      "status": "publicado"
     }
   ]
 }
