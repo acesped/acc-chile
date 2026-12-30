@@ -5644,6 +5644,21 @@
       "youtube_short_id": "Qot8r843-DQ",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1518977713492555"
+    },
+    "sismos-132d89d3624a": {
+      "topic": "short-editorial:corrientes:3",
+      "topic_key": "corrientes",
+      "title": "¿Cómo transporta calor el océano?",
+      "domain": "oceanografia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T15:10:49.197371+00:00"
     }
   }
 }
