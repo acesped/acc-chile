@@ -5713,6 +5713,21 @@
       "youtube_short_id": "eNXPsrxdHpI",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1208608404952186"
+    },
+    "sismos-c47e3f3048e4": {
+      "topic": "short-editorial:capas_atmosfera:2",
+      "topic_key": "capas_atmosfera",
+      "title": "¿Qué hay sobre las tormentas?",
+      "domain": "meteorologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T21:10:23.630282+00:00"
     }
   }
 }
