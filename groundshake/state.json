@@ -5506,6 +5506,21 @@
       "youtube_short_id": "2GtXKpB6taE",
       "facebook_reel": "publicado",
       "facebook_reel_id": "2341727646397255"
+    },
+    "sismos-430f8b6906af": {
+      "topic": "short-editorial:marte:1",
+      "topic_key": "marte",
+      "title": "¿Cómo se formaron los estratos de Marte?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T03:12:10.777416+00:00"
     }
   }
 }
