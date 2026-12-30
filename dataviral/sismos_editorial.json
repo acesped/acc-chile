@@ -2856,6 +2856,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-30T09:07:24.149593+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-a29b335e76cf",
+      "topic": "oceanografia:oleaje:mecanismo",
+      "topic_key": "oleaje",
+      "title": "¿Cómo llegan olas desde tormentas lejanas?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "time": "2026-12-30T15:06:46.638132+00:00",
+      "status": "publicado"
     }
   ]
 }
