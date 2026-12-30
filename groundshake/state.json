@@ -5575,6 +5575,21 @@
       "youtube_short_id": "-GOCY6WVk8c",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1734187288076649"
+    },
+    "sismos-12b1c9b890d9": {
+      "topic": "short-editorial:geotermia:2",
+      "topic_key": "geotermia",
+      "title": "¿Puede el vapor terrestre generar electricidad?",
+      "domain": "recursos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 36.433,
+        "reel": 36.433
+      },
+      "duration_seconds": 36.433,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-30T09:12:20.177029+00:00"
     }
   }
 }
