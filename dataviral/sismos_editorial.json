@@ -2843,6 +2843,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-30T03:07:38.670788+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-1328f395cc99",
+      "topic": "suelos:erosion:mecanismo",
+      "topic_key": "erosion",
+      "title": "¿Cómo se pierde suelo sin que lo notemos?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-30T09:07:24.149593+00:00",
+      "status": "publicado"
     }
   ]
 }
