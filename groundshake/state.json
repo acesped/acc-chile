@@ -5956,6 +5956,21 @@
       "youtube_short_id": "X2DAKPbeJa4",
       "facebook_reel": "publicado",
       "facebook_reel_id": "2177640632958988"
+    },
+    "sismos-79c2e3ded97b": {
+      "topic": "short-editorial:marte:3",
+      "topic_key": "marte",
+      "title": "¿Cómo sabemos que Marte tuvo un lago?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T21:07:42.989151+00:00"
     }
   }
 }
