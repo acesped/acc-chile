@@ -2182,8 +2182,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-30T21:01:31.880750+00:00",
-      "age_days": 29.07
+      "measured_at": "2026-12-31T03:01:32.404061+00:00",
+      "age_days": 29.32
     },
     {
       "avg_watch_seconds": 4.073,
@@ -2240,8 +2240,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-30T21:01:32.709460+00:00",
-      "age_days": 28.73
+      "measured_at": "2026-12-31T03:01:33.914396+00:00",
+      "age_days": 28.98
     },
     {
       "avg_watch_seconds": 4.63,
@@ -2294,8 +2294,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-30T21:01:33.222269+00:00",
-      "age_days": 28.08
+      "measured_at": "2026-12-31T03:01:34.744204+00:00",
+      "age_days": 28.33
     },
     {
       "avg_watch_seconds": 3.587,
@@ -2352,8 +2352,8 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-30T21:01:33.841274+00:00",
-      "age_days": 27.75
+      "measured_at": "2026-12-31T03:01:35.727306+00:00",
+      "age_days": 28.0
     },
     {
       "avg_watch_seconds": 3.003,
@@ -2410,19 +2410,19 @@
       "duration_seconds": null,
       "hook_style": null,
       "reel_target": null,
-      "measured_at": "2026-12-30T21:01:34.736318+00:00",
-      "age_days": 27.42
+      "measured_at": "2026-12-31T03:01:36.744944+00:00",
+      "age_days": 27.67
     }
   ],
-  "measured_at": "2026-12-30T21:01:34.940755+00:00",
+  "measured_at": "2026-12-31T03:01:37.034129+00:00",
   "question_interest": {},
   "subscriber_goal": {
-    "subscriber_count": 37,
+    "subscriber_count": 50,
     "goal": 1000,
-    "remaining": 963,
+    "remaining": 950,
     "deadline": "2027-01-31",
-    "days_remaining": 32,
-    "required_per_day": 30.09,
-    "measured_at": "2026-12-30T21:01:31.066434+00:00"
+    "days_remaining": 31,
+    "required_per_day": 30.65,
+    "measured_at": "2026-12-31T03:01:31.136821+00:00"
   }
 }
