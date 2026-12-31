@@ -5419,6 +5419,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1879504026711079"
+    },
+    "sismos-f2bf26172b44": {
+      "topic": "geologia:estratigrafia:mecanismo",
+      "topic_key": "estratigrafia",
+      "title": "¿Cómo se lee la historia en capas de roca?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.433,
+        "reel": 75.733
+      },
+      "reel_target": 75,
+      "domain": "geologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-31T09:09:10.419154+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
