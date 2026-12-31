@@ -5782,6 +5782,21 @@
       "youtube_short_id": "iIwWyuIwY9k",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1907301173733172"
+    },
+    "sismos-4f0bc9e7f4a8": {
+      "topic": "short-editorial:yacimientos:2",
+      "topic_key": "yacimientos",
+      "title": "¿Qué relación existe entre magma y yacimientos?",
+      "domain": "recursos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.733,
+        "reel": 35.733
+      },
+      "duration_seconds": 35.733,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T03:15:50.586126+00:00"
     }
   }
 }
