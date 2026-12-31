@@ -5869,6 +5869,21 @@
       "youtube_short_id": "Vefm6gdH0gY",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1372686344959561"
+    },
+    "sismos-55f1d361d93a": {
+      "topic": "short-editorial:ductilidad:2",
+      "topic_key": "ductilidad",
+      "title": "¿Qué pasa al superar el límite elástico?",
+      "domain": "ingenieria_sismica",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.867,
+        "reel": 35.867
+      },
+      "duration_seconds": 35.867,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T09:16:23.022480+00:00"
     }
   }
 }
