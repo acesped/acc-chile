@@ -3317,6 +3317,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261231_0000100.jpg"
+    },
+    "emsc_20261231_0000266": {
+      "magnitude": 4.7,
+      "place": "SOUTHERN PERU",
+      "time": "2026-12-31T18:05:56+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261231_0000266.jpg"
     }
   }
 }
