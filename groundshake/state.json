@@ -5920,6 +5920,21 @@
       "youtube_short_id": "PslBQGuw_o0",
       "facebook_reel": "publicado",
       "facebook_reel_id": "2197007150926891"
+    },
+    "sismos-955b3e48f5b3": {
+      "topic": "short-editorial:venus:1",
+      "topic_key": "venus",
+      "title": "¿Qué contiene la atmósfera de Venus?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T15:11:47.495163+00:00"
     }
   }
 }
