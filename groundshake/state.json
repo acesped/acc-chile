@@ -5434,7 +5434,7 @@
       "reel_target": 75,
       "domain": "geologia",
       "facebook_reel": "publicado",
-      "updated_at": "2026-12-31T09:12:42.799846+00:00",
+      "updated_at": "2026-12-31T09:13:46.261864+00:00",
       "facebook_reel_id": "1733508721762550",
       "reel_warning": "Instagram aplazado, sin publicación: Instagram OAuth 190: {'message': 'Error validating access token: The user has not authorized application 1619780839823601.', 'type': 'OAuthException', 'code': 190, 'error_subcode': 0, 'fbtrace_id': 'AyDY-8BW0zhO4UWKzNFiqC8'}",
       "reel": "aplazado",
@@ -5443,7 +5443,11 @@
       "youtube_short": "publicado",
       "youtube_short_id": "ee8CfF9Iw_Q",
       "youtube_video": "publicado",
-      "youtube_video_id": "l7R2_uQuSfI"
+      "youtube_video_id": "l7R2_uQuSfI",
+      "youtube_thumbnail_sha256": "8b763c3186194e1ca91e1cbe285509759753ea83f10107b7d1adeddd0fb44051",
+      "youtube_thumbnail_verified": false,
+      "youtube_thumbnail": "aceptado",
+      "youtube_thumbnail_id": "l7R2_uQuSfI"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
