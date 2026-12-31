@@ -5938,6 +5938,21 @@
       "youtube_short_id": "KiLCZ0n8fvY",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1513091817614853"
+    },
+    "sismos-a19752aa251c": {
+      "topic": "short-editorial:cimentaciones:3",
+      "topic_key": "cimentaciones",
+      "title": "¿Cuándo se necesitan cimientos profundos?",
+      "domain": "geotecnia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T15:12:44.839412+00:00"
     }
   }
 }
