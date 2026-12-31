@@ -5386,6 +5386,22 @@
       "story": "aplazado",
       "facebook_story": "publicado",
       "facebook_story_id": "1206337781881652"
+    },
+    "sismos-6152655585a2": {
+      "topic": "geologia:geomorfologia:mecanismo",
+      "topic_key": "geomorfologia",
+      "title": "¿Cómo puede un río esculpir una montaña?",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "format_durations": {
+        "youtube_short": 35.433,
+        "reel": 84.8
+      },
+      "reel_target": 90,
+      "domain": "geologia",
+      "facebook_reel": "enviando",
+      "updated_at": "2026-12-31T03:09:22.549072+00:00"
     }
   },
   "youtube_upload_retry_after": "2026-12-04T03:03:33.046867+00:00",
