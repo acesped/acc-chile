@@ -2908,6 +2908,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-31T09:09:09.713851+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-ab78e9abaacf",
+      "topic": "geologia:minerales:mecanismo",
+      "topic_key": "minerales",
+      "title": "¿Por qué los minerales tienen formas tan diferentes?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-31T15:07:39.190227+00:00",
+      "status": "publicado"
     }
   ]
 }
