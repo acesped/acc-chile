@@ -5851,6 +5851,21 @@
       "youtube_short_id": "xcp0JaC7ol4",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1799924967746807"
+    },
+    "sismos-4b495cb4a908": {
+      "topic": "short-editorial:erosion:1",
+      "topic_key": "erosion",
+      "title": "¿Una gota de lluvia puede erosionar suelo?",
+      "domain": "suelos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2026-12-31T09:15:19.147535+00:00"
     }
   }
 }
