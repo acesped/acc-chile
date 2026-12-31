@@ -2895,6 +2895,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-31T03:09:21.457869+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-f2bf26172b44",
+      "topic": "geologia:estratigrafia:mecanismo",
+      "topic_key": "estratigrafia",
+      "title": "¿Cómo se lee la historia en capas de roca?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.5,
+      "editorial_version": "11.0",
+      "time": "2026-12-31T09:09:09.713851+00:00",
+      "status": "publicado"
     }
   ]
 }
