@@ -2882,6 +2882,19 @@
       "editorial_version": "11.0",
       "time": "2026-12-30T21:06:25.020227+00:00",
       "status": "publicado"
+    },
+    {
+      "episode_id": "sismos-6152655585a2",
+      "topic": "geologia:geomorfologia:mecanismo",
+      "topic_key": "geomorfologia",
+      "title": "¿Cómo puede un río esculpir una montaña?",
+      "style": "curiosidad",
+      "angle": "mecanismo",
+      "hook_style": "curiosidad",
+      "duration_seconds": 270.533,
+      "editorial_version": "11.0",
+      "time": "2026-12-31T03:09:21.457869+00:00",
+      "status": "publicado"
     }
   ]
 }
