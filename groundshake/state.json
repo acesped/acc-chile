@@ -6118,6 +6118,21 @@
       "youtube_short_id": "oUP9Zfh6yuY",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1575187434661307"
+    },
+    "sismos-5844dc875887": {
+      "topic": "short-editorial:estaciones:2",
+      "topic_key": "estaciones",
+      "title": "¿Por qué cambia la intensidad del Sol?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T21:07:41.024093+00:00"
     }
   }
 }
