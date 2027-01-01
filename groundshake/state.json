@@ -6082,6 +6082,21 @@
       "youtube_short_id": "E6pjqeT2ZF8",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1705206551013636"
+    },
+    "sismos-9190ff78c553": {
+      "topic": "short-editorial:acuiferos:2",
+      "topic_key": "acuiferos",
+      "title": "¿Qué es el nivel freático?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T15:08:44.627782+00:00"
     }
   }
 }
