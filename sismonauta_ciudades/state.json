@@ -3357,6 +3357,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20261231_0000267.jpg"
+    },
+    "emsc_20270101_0000029": {
+      "magnitude": 4.4,
+      "place": "OFFSHORE COQUIMBO, CHILE",
+      "time": "2027-01-01T02:20:15+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20270101_0000029.jpg"
     }
   }
 }
