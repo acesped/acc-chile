@@ -6028,6 +6028,21 @@
       "youtube_short_id": "hwWSGDhMgII",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1659920049269243"
+    },
+    "sismos-b1c795b0ec13": {
+      "topic": "short-editorial:erosion:2",
+      "topic_key": "erosion",
+      "title": "¿Cómo puede el viento llevarse el suelo?",
+      "domain": "suelos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T09:08:10.092487+00:00"
     }
   }
 }
