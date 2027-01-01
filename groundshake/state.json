@@ -6010,6 +6010,21 @@
       "youtube_short_id": "CgraU02o_dk",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1720828676067945"
+    },
+    "sismos-fe38b5c5179c": {
+      "topic": "short-editorial:minerales:1",
+      "topic_key": "minerales",
+      "title": "¿Cómo crece un cristal?",
+      "domain": "geologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T03:05:10.039308+00:00"
     }
   }
 }
