@@ -6046,6 +6046,21 @@
       "youtube_short_id": "TzqrzdBlnAE",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1727755192275505"
+    },
+    "sismos-a8e94670693b": {
+      "topic": "short-editorial:hidroenergia:1",
+      "topic_key": "hidroenergia",
+      "title": "¿Qué determina la energía de una central hidroeléctrica?",
+      "domain": "hidrologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T09:09:01.981497+00:00"
     }
   }
 }
