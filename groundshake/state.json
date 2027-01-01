@@ -5992,6 +5992,21 @@
       "youtube_short_id": "M06Eaq0Ncn4",
       "facebook_reel": "publicado",
       "facebook_reel_id": "2435836133837647"
+    },
+    "sismos-a30c4f380f98": {
+      "topic": "short-editorial:meteoritos:2",
+      "topic_key": "meteoritos",
+      "title": "¿Cómo se excava un cráter de impacto?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T03:04:17.886449+00:00"
     }
   }
 }
