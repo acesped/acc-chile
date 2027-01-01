@@ -3378,6 +3378,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20270101_0000029.jpg"
+    },
+    "emsc_20270101_0000259": {
+      "magnitude": 4.5,
+      "place": "BIO-BIO, CHILE",
+      "time": "2027-01-01T19:55:14.614000+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20270101_0000259.jpg"
     }
   }
 }
