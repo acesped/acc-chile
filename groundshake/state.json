@@ -6100,6 +6100,21 @@
       "youtube_short_id": "sfySHT1pv2A",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1875440633653346"
+    },
+    "sismos-4fd6573a8be4": {
+      "topic": "short-editorial:fosiles_combustibles:1",
+      "topic_key": "fosiles_combustibles",
+      "title": "¿Cómo se origina el carbón?",
+      "domain": "recursos",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.267,
+        "reel": 35.267
+      },
+      "duration_seconds": 35.267,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T21:06:41.901040+00:00"
     }
   }
 }
