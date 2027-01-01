@@ -6064,6 +6064,21 @@
       "youtube_short_id": "nL3n0ZdKXYw",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1512327454366479"
+    },
+    "sismos-d632b9d501d7": {
+      "topic": "short-editorial:mercurio:1",
+      "topic_key": "mercurio",
+      "title": "¿Cómo se forma un cráter en Mercurio?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-01T15:07:35.202107+00:00"
     }
   }
 }
