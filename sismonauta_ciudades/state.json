@@ -3438,6 +3438,21 @@
         }
       },
       "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20270101_0000314.jpg"
+    },
+    "emsc_20270102_0000057": {
+      "magnitude": 4.8,
+      "place": "COSTA RICA",
+      "time": "2027-01-02T05:04:21+00:00",
+      "source": "EMSC-CSEM",
+      "targets": {
+        "instagram": {
+          "status": "pending"
+        },
+        "facebook_feed": {
+          "status": "pending"
+        }
+      },
+      "image_url": "https://raw.githubusercontent.com/acesped/acc-chile/main/sismonauta_ciudades/images/emsc_20270102_0000057.jpg"
     }
   }
 }
