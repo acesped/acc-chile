@@ -6190,6 +6190,21 @@
       "youtube_short_id": "m-q0UDpD1VM",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1406889484731179"
+    },
+    "sismos-d0e9fd0f5136": {
+      "topic": "short-editorial:licuefaccion:1",
+      "topic_key": "licuefaccion",
+      "title": "¿Por qué importa el agua entre los granos?",
+      "domain": "riesgo",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.2,
+        "reel": 35.2
+      },
+      "duration_seconds": 35.2,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-02T09:10:01.697925+00:00"
     }
   }
 }
