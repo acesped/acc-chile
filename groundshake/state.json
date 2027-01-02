@@ -6154,6 +6154,21 @@
       "youtube_short_id": "eUBi7iZCZw0",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1545275790822255"
+    },
+    "sismos-a758a64e9ff2": {
+      "topic": "short-editorial:tormentas:4",
+      "topic_key": "tormentas",
+      "title": "¿Por qué escuchamos el trueno?",
+      "domain": "meteorologia",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-02T03:09:16.227504+00:00"
     }
   }
 }
