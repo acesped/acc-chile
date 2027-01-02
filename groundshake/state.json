@@ -6172,6 +6172,21 @@
       "youtube_short_id": "TXS8pnn8bLU",
       "facebook_reel": "publicado",
       "facebook_reel_id": "1540252361348059"
+    },
+    "sismos-c5b172a02444": {
+      "topic": "short-editorial:meteoritos:3",
+      "topic_key": "meteoritos",
+      "title": "¿Qué huella deja un impacto en los minerales?",
+      "domain": "planetaria",
+      "hook_style": "microexplicacion",
+      "format_durations": {
+        "youtube_short": 35.233,
+        "reel": 35.233
+      },
+      "duration_seconds": 35.233,
+      "editorial_version": "11.0",
+      "youtube_short": "enviando",
+      "updated_at": "2027-01-02T09:08:49.917259+00:00"
     }
   }
 }
